@@ -111,7 +111,7 @@ gtag('config', 'G-0J2P9316N6');
 An admin can do this through the admin console (or admin REST endpoints), but clients can also register themselves through the Keycloak client registration service.</p>
 </div>
 <div class="paragraph">
-<p>The Client Registration Service provides built-in support for Keycloak Client Representations, OpenID Connect Client Meta Data and SAML Entity Descriptors.
+<p>The Client Registration Service provides built-in support for Keycloak Client Representations and OpenID Connect Client Meta Data.
 The Client Registration Service endpoint is <code>/realms/&lt;realm&gt;/clients-registrations/&lt;provider&gt;</code>.</p>
 </div>
 <div class="paragraph">
@@ -123,13 +123,7 @@ The Client Registration Service endpoint is <code>/realms/&lt;realm&gt;/clients-
 <p>default - Keycloak Client Representation (JSON)</p>
 </li>
 <li>
-<p>install - Keycloak Adapter Configuration (JSON)</p>
-</li>
-<li>
 <p>openid-connect - OpenID Connect Client Metadata Description (JSON)</p>
-</li>
-<li>
-<p>saml2-entity-descriptor - SAML Entity Descriptor (XML)</p>
 </li>
 </ul>
 </div>
@@ -204,7 +198,7 @@ The registration access token provides access to retrieve the client configurati
 The registration access token is included with the request in the same way as a bearer token or initial access token.</p>
 </div>
 <div class="paragraph">
-<p>By default, registration access token rotation is enabled. This means a registration access token is only valid once. When the token is used, the response will include a new token. Note that registration access token rotation can be disabled by using <a href="https://www.keycloak.org/docs/latest/server_admin/#_client_policies">Client Policies</a>.</p>
+<p>By default, registration access token rotation is enabled. This means a registration access token is only valid once. When the token is used, the response will include a new token. Note that registration access token rotation can be disabled by using <a href="https://www.keycloak.org/docs/latest/server_admin/#client_policies">Client Policies</a>.</p>
 </div>
 <div class="paragraph">
 <p>If a client was created outside of the Client Registration Service it won&#8217;t have a registration access token associated with it.
@@ -280,43 +274,6 @@ You should save the registration access token somewhere if you want to retrieve 
 </div>
 </div>
 <div class="sect1">
-<h2 id="_keycloak_adapter_configuration"><a class="anchor" href="#_keycloak_adapter_configuration"></a>Keycloak adapter configuration</h2>
-<div class="sectionbody">
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>The <code>install</code> client registration provider is deprecated since Keycloak 26.8 and will be removed in a future major release.
-Retrieve adapter configuration via the Admin REST API (<code>GET /admin/realms/&lt;realm&gt;/clients/&lt;client-uuid&gt;/installation/providers/&lt;provider-id&gt;</code>) instead.</p>
-</div>
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>The <code>installation</code> client registration provider can be used to retrieve the adapter configuration for a client.
-In addition to token authentication you can also authenticate with client credentials using HTTP basic authentication.
-To do this include the following header in the request:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code>Authorization: basic BASE64(client-id + ':' + client-secret)</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>To retrieve the Adapter Configuration then perform an HTTP GET request to <code>/realms/&lt;realm&gt;/clients-registrations/install/&lt;client id&gt;</code>.</p>
-</div>
-<div class="paragraph">
-<p>No authentication is required for public clients.
-This means that for the JavaScript adapter you can load the client configuration directly from Keycloak using the above URL.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
 <h2 id="_openid_connect_dynamic_client_registration"><a class="anchor" href="#_openid_connect_dynamic_client_registration"></a>OpenID Connect Dynamic Client Registration</h2>
 <div class="sectionbody">
 <div class="paragraph">
@@ -328,11 +285,6 @@ This means that for the JavaScript adapter you can load the client configuration
 <div class="paragraph">
 <p>This endpoint can also be found in the OpenID Connect Discovery endpoint for the realm, <code>/realms/&lt;realm&gt;/.well-known/openid-configuration</code>.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_saml_entity_descriptors"><a class="anchor" href="#_saml_entity_descriptors"></a>SAML Entity Descriptors</h2>
-<div class="sectionbody">
 <div class="admonitionblock warning">
 <table>
 <tr>
@@ -341,21 +293,18 @@ This means that for the JavaScript adapter you can load the client configuration
 </td>
 <td class="content">
 <div class="paragraph">
-<p>The SAML Entity Descriptor endpoint is deprecated since Keycloak 26.8 and will be removed in a future major release.
-Use the Admin REST API to convert the entity descriptor (<code>POST /admin/realms/&lt;realm&gt;/client-description-converter</code>) and then create the returned client representation (<code>POST /admin/realms/&lt;realm&gt;/clients</code>).</p>
+<p>Keycloak supports most of the options mentioned in the OpenID Connect Dynamic Client Registration specification. However not everything is properly supported. For
+instance OpenID Connect client option <code>application_type</code> is not supported right now and it will be ignored by Keycloak if you use it when registering your client.</p>
+</div>
+<div class="paragraph">
+<p>For the indication of what OpenID Connect client options are supported, you may try to see client documentation section in the <a href="https://www.keycloak.org/docs/latest/server_admin/">Server Administration Guide</a> or inspect the
+available options in the admin console when configuring the client. OIDC client options, which have counterparts in the Keycloak admin console are usually supported
+and can be understood by Keycloak. Note that in some cases, the semantics is a bit different. For example, OpenID Connect option <code>response_types</code> is mapped in the
+Keycloak client configuration to different individual On/Off switches like <code>Standard flow</code>, <code>Implicit flow</code> and others.</p>
 </div>
 </td>
 </tr>
 </table>
-</div>
-<div class="paragraph">
-<p>The SAML Entity Descriptor endpoint only supports using SAML v2 Entity Descriptors to create clients.
-It doesn&#8217;t support retrieving, updating or deleting clients.
-For those operations, use the Admin REST API (<code>/admin/realms/&lt;realm&gt;/clients/&lt;client-uuid&gt;</code>).
-When creating a client a Keycloak Client Representation is returned with details about the created client, including a registration access token.</p>
-</div>
-<div class="paragraph">
-<p>To create a client perform an HTTP POST request with the SAML Entity Descriptor to <code>/realms/&lt;realm&gt;/clients-registrations/saml2-entity-descriptor</code>.</p>
 </div>
 </div>
 </div>
@@ -396,7 +345,7 @@ Below is an example of creating a client. You need to replace <code>eyJhbGciOiJS
 </td>
 <td class="content">
 <div class="paragraph">
-<p>The <code>ClientRegistration</code> methods <code>reg.create()</code>, <code>reg.get()</code>, <code>reg.update()</code>, and <code>reg.delete()</code> target <code>default</code>; <code>reg.getAdapterConfig()</code> targets <code>install</code>; and <code>reg.saml().create()</code> targets <code>saml2-entity-descriptor</code>. These providers are deprecated since Keycloak 26.8 and will be removed in a future major release.
+<p>The <code>ClientRegistration</code> methods <code>reg.create()</code>, <code>reg.get()</code>, <code>reg.update()</code>, and <code>reg.delete()</code> target <code>default</code>. This provider is deprecated since Keycloak 26.8 and will be removed in a future major release.
 New integrations should use the replacement Admin REST API endpoints described above, or the OpenID Connect dynamic client registration endpoint for OIDC client registration.</p>
 </div>
 </td>
@@ -445,7 +394,7 @@ Client Registration Policies apply to requests made through the Client Registrat
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The current plans are for the Client Registration Policies to be removed in favor of the Client Policies described in the <a href="https://www.keycloak.org/docs/latest/server_admin/#_client_policies">Server Administration Guide</a>.
+The current plans are for the Client Registration Policies to be removed in favor of the Client Policies described in the <a href="https://www.keycloak.org/docs/latest/server_admin/#client_policies">Server Administration Guide</a>.
 Client Policies are more flexible and support more use case.
 For example the case of enforcing client URIs like the JWKS to <a href="https://www.keycloak.org/docs/latest/server_admin/#ssrf">prevent SSRF attacks</a> allowing only trusted patterns or domains.
 </td>
@@ -551,7 +500,8 @@ This is intentional: allowing protocol mapper creation via DCR effectively grant
 </li>
 <li>
 <p>Client Scope Policy - Allows you to specify <code>Client Scopes</code> that can be used with newly registered or updated clients.
-There are no allowed scopes by default; only the client scopes defined as <code>Realm Default Client Scopes</code> are allowed by default.</p>
+There are no allowed scopes by default; only the client scopes defined as <code>Realm Default Client Scopes</code> are allowed by default.
+The policy also checks scopes requested through the deprecated <code>clientTemplate</code> field, after converting spaces in legacy names to underscores.</p>
 <div class="admonitionblock warning">
 <table>
 <tr>
@@ -569,7 +519,12 @@ When a client is assigned an allowed client scope, all of those role scope mappi
 </li>
 <li>
 <p>Full Scope Policy - Newly registered clients will have <code>Full Scope Allowed</code> switch disabled. This means they won&#8217;t have any scoped
-realm roles or client roles of other clients.</p>
+realm roles or client roles of other clients. This policy is present by default for both anonymous and authenticated client registration.</p>
+</li>
+<li>
+<p>Default Roles Policy - Rejects create or update requests that would change the realm-wide default-role composite through the deprecated
+<code>defaultRoles</code> field. This policy is present by default for both anonymous and authenticated client registration.
+Realm administrators who still need this behaviour through Dynamic Client Registration can remove the policy.</p>
 </li>
 <li>
 <p>Max Clients Policy - Rejects registration if current number of clients in the realm is same or bigger than specified limit. It&#8217;s 200 by default for anonymous registrations.</p>
