@@ -1,0 +1,2649 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Integrating identity providers - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Integrating identity providers">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Configure social logins and identity providers using OIDC, SAML, and OAuth protocols.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/identity-brokering">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/identity-brokering">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Integrating identity providers</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/identity-brokering" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Integrating identity providers</h1>
+                    <span class="text-muted">Configure social logins and identity providers using OIDC, SAML, and OAuth protocols.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div id="identity_broker" class="paragraph">
+<p>An Identity Broker is an intermediary service connecting service providers with identity providers. The identity broker creates a relationship with an external identity provider to use the provider&#8217;s identities to access the internal services the service provider exposes.</p>
+</div>
+<div class="paragraph">
+<p>From a user perspective, identity brokers provide a user-centric, centralized way to manage identities for security domains and realms. You can link an account with one or more identities from identity providers or create an account based on the identity information from them.</p>
+</div>
+<div class="paragraph">
+<p>An identity provider derives from a specific protocol used to authenticate and send authentication and authorization information to users. It can be:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A social provider such as Facebook, Google, or X.</p>
+</li>
+<li>
+<p>A business partner whose users need to access your services.</p>
+</li>
+<li>
+<p>A cloud-based identity service you want to integrate.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Typically, Keycloak bases identity providers on the following protocols:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>SAML v2.0</code></p>
+</li>
+<li>
+<p><code>OpenID Connect v1.0</code></p>
+</li>
+<li>
+<p><code>OAuth v2.0</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_overview"><a class="anchor" href="#_identity_broker_overview"></a>Brokering overview</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When using Keycloak as an identity broker, Keycloak does not force users to provide their credentials to authenticate in a specific realm. Keycloak displays a list of identity providers from which they can authenticate.</p>
+</div>
+<div class="paragraph">
+<p>If you configure a default identity provider, Keycloak redirects users to the default provider.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Different protocols may require different authentication flows. All the identity providers supported by Keycloak use the following flow.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/identity_broker_flow.png" alt="Identity broker flow">
+</div>
+<div class="title">Figure 1. Identity broker flow</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The unauthenticated user requests a protected resource in a client application.</p>
+</li>
+<li>
+<p>The client application redirects the user to Keycloak to authenticate.</p>
+</li>
+<li>
+<p>Keycloak displays the login page with a list of identity providers configured in a realm.</p>
+</li>
+<li>
+<p>The user selects one of the identity providers by clicking its button or link.</p>
+</li>
+<li>
+<p>Keycloak issues an authentication request to the target identity provider requesting authentication and redirects the user to the identity provider&#8217;s login page. The administrator has already set the connection properties and other configuration options for the Admin Console&#8217;s identity provider.</p>
+</li>
+<li>
+<p>The user provides credentials or consents to authenticate with the identity provider.</p>
+</li>
+<li>
+<p>Upon successful authentication by the identity provider, the user redirects back to Keycloak with an authentication response. Usually, the response contains a security token used by Keycloak to trust the identity provider&#8217;s authentication and retrieve user information.</p>
+</li>
+<li>
+<p>Keycloak checks if the response from the identity provider is valid.
+If valid, Keycloak imports and creates a user if the user does not already exist. Keycloak may ask the identity provider for further user information if the token does not contain that information. This behavior is <em>identity federation</em>.
+If the user already exists, Keycloak may ask the user to link the identity returned from the identity provider with the existing account. This behavior is <em>account linking</em>. With Keycloak, you can configure <em>Account linking</em> and specify it in the <a href="#_identity_broker_first_login">First Login Flow</a>. At this step, Keycloak authenticates the user and issues its token to access the requested resource in the service provider.</p>
+</li>
+<li>
+<p>When the user authenticates, Keycloak redirects the user to the service provider by sending the token previously issued during the local authentication.</p>
+</li>
+<li>
+<p>The service provider receives the token from Keycloak and permits access to the protected resource.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Variations of this flow are possible. For example, the client application can request a specific identity provider rather than displaying a list of them, or you can set Keycloak to force users to provide additional information before federating their identity.</p>
+</div>
+<div class="paragraph">
+<p>At the end of the authentication process, Keycloak issues its token to client applications. Client applications are separate from the external identity providers, so they cannot see the client application&#8217;s protocol or how they validate the user&#8217;s identity. The provider only needs to know about Keycloak.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="default_identity_provider"><a class="anchor" href="#default_identity_provider"></a>Default Identity Provider</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak can redirect to an identity provider rather than displaying the login form. To enable this redirection:</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Authentication</strong> in the menu.</p>
+</li>
+<li>
+<p>Click the <strong>Browser</strong> flow.</p>
+</li>
+<li>
+<p>Click the gear icon  <strong>⚙️</strong> on the <strong>Identity Provider Redirector</strong> row.</p>
+</li>
+<li>
+<p>Set <strong>Default Identity Provider</strong> to the identity provider you want to redirect users to.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>If Keycloak does not find the configured default identity provider, the login form is displayed.</p>
+</div>
+<div class="paragraph">
+<p>This authenticator is responsible for processing the <code>kc_idp_hint</code> query parameter. See the <a href="#_client_suggested_idp">client suggested identity provider</a> section for more information.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The authenticator will redirect to the identity provider and authentication is delegated to the identity provider. The <code>browser</code> authentication flow will not continue after the login with the identity provider
+is successfully finished. If you want to perform additional steps after the identity provider login (for example 2-factor authentication), it may be needed to configure <a href="#_identity_broker_post_login_flow">Post login flow</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_general-idp-config"><a class="anchor" href="#_general-idp-config"></a>General configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The foundations of the identity broker configuration are identity providers (IDPs). Keycloak creates identity providers for each realm and enables them for every application by default. Users from a realm can use any of the registered identity providers when signing in to an application.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/identity-providers.png" alt="Identity Providers">
+</div>
+<div class="title">Figure 2. Identity Providers</div>
+</div>
+</li>
+<li>
+<p>Select an identity provider. Keycloak displays the configuration page for the identity provider you selected.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/add-identity-provider.png" alt="Add Facebook Identity Provider">
+</div>
+<div class="title">Figure 3. Add Facebook identity Provider</div>
+</div>
+<div class="paragraph">
+<p>When you configure an identity provider, the identity provider appears on the Keycloak login page as an option. You can place custom icons on the login screen for each identity provider. See  <a href="https://www.keycloak.org/ui-customization/themes#custom-identity-providers-icons">custom icons</a> for more information.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/identity-provider-login-page.png" alt="identity provider login page">
+</div>
+<div class="title">Figure 4. IDP login page</div>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Social</dt>
+<dd>
+<p>Social providers enable social authentication in your realm. With Keycloak, users can log in to your application using a social network account. Supported providers include X, Facebook, Google, LinkedIn, Instagram, Microsoft, PayPal, OpenShift v4, GitHub, GitLab, Bitbucket, and Stack Overflow.</p>
+</dd>
+<dt class="hdlist1">Protocol-based</dt>
+<dd>
+<p>Protocol-based providers rely on specific protocols to authenticate and authorize users. Using these providers, you can connect to any identity provider compliant with a specific protocol. Keycloak provides support for SAML v2.0 and OpenID Connect v1.0 protocols. You can configure and broker any identity provider based on these open standards.</p>
+</dd>
+</dl>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Although each type of identity provider has its configuration options, all share a common configuration. The following configuration options available:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Common Configuration</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alias</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The alias is a unique identifier for an identity provider and references an internal identity provider. Keycloak uses the alias to build redirect URIs for OpenID Connect protocols that require a redirect URI or callback URL to communicate with an identity provider. All identity providers must have an alias. Alias examples include <code>facebook</code>, <code>google</code>, and <code>idp.acme.com</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Toggles the provider ON or OFF.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hide on Login Page</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, Keycloak does not display this provider as a login option on the login page. Clients can request this provider by using the 'kc_idp_hint' parameter in the URL to request a login.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Account Linking Only</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, Keycloak links existing accounts with this provider. This provider cannot log users in, and Keycloak does not display this provider as an option on the login page.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Store Tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, Keycloak stores tokens from the identity provider.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stored Tokens Readable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, users can retrieve the stored identity provider token. This action also applies to the <em>broker</em> client-level role <em>read token</em>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Trust Email</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, Keycloak trusts email addresses from the identity provider. If the realm requires email validation, users that log in from this identity provider do not need to perform the email verification process.
+If the target identity provider supports email verification and advertises this information when returning the user profile information, the email of the federated user will be (un)marked as verified.
+For an OpenID Connect provider, this applies to the <code>email_verified</code> claim accompanying the email address in its ID token or UserInfo response.
+If the claim is absent, the <strong>Trust Email</strong> setting provides the default verification status.
+Note that this setting will set the email as verified when the user is federated for the first time and on subsequent logins
+through the broker if the sync mode is set to <code>FORCE</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GUI Order</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sort order of the available identity providers on the login page.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Verify essential claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, ID tokens issued by the identity provider must have a specific claim, otherwise, the user can not authenticate through this broker</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Essential claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>Verify essential claim</strong> is <strong>ON</strong>, the name of the JWT token claim to filter (match is case sensitive)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Essential claim value</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>Verify essential claim</strong> is <strong>ON</strong>, the value of the JWT token claim to match (supports regular expression format)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">First Login Flow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The authentication flow Keycloak triggers when users use this identity provider to log into Keycloak for the first time.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Post Login Flow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The authentication flow Keycloak triggers when a user finishes logging in with the external identity provider.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sync Mode</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Strategy to update user information from the identity provider through mappers. When choosing <strong>legacy</strong>, Keycloak used the current behavior. <strong>Import</strong> does not update user data and <strong>force</strong> updates user data when possible. See <a href="#_mappers">Identity Provider Mappers</a> for more information.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Case-sensitive username</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If enabled, the original username from the identity provider is kept as is when federating users. Otherwise, the username from the identity provider is lower-cased and might not match the original value if it is case-sensitive. This setting only affects the username associated with the federated identity as usernames in the server are always in lower-case.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show in Account console</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines how the identity provider will be available from the account console. If set to <code>Always</code>, it is always available.
+If set to <code>When linked</code>, it will be shown only when the user is linked to it. Otherwise, if set to <code>Never</code>, it will not be available even if the user is linked to it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_social_identity_providers"><a class="anchor" href="#_social_identity_providers"></a>Social Identity Providers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A social identity provider can delegate authentication to a trusted, respected social media account. Keycloak includes support for social networks such as Google, Facebook, X, GitHub, LinkedIn, Microsoft, and Stack Overflow.</p>
+</div>
+<div class="sect2">
+<h3 id="_bitbucket"><a class="anchor" href="#_bitbucket"></a>Bitbucket</h3>
+<div class="paragraph">
+<p>To log in with Bitbucket, perform the following procedure.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Bitbucket</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/bitbucket-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 5. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, perform the <a href="https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/">OAuth on Bitbucket Cloud</a> process. When you click <strong>Add Consumer</strong>:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Paste the value of <strong>Redirect URI</strong> into the <strong>Callback URL</strong> field.</p>
+</li>
+<li>
+<p>Ensure you select <strong>Email</strong> and <strong>Read</strong> in the <strong>Account</strong> section to permit your application to read email.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Note the <strong>Key</strong> and <strong>Secret</strong> values Bitbucket displays when you create your consumer.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Key</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Secret</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_facebook"><a class="anchor" href="#_facebook"></a>Facebook</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Facebook</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/facebook-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 6. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, open the <a href="https://developers.facebook.com/">Meta for Developers</a>.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Click <strong>My Apps</strong>.</p>
+</li>
+<li>
+<p>Select <strong>Create App</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-add-use-case.png" alt="Add a use case">
+</div>
+<div class="title">Figure 7. Add a use case</div>
+</div>
+</li>
+<li>
+<p>Select <strong>Other</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-select-app-type.png" alt="Select an app type">
+</div>
+<div class="title">Figure 8. Select an app type</div>
+</div>
+</li>
+<li>
+<p>Select <strong>Consumer</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-create-app.png" alt="Create an app">
+</div>
+<div class="title">Figure 9. Create an app</div>
+</div>
+</li>
+<li>
+<p>Fill in all required fields.</p>
+</li>
+<li>
+<p>Click <strong>Create app</strong>. Meta then brings you to the dashboard.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-add-product.png" alt="Add Product">
+</div>
+<div class="title">Figure 10. Add a product</div>
+</div>
+</li>
+<li>
+<p>Click <strong>Set Up</strong> in the <strong>Facebook Login</strong> box.</p>
+</li>
+<li>
+<p>Select <strong>Web</strong>.</p>
+</li>
+<li>
+<p>Enter the <strong>Redirect URI&#8217;s</strong> value into the <strong>Site URL</strong> field and click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>In the navigation panel, select <strong>App settings</strong> - <strong>Basic</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Show</strong> in the <strong>App Secret</strong> field.</p>
+</li>
+<li>
+<p>Note the <strong>App ID</strong> and the <strong>App Secret</strong>.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Enter the <a href="https://developers.facebook.com/documentation/facebook-login/guides/access-tokens"><code>App ID</code> and <code>App Secret</code></a> values from your Facebook app into the <strong>Client ID</strong> and <strong>Client Secret</strong> fields in Keycloak.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong></p>
+</li>
+<li>
+<p>Enter the required scopes into the <strong>Default Scopes</strong> field. By default, Keycloak uses the <strong>email</strong> scope. See <a href="https://developers.facebook.com/docs/graph-api">Graph API</a> for more information about Facebook scopes.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Keycloak sends profile requests to <code>graph.facebook.com/me?fields=id,name,email,first_name,last_name</code> by default. The response contains the id, name, email, first_name, and last_name fields only. To fetch additional fields from the Facebook profile, add a corresponding scope and add the field name in the <code>Additional user&#8217;s profile fields</code> configuration option field.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_github"><a class="anchor" href="#_github"></a>GitHub</h3>
+<div class="paragraph">
+<p>To log in with GitHub, perform the following procedure.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Github</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/github-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 11. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, <a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app">create an OAuth app</a> or <a href="https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/about-creating-github-apps">create an GitHub app</a>. Note that only GitHub apps can refresh tokens, while OAuth apps cannot refresh tokens.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Enter the value of <strong>Redirect URI</strong> into the <strong>Authorization callback URL</strong> field when creating the app.</p>
+</li>
+<li>
+<p>Note the <strong>Client ID</strong> and <strong>Client secret</strong> on the management page of your OAUTH app.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Client ID</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Client secret</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Enable <strong>JSON Format</strong> to retrieve the external IDP Tokens in JSON format.
+Note that this is also required for tokens to be refreshed.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_gitlab"><a class="anchor" href="#_gitlab"></a>GitLab</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>GitLab</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/gitlab-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 12. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, <a href="https://docs.gitlab.com/integration/oauth_provider/">add a new GitLab application</a>.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Use the <strong>Redirect URI</strong> in your clipboard as the <strong>Redirect URI</strong>.</p>
+</li>
+<li>
+<p>Note the <strong>Application ID</strong> and <strong>Secret</strong> when you save the application.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Application ID</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Secret</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_google"><a class="anchor" href="#_google"></a>Google</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Google</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/google-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 13. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab open <a href="https://console.cloud.google.com/">the Google Cloud Platform console</a>.</p>
+</li>
+<li>
+<p>In the Google dashboard for your Google app, in the Navigation menu on the left side, hover over <strong>APIs &amp; Services</strong> and then click on the <strong>OAuth consent screen</strong> option. Create a consent screen, ensuring that the user type of the consent screen is <strong>External</strong>.</p>
+</li>
+<li>
+<p>In the Google dashboard:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Click the <strong>Credentials</strong> menu.</p>
+</li>
+<li>
+<p>Click <strong>CREATE CREDENTIALS</strong> - <strong>OAuth Client ID</strong>.</p>
+</li>
+<li>
+<p>From the <strong>Application type</strong> list, select <strong>Web application</strong>.</p>
+</li>
+<li>
+<p>Use the <strong>Redirect URI</strong> in your clipboard as the <strong>Authorized redirect URIs</strong></p>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+<li>
+<p>Note <strong>Your Client ID</strong> and <strong>Your Client secret</strong>.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Your Client ID</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Your Client secret</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong></p>
+</li>
+<li>
+<p>Enter the required scopes into the <strong>Default Scopes</strong> field. By default, Keycloak uses the following scopes: <strong>openid</strong> <strong>profile</strong> <strong>email</strong>. See the <a href="https://developers.google.com/oauthplayground/">OAuth Playground</a> for a list of Google scopes.</p>
+</li>
+<li>
+<p>To restrict access to your GSuite organization&#8217;s members only, enter the G Suite domain into the <strong>Hosted Domain</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="instagram"><a class="anchor" href="#instagram"></a>Instagram</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+The Instagram Identity Broker is deprecated for removal. Prefer using the Facebook Identity Broker instead.
+To enable it, start the server with <code>--features=instagram-broker</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Instagram</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/instagram-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 14. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, open the <a href="https://developers.facebook.com/">Meta for Developers</a>.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Click <strong>My Apps</strong>.</p>
+</li>
+<li>
+<p>Select <strong>Create App</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-add-use-case.png" alt="Add a use case">
+</div>
+<div class="title">Figure 15. Add a use case</div>
+</div>
+</li>
+<li>
+<p>Select <strong>Other</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-select-app-type.png" alt="Select an app type">
+</div>
+<div class="title">Figure 16. Select an app type</div>
+</div>
+</li>
+<li>
+<p>Select <strong>Consumer</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-create-app.png" alt="Create an app">
+</div>
+<div class="title">Figure 17. Create an app</div>
+</div>
+</li>
+<li>
+<p>Fill in all required fields.</p>
+</li>
+<li>
+<p>Click <strong>Create app</strong>. Meta then brings you to the dashboard.</p>
+</li>
+<li>
+<p>In the navigation panel, select <strong>App settings</strong> - <strong>Basic</strong>.</p>
+</li>
+<li>
+<p>Select <strong>+ Add Platform</strong> at the bottom of the page.</p>
+</li>
+<li>
+<p>Click <strong>[Website]</strong>.</p>
+</li>
+<li>
+<p>Enter a URL for your site.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/meta-add-product.png" alt="Add Product">
+</div>
+<div class="title">Figure 18. Add a product</div>
+</div>
+</li>
+<li>
+<p>Select <strong>Dashboard</strong> from the menu.</p>
+</li>
+<li>
+<p>Click <strong>Set Up</strong> in the <strong>Instagram Basic Display</strong> box.</p>
+</li>
+<li>
+<p>Click <strong>Create New App</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/instagram-create-instagram-app-id.png" alt="Create a New Instagram App ID">
+</div>
+<div class="title">Figure 19. Create a New Instagram App ID</div>
+</div>
+</li>
+<li>
+<p>Enter a value into the <strong>Display name</strong> field.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/instagram-app-settings.png" alt="Setup the App">
+</div>
+<div class="title">Figure 20. Set up the app</div>
+</div>
+</li>
+<li>
+<p>Paste the <strong>Redirect URL</strong> from Keycloak into the <strong>Valid OAuth Redirect URIs</strong> field.</p>
+</li>
+<li>
+<p>Paste the <strong>Redirect URL</strong> from Keycloak into the <strong>Deauthorize Callback URL</strong> field.</p>
+</li>
+<li>
+<p>Paste the <strong>Redirect URL</strong> from Keycloak into the <strong>Data Deletion Request URL</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Show</strong> in the <strong>Instagram App Secret</strong> field.</p>
+</li>
+<li>
+<p>Note the <strong>Instagram App ID</strong> and the <strong>Instagram App Secret</strong>.</p>
+</li>
+<li>
+<p>Click <strong>App Review</strong> - <strong>Requests</strong>.</p>
+</li>
+<li>
+<p>Follow the instructions on the screen.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Instagram App ID</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Instagram App Secret</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_linkedin"><a class="anchor" href="#_linkedin"></a>LinkedIn</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>LinkedIn</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/linked-in-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 21. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, <a href="https://developer.linkedin.com">create an app</a> in the LinkedIn developer portal.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>After you create the app, click the <strong>Auth</strong> tab.</p>
+</li>
+<li>
+<p>Enter the value of <strong>Redirect URI</strong> into the <strong>Authorized redirect URLs for your app</strong> field.</p>
+</li>
+<li>
+<p>Note <strong>Your Client ID</strong> and <strong>Your Client Secret</strong>.</p>
+</li>
+<li>
+<p>Click the <strong>Products</strong> tab and <strong>Request access</strong> for the <strong>Sign In with LinkedIn using OpenID Connect</strong> product.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Client ID</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Client Secret</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_microsoft"><a class="anchor" href="#_microsoft"></a>Microsoft</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Microsoft</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/microsoft-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 22. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, register an app on <a href="https://azure.microsoft.com/en-us">Microsoft Azure</a> under <strong>App registrations</strong>.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>In the Redirect URI section, select <strong>Web</strong> as a platform and paste the value of <strong>Redirect URI</strong> into the field.</p>
+</li>
+<li>
+<p>Find you application under <strong>App registrations</strong> and add a new client secret in the <strong>Certificates &amp; secrets</strong> section.</p>
+</li>
+<li>
+<p>Note the <strong>Value</strong> of the created secret.</p>
+</li>
+<li>
+<p>Note the <strong>Application (client) ID</strong> in the <strong>Overview</strong> section.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Application (client) ID</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the <code>Value</code> of the secret into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_openshift_4"><a class="anchor" href="#_openshift_4"></a>OpenShift 4</h3>
+<div class="olist arabic">
+<div class="title">Prerequisites</div>
+<ol class="arabic">
+<li>
+<p>A certificate of the OpenShift 4 instance stored in the Keycloak Truststore.</p>
+</li>
+<li>
+<p>A Keycloak server configured in order to use the truststore. For more information, see the <a href="https://www.keycloak.org/server/keycloak-truststore">Configuring a Truststore</a> guide.</p>
+</li>
+</ol>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Locate the Openshift 4 instance&#8217;s API URL by using this command:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">oc cluster-info</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Look for the URL in a line that has this format:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">Kubernetes master is running at https://api.&lt;your-openshift-domain&gt;:6443</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>In the Admin Console, click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Openshift v4</strong>.</p>
+</li>
+<li>
+<p>Enter the <strong>Client ID</strong> and <strong>Client Secret</strong> and in the <strong>Base URL</strong> field, enter the API URL of your OpenShift 4 instance. Additionally, you can copy the <strong>Redirect URI</strong> to your clipboard.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/openshift-4-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 23. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Register your client, either via OpenShift 4 Console (Home &#8594; API Explorer &#8594; OAuth Client &#8594; Instances) or using the <code>oc</code> command-line tool.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>$ oc create -f &lt;(echo '
+kind: OAuthClient
+apiVersion: oauth.openshift.io/v1
+metadata:
+ name: kc-client <i class="conum" data-value="1"></i><b>(1)</b>
+secret: "..." <i class="conum" data-value="2"></i><b>(2)</b>
+redirectURIs:
+ - "&lt;here you can paste the Redirect URI that you copied in the previous step&gt;" <i class="conum" data-value="3"></i><b>(3)</b>
+grantMethod: prompt <i class="conum" data-value="4"></i><b>(4)</b>
+')</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The <code>name</code> of your OAuth client. Passed as <code>client_id</code> request parameter when making requests to <code><em>&lt;openshift_master&gt;</em>/oauth/authorize</code> and <code><em>&lt;openshift_master&gt;</em>/oauth/token</code>. The <code>name</code> parameter must be the same in the <code>OAuthClient</code> object and the Keycloak configuration.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>The <code>secret</code> Keycloak uses as the <code>client_secret</code> request parameter.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>The <code>redirect_uri</code> parameter specified in requests to <code><em>&lt;openshift_master&gt;</em>/oauth/authorize</code> and <code><em>&lt;openshift_master&gt;</em>/oauth/token</code> must be equal to (or prefixed by) one of the URIs in <code>redirectURIs</code>. The easiest way to configure it correctly is to copy-paste it from Keycloak OpenShift 4 Identity Provider configuration page (<code>Redirect URI</code> field).</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>The <code>grantMethod</code> Keycloak uses to determine the action when this client requests tokens but has not been granted access by the user.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In the end you should see the OpenShift 4 Identity Provider on the login page of your Keycloak instance. After clicking on it, you should be redirected to the OpenShift 4 login page.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/openshift-4-result.png" alt="Result">
+</div>
+<div class="title">Figure 24. Result</div>
+</div>
+<div class="paragraph">
+<p>See <a href="https://docs.okd.io/latest/authentication/configuring-oauth-clients.html#oauth-register-additional-client_configuring-oauth-clients">official OpenShift documentation</a> for more information.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_paypal"><a class="anchor" href="#_paypal"></a>PayPal</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>PayPal</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/paypal-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 25. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Copy the value of <strong>Redirect URI</strong> to your clipboard.</p>
+</li>
+<li>
+<p>In a separate browser tab, open the <a href="https://developer.paypal.com/developer/applications">PayPal Developer applications area</a>.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Click <strong>Create App</strong> to create a PayPal app.</p>
+</li>
+<li>
+<p>Note the <strong>Client ID</strong> and <strong>Client Secret</strong>. Click the <strong>Show</strong> link to view the secret.</p>
+</li>
+<li>
+<p>Ensure <strong>Log in with PayPal</strong> is checked.</p>
+</li>
+<li>
+<p>Under Log in with PayPal click on <strong>Advanced Settings</strong>.</p>
+</li>
+<li>
+<p>Set the value of the <strong>Return URL</strong> field to the value of <strong>Redirect URI</strong> from Keycloak. Note that the URL can not contain <code>localhost</code>. If you want to use Keycloak locally, replace the <code>localhost</code> in the <strong>Return URL</strong> by <code>127.0.0.1</code> and then access Keycloak using <code>127.0.0.1</code> in the browser instead of <code>localhost</code>.</p>
+</li>
+<li>
+<p>Ensure <strong>Full Name</strong> and <strong>Email</strong> fields are checked.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong> and then <strong>Save Changes</strong>.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Client ID</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Secret key 1</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_stackoverflow"><a class="anchor" href="#_stackoverflow"></a>Stack Overflow</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Add provider</strong> list, select <strong>Stack Overflow</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/stack-overflow-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 26. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>In a separate browser tab, log into <a href="https://stackapps.com/apps/oauth/register">registering your application on Stack Apps</a>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/stack-overflow-app-register.png" alt="Register Application">
+</div>
+<div class="title">Figure 27. Register application</div>
+</div>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Enter your application name into the <strong>Application Name</strong> field.</p>
+</li>
+<li>
+<p>Enter the OAuth domain into the <strong>OAuth Domain</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Register Your Application</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/stack-overflow-app-settings.png" alt="Settings">
+</div>
+<div class="title">Figure 28. Settings</div>
+</div>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Note the <strong>Client Id</strong>, <strong>Client Secret</strong>, and <strong>Key</strong>.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Client Id</code> into the <strong>Client ID</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Client Secret</code> into the <strong>Client Secret</strong> field.</p>
+</li>
+<li>
+<p>In Keycloak, paste the value of the <code>Key</code> into the <strong>Key</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_oidc"><a class="anchor" href="#_identity_broker_oidc"></a>OpenID Connect v1.0 identity providers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak brokers identity providers based on the OpenID Connect protocol. These identity providers (IDPs) must support the <a href="https://www.keycloak.org/nightly/server-admin/sso-protocols#con-oidc-auth-flows">Authorization Code Flow</a>
+ defined in the specification to authenticate users and authorize access.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <code>Add provider</code> list, select <code>OpenID Connect v1.0</code>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/oidc-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 29. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Enter your initial configuration options. See <a href="#_general-idp-config">General IDP Configuration</a> for more information about configuration options.</p>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. OpenID connect config</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The authorization URL endpoint the OIDC protocol requires.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The token URL endpoint the OIDC protocol requires.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Logout URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The logout URL endpoint in the OIDC protocol. This value is optional.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Backchannel Logout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A background, out-of-band, REST request to the IDP to log out the user. Some IDPs perform logout through browser redirects only, as they may identify sessions using a browser cookie.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User Info URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An endpoint the OIDC protocol defines. This endpoint points to user profile information.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Authentication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines the Client Authentication method Keycloak uses with the Authorization Code Flow. In the case of JWT signed with a private key, Keycloak uses the realm private key. In the other cases, define a client secret. See the <a href="https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication">Client Authentication specifications</a> for more information.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client ID</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm acting as an OIDC client to the external IDP. The realm must have an OIDC client ID if you use the Authorization Code Flow to interact with the external IDP.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Secret</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client secret from an external <a href="https://www.keycloak.org/nightly/server-admin/vault#_vault-administration">vault</a>
+. This secret is necessary if you are using the Authorization Code Flow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Assertion Algorithm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For <code>private_key_jwt</code>, the signature algorithm used to sign the JWT assertion. For <code>client_secret_jwt</code>, the HMAC algorithm used to create a message authentication code with the client secret. If no algorithm is specified, <code>RS256</code> is used with a private key and <code>HS256</code> with the client secret.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Assertion Audience</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The audience to use for the client assertion. The default value is the IDP&#8217;s token endpoint URL.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Issuer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak validates issuer claims, in responses from the IDP, against this value.
+Only a single issuer is supported. Configure a separate identity provider for each additional issuer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default Scopes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of OIDC scopes Keycloak sends with the authentication request. The default value is <code>openid</code>. A space separates each scope.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prompt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The prompt parameter in the OIDC specification. Through this parameter, you can force re-authentication and other options. See the specification for more details.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Accepts prompt=none forward from client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies if the IDP accepts forwarded authentication requests containing the <code>prompt=none</code> query parameter. If a realm receives an auth request with <code>prompt=none</code>, the realm checks if the user is currently authenticated and returns a <code>login_required</code> error if the user has not logged in. When Keycloak determines a default IDP for the auth request (using the <code>kc_idp_hint</code> query parameter or having a default IDP for the realm), you can forward the auth request with <code>prompt=none</code> to the default IDP. The default IDP checks the authentication of the user there. Because not all IDPs support requests with <code>prompt=none</code>, Keycloak uses this switch to indicate that the default IDP supports the parameter before redirecting the authentication request.</p>
+<p class="tableblock">If the user is unauthenticated in the IDP, the client still receives a <code>login_required</code> error. If the user is authentic in the IDP, the client can still receive an <code>interaction_required</code> error if Keycloak must display authentication pages that require user interaction. This authentication includes required actions (for example, password change), consent screens, and screens set to display by the <code>first broker login</code> flow or <code>post broker login</code> flow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Requires short state parameter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This switch needs to be enabled if identity provider does not support long value of the <code>state</code> parameter sent in the initial OIDC authentication request (EG. more than 100 characters). In this case, Keycloak will try to make shorter <code>state</code> parameter and may omit some client data to be sent in the initial request. This may result in the limited functionality in some very corner case scenarios (EG. in case that IDP redirects to Keycloak with the error in the OIDC authentication response, Keycloak might need to display error page instead of being able to redirect to the client in case that login session is expired).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validate Signatures</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls signature validation for tokens from the external OIDC IDP, such as ID tokens and access tokens. Note that backchannel logout tokens are always validated regardless of this setting. When signature validation is required, Keycloak must know the public key of the external OIDC IDP. For performance purposes, Keycloak caches the public key of the external OIDC identity provider.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use JWKS URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This switch is applicable when Keycloak needs to validate token signatures, either because <code>Validate Signatures</code> is <strong>ON</strong> or because mandatory validation is enforced (for example, for backchannel logout tokens). If <strong>Use JWKS URL</strong> is <strong>ON</strong>, Keycloak downloads the IDP&#8217;s public keys from the JWKS URL. New keys download when the identity provider generates a new keypair. If <strong>OFF</strong>, Keycloak uses the public key (or certificate) from its database, so when the IDP keypair changes, import the new key to the Keycloak database as well.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JWKS URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL pointing to the location of the IDP JWK keys. For more information, see the <a href="https://datatracker.ietf.org/doc/html/rfc7517">JWK specification</a>. If you use an external Keycloak as an IDP, you can use a URL such as <a href="http://broker-keycloak:8180/realms/test/protocol/openid-connect/certs" class="bare">http://broker-keycloak:8180/realms/test/protocol/openid-connect/certs</a> if your brokered Keycloak is running on <a href="http://broker-keycloak:8180" class="bare">http://broker-keycloak:8180</a> and its realm is <code>test</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validating Public Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The public key in PEM format that Keycloak uses to verify external IDP signatures. This key applies if <code>Use JWKS URL</code> is <strong>OFF</strong>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validating Public Key Id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting applies if <strong>Use JWKS URL</strong> is <strong>OFF</strong>. This setting specifies the ID of the public key in PEM format. Because there is no standard way for computing key ID from the key, external identity providers can use different algorithms from what Keycloak uses. If this field&#8217;s value is not specified, Keycloak uses the validating public key for all requests, regardless of the key ID sent by the external IDP. When <strong>ON</strong>, this field&#8217;s value is the key ID used by Keycloak for validating signatures from providers and must match the key ID specified by the IDP.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Forwarded query parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Define the query parameters to be forwarded to an external AS from the initial authorization request sent to the authorization endpoint. Multiple parameters can be entered, separated by comma (,). The parameters available
+to forward are any non OpenID Connect/OAuth standard parameter or standard parameters that are available as a client note from the authentication session.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supports client assertions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting enables support for using client assertions issued by the provider to authenticate clients. This requires to set Issuer and keys of this Identity provider. Keys can be set by setup of 'JWKS URL' or 'Validating public key' option.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Allows client assertions to be re-used</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">By default, a client assertion can not be used multiple times. If the client is not able to retrieve a new client assertion for each request this option can be enabled to allow re-use of the same client assertion.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Allows Client ID as audience for assertions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If enabled, the Client ID configured in the Identity Provider is the only valid audience for assertions used in Federated client authentication and in JWT Authorization Grants (Client Assertions and JWT Authorization Grant). The client ID is used instead of the token-url/issuer-url defined in the respective specifications. Note this behavior is not covered by any standard.</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>You can import all this configuration data by providing a URL or file that points to OpenID Provider Metadata. If you connect to a Keycloak external IDP, you can import the IDP settings from <code>&lt;root&gt;/realms/{realm-name}/.well-known/openid-configuration</code>. This link is a JSON document describing metadata about the IDP.</p>
+</div>
+<div class="paragraph">
+<p>If you want to use <a href="https://datatracker.ietf.org/doc/html/rfc7516">Json Web Encryption (JWE)</a> ID Tokens or UserInfo responses in the provider, the IDP needs to know the public key to use with Keycloak. The provider uses the <a href="https://www.keycloak.org/nightly/server-admin/configuring-realms#realm_keys">realm keys</a>
+ defined for the different encryption algorithms to decrypt the tokens. Keycloak provides a standard <a href="https://www.keycloak.org/nightly/server-admin/sso-protocols#con-server-oidc-uri-endpoints">JWKS endpoint</a>
+ which the IDP can use for downloading the keys automatically.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_oauth"><a class="anchor" href="#_identity_broker_oauth"></a>OAuth v2 identity providers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak brokers identity providers based on the OAuth v2 protocol. These identity providers (IDPs) must support the <a href="https://www.keycloak.org/nightly/server-admin/sso-protocols#con-oidc-auth-flows">Authorization Code Flow</a>
+ defined in the specification to authenticate users and authorize access.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <code>Add provider</code> list, select <code>OAuth v2</code>.</p>
+</li>
+<li>
+<p>Enter your initial configuration options. See <a href="#_general-idp-config">General IDP Configuration</a> for more information about configuration options.</p>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. OAuth2 settings</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The authorization URL endpoint.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The token URL endpoint.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User Info URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An endpoint from where information about the user will be fetched from. When invoking this endpoint, Keycloak will send
+the request with the access token issued by the identity provider as a bearer token. As a result, it expects the response to be a
+JSON document with the claims that should be used to obtain user profile information like ID, username, email, and first and last names.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Authentication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines the Client Authentication method Keycloak uses with the Authorization Code Flow. In the case of JWT signed with a private key, Keycloak uses the realm private key. In the other cases, define a client secret. See the <a href="https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication">Client Authentication specifications</a> for more information.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client ID</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm acting as an OIDC client to the external IDP. The realm must have an OIDC client ID if you use the Authorization Code Flow to interact with the external IDP.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Secret</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client secret from an external <a href="https://www.keycloak.org/nightly/server-admin/vault#_vault-administration">vault</a>
+. This secret is necessary if you are using the Authorization Code Flow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Assertion Algorithm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For <code>private_key_jwt</code>, the signature algorithm used to sign the JWT assertion. For <code>client_secret_jwt</code>, the HMAC algorithm used to create a message authentication code with the client secret. If no algorithm is specified, <code>RS256</code> is used with a private key and <code>HS256</code> with the client secret.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Assertion Audience</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The audience to use for the client assertion. The default value is the IDP&#8217;s token endpoint URL.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default Scopes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A space separated list of scopes Keycloak sends with the authentication request.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prompt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The prompt parameter in the OIDC specification. Through this parameter, you can force re-authentication and other options. See the specification for more details.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Accepts prompt=none forward from client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies if the IDP accepts forwarded authentication requests containing the <code>prompt=none</code> query parameter. If a realm receives an auth request with <code>prompt=none</code>, the realm checks if the user is currently authenticated and returns a <code>login_required</code> error if the user has not logged in. When Keycloak determines a default IDP for the auth request (using the <code>kc_idp_hint</code> query parameter or having a default IDP for the realm), you can forward the auth request with <code>prompt=none</code> to the default IDP. The default IDP checks the authentication of the user there. Because not all IDPs support requests with <code>prompt=none</code>, Keycloak uses this switch to indicate that the default IDP supports the parameter before redirecting the authentication request.</p>
+<p class="tableblock">If the user is unauthenticated in the IDP, the client still receives a <code>login_required</code> error. If the user is authentic in the IDP, the client can still receive an <code>interaction_required</code> error if Keycloak must display authentication pages that require user interaction. This authentication includes required actions (for example, password change), consent screens, and screens set to display by the <code>first broker login</code> flow or <code>post broker login</code> flow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Requires short state parameter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This switch needs to be enabled if identity provider does not support long value of the <code>state</code> parameter sent in the initial OAuth2 authorization request (EG. more than 100 characters). In this case, Keycloak will try to make shorter <code>state</code> parameter and may omit some client data to be sent in the initial request. This may result in the limited functionality in some very corner case scenarios (EG. in case that IDP redirects to Keycloak with the error in the OAuth2 authorization response, Keycloak might need to display error page instead of being able to redirect to the client in case that login session is expired).</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>After the user authenticates to the identity provider and is redirected back to Keycloak, the broker will fetch the user profile information from the endpoint defined in the <code>User Info URL</code> setting. For that,
+Keycloak will invoke that endpoint using the access token issued by the identity provider as a bearer token. Even though the OAuth2 standard supports access tokens using a JWT format, this broker assumes access tokens are opaque and that user profile information should be obtained from a separate endpoint.</p>
+</div>
+<div class="paragraph">
+<p>In order to map the claims from the JSON document returned by the user profile endpoint, you might want to set the following settings so that they are mapped to user attributes when federating the user:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 4. User profile claims</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID Claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the claim from the JSON document returned by the user profile endpoint representing the user&#8217;s unique identifier. If not provided, defaults to <code>sub</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Username Claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the claim from the JSON document returned by the user profile endpoint representing the user&#8217;s username. If not provided, defaults to <code>preferred_username</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Email Claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the claim from the JSON document returned by the user profile endpoint representing the user&#8217;s email. If not provided, defaults to <code>email</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name Claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the claim from the JSON document returned by the user profile endpoint representing the user&#8217;s full name. If not provided, defaults to <code>name</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Given name Claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the claim from the JSON document returned by the user profile endpoint representing the user&#8217;s given name. If not provided, defaults to <code>given_name</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Family name Claim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the claim from the JSON document returned by the user profile endpoint representing the user&#8217;s family name. If not provided, defaults to <code>family_name</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>You can import all this configuration data by providing a URL or file that points to the Authorization Server Metadata. If you connect to a Keycloak external IDP, you can import the IDP settings from <code>&lt;root&gt;/realms/{realm-name}/.well-known/openid-configuration</code>. This link is a JSON document describing metadata about the IDP.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_saml_v2_0_identity_providers"><a class="anchor" href="#_saml_v2_0_identity_providers"></a>SAML v2.0 Identity Providers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak can broker identity providers based on the SAML v2.0 protocol.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <code>Add provider</code> list, select <code>SAML v2.0</code>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/saml-add-identity-provider.png" alt="Add Identity Provider">
+</div>
+<div class="title">Figure 30. Add identity provider</div>
+</div>
+</li>
+<li>
+<p>Enter your initial configuration options. See <a href="#_general-idp-config">General IDP Configuration</a> for more information about configuration options.</p>
+</li>
+</ol>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 5. SAML Config</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Service Provider Entity ID</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The SAML Entity ID that the remote Identity Provider uses to identify requests from this Service Provider. By default, this setting is set to the realms base URL <code>&lt;root&gt;/realms/{realm-name}</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Identity Provider Entity ID</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Entity ID used to validate the Issuer for received SAML assertions. If empty, no Issuer validation is performed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Single Sign-On Service URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The SAML endpoint that starts the authentication process.  If your SAML IDP publishes an IDP entity descriptor, the value of this field is specified there.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Artifact service URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The SAML artifact resolution endpoint. If your SAML IDP publishes an IDP entity descriptor, the value of this field is specified there.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Single Logout Service URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The SAML logout endpoint. If your SAML IDP publishes an IDP entity descriptor, the value of this field is specified there.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Backchannel Logout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Toggle this switch to <strong>ON</strong> if your SAML IDP supports back channel logout.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">NameID Policy Format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URI reference corresponding to a name identifier format. By default, Keycloak sets it to <code>urn:oasis:names:tc:SAML:2.0:nameid-format:persistent</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Principal Type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies which part of the SAML assertion will be used to identify and track external user identities. Can be either Subject NameID or SAML attribute (either by name or by friendly name). Subject NameID value can not be set together with 'urn:oasis:names:tc:SAML:2.0:nameid-format:transient' NameID Policy Format value.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Principal Attribute</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If a Principal type is non-blank, this field specifies the name ("Attribute [Name]") or the friendly name ("Attribute [Friendly Name]") of the identifying attribute.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Allow create</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Allow the external identity provider to create a new identifier to represent the principal.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP-POST Binding Response</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls the SAML binding in response to any SAML requests sent by an external IDP. When <strong>OFF</strong>, Keycloak uses Redirect Binding.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ARTIFACT Binding Response</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls the SAML binding in response to any SAML requests sent by an external IDP. When <strong>OFF</strong>, Keycloak evaluates the HTTP-POST Binding Response configuration.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP-POST Binding for AuthnRequest</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls the SAML binding when requesting authentication from an external IDP. When <strong>OFF</strong>, Keycloak uses Redirect Binding.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Want AuthnRequests Signed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, Keycloak uses the realm&#8217;s keypair to sign requests sent to the external SAML IDP.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Want Assertions Signed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates whether this service provider expects a signed Assertion.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Want Assertions Encrypted</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates whether this service provider expects an encrypted Assertion.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Signature Algorithm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If <strong>Want AuthnRequests Signed</strong> is <strong>ON</strong>, the signature algorithm to use. Note that <code>SHA1</code> based algorithms are deprecated and may be removed in a future release.
+We recommend to use some more secure algorithm instead of <code>*_SHA1</code>. Also, with <code>*_SHA1</code> algorithms, verifying signatures
+do not work if the SAML identity provider (for example another instance of Keycloak) runs on Java 17 or higher.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Encryption Algorithm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Encryption algorithm, which is used by SAML IDP for encryption of SAML
+documents, assertions, or IDs. The corresponding decryption key for decrypt
+SAML document parts will be chosen based on this configured algorithm and
+should be available in realm keys for the encryption (ENC) usage. If the
+algorithm is not configured, any supported algorithm is allowed and a
+decryption key will be chosen based on the algorithm specified in SAML document
+itself.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SAML Signature Key Name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Signed SAML documents sent using POST binding contain the identification of signing key in <code>KeyName</code> element, which, by default, contains the Keycloak key ID. External SAML IDPs can expect a different key name. This switch controls whether <code>KeyName</code> contains:
+* <code>KEY_ID</code> - Key ID.
+* <code>CERT_SUBJECT</code> - the subject from the certificate corresponding to the realm key. Microsoft Active Directory Federation Services expect <code>CERT_SUBJECT</code>.
+* <code>NONE</code> - Keycloak omits the key name hint from the SAML message.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Force Authentication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The user must enter their credentials at the external IDP even when the user is already logged in.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validate Signature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, the realm expects SAML requests and responses from the external IDP to be digitally signed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Metadata descriptor URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">External URL where Identity Provider publishes the <code>IDPSSODescriptor</code> metadata. This URL is used to download the Identity Provider certificates when the <code>Reload keys</code> or <code>Import keys</code> actions are clicked.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use metadata descriptor URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, the certificates to validate signatures are automatically downloaded from the <code>Metadata descriptor URL</code> and cached in Keycloak. The SAML provider can validate signatures in two different ways. If a specific certificate is requested (usually in <code>POST</code> binding) and it is not in the cache, certificates are automatically refreshed from the URL. If all certificates are requested to validate the signature (<code>REDIRECT</code> binding) the refresh is only done after a max cache time. This maximum time can be specified in the descriptor itself, <code>cacheDuration</code> or <code>validUntil</code> attributes, or the cache provider defines one. See <a href="https://www.keycloak.org/server/all-provider-config">public-key-storage</a> spi in the all provider config guide for more information about how the cache works. The default cache TTL for SAML metadata is 24 hours (86,400 seconds).</p>
+<p class="tableblock">When the option is <strong>OFF</strong>, the certificates in <code>Validating X509 Certificates</code> are used to validate signatures.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validating X509 Certificates</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The public certificates Keycloak uses to validate the signatures of SAML requests and responses from the external IDP when <code>Use metadata descriptor URL</code> is <strong>OFF</strong>. Multiple certificates can be entered separated by comma (<code>,</code>). The certificates can be re-imported from the <code>Metadata descriptor URL</code> clicking the <code>Import Keys</code> action in the identity provider page. The action downloads the current certificates in the metadata endpoint and assigns them to the config in this same option. You need to click <code>Save</code> to definitely store the re-imported certificates.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sign Service Provider Metadata</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>ON</strong>, Keycloak uses the realm&#8217;s key pair to sign the <a href="#_identity_broker_saml_sp_descriptor">SAML Service Provider Metadata descriptor</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pass subject</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls if Keycloak forwards a <code>login_hint</code> query parameter to the IDP. Keycloak adds this field&#8217;s value to the login_hint parameter in the AuthnRequest&#8217;s Subject so destination providers can pre-fill their login form.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Attribute Consuming Service Index</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Identifies the attribute set to request to the remote IDP. Keycloak automatically adds the attributes mapped in the identity provider configuration to the autogenerated SP metadata document.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Attribute Consuming Service Name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A descriptive name for the set of attributes that are advertised in the autogenerated SP metadata document.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OneTimeUse maximum age</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum age of a SAML assertion that contains a <code>OneTimeUse</code> condition, counted from the time the external IDP issued it. Keycloak accepts such an assertion only once and rejects it when it is older than this value. Set this value to at least the time a user needs to complete a login. The default is 1 hour (3,600 seconds). This setting has no effect on assertions without a <code>OneTimeUse</code> condition.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>You can import all configuration data by providing a URL or a file pointing to the SAML IDP entity descriptor of the external IDP. If you are connecting to a Keycloak external IDP, you can import the IDP settings from the URL <code>&lt;root&gt;/realms/{realm-name}/protocol/saml/descriptor</code>. This link is an XML document describing metadata about the IDP. You can also import all this configuration data by providing a URL or XML file pointing to the external SAML IDP&#8217;s entity descriptor to connect to.</p>
+</div>
+<div class="sect2">
+<h3 id="_identity_broker_saml_requested_authncontext"><a class="anchor" href="#_identity_broker_saml_requested_authncontext"></a>Requesting specific AuthnContexts</h3>
+<div class="paragraph">
+<p>Identity Providers facilitate clients specifying constraints on the authentication method verifying the user identity. For example, asking for MFA, Kerberos authentication, or security requirements. These constraints use particular AuthnContext criteria. A client can ask for one or more criteria and specify how the Identity Provider must match the requested AuthnContext, exactly, or by satisfying other equivalents.</p>
+</div>
+<div class="paragraph">
+<p>You can list the criteria your Service Provider requires by adding ClassRefs or DeclRefs in the Requested AuthnContext Constraints section. Usually, you need to provide either ClassRefs or DeclRefs, so check with your Identity Provider documentation which values are supported. If no ClassRefs or DeclRefs are present, the Identity Provider does not enforce additional constraints.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 6. Requested AuthnContext Constraints</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comparison</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The method the Identity Provider uses to evaluate the context requirements. The available values are <code>Exact</code>, <code>Minimum</code>, <code>Maximum</code>, or <code>Better</code>. The default value is <code>Exact</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AuthnContext ClassRefs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The AuthnContext ClassRefs describing the required criteria.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AuthnContext DeclRefs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The AuthnContext DeclRefs describing the required criteria.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_identity_broker_saml_sp_descriptor"><a class="anchor" href="#_identity_broker_saml_sp_descriptor"></a>SP Descriptor</h3>
+<div class="paragraph">
+<p>When you access the provider&#8217;s SAML SP metadata, look for the <code>Endpoints</code> item in the identity provider configuration settings. It contains a <code>SAML 2.0 Service Provider Metadata</code> link which generates the SAML entity descriptor for the Service Provider. You can download the descriptor or copy its URL and then import it into the remote Identity Provider.</p>
+</div>
+<div class="paragraph">
+<p>This metadata is also available publicly by going to the following URL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>http[s]://{host:port}/realms/{realm-name}/broker/{broker-alias}/endpoint/descriptor</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Ensure you save any configuration changes before accessing the descriptor.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_identity_broker_saml_login_hint"><a class="anchor" href="#_identity_broker_saml_login_hint"></a>Send subject in SAML requests</h3>
+<div class="paragraph">
+<p>By default, a social button pointing to a SAML Identity Provider redirects the user to the following login URL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>http[s]://{host:port}/realms/${realm-name}/broker/{broker-alias}/login</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Adding a query parameter named <code>login_hint</code> to this URL adds the parameter&#8217;s value to SAML request as a Subject attribute. If this query parameter is empty, Keycloak does not add a subject to the request.</p>
+</div>
+<div class="paragraph">
+<p>Enable the "Pass subject" option to send the subject in SAML requests.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_identity_broker_saml_subject_confirmation"><a class="anchor" href="#_identity_broker_saml_subject_confirmation"></a>Support for subject confirmation methods</h3>
+<div class="paragraph">
+<p>When brokering a SAML v2.0 Identity Provider, Keycloak implements the SAML V2.0 Web Browser SSO Profile, which requires the assertion to carry at least one <code>&lt;SubjectConfirmation&gt;</code> using the <code>bearer</code> method.
+Keycloak accepts the assertion only if a bearer confirmation is present and contains a <code>&lt;SubjectConfirmationData&gt;</code> element that validates, including the recipient, the <code>InResponseTo</code> value, and the validity window.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak does not support a subject confirmation method other than <code>bearer</code>.
+Any other unsupported method is rejected and the login fails.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_identity_broker_saml_proxy_restriction"><a class="anchor" href="#_identity_broker_saml_proxy_restriction"></a>Support for the ProxyRestriction condition</h3>
+<div class="paragraph">
+<p>When brokering a SAML v2.0 Identity Provider, Keycloak consumes the assertion issued by the external IDP and issues a new assertion to the downstream client.
+In this role, Keycloak is a proxying (re-issuing) party, but it does not support the <code>&lt;ProxyRestriction&gt;</code> condition: it cannot honor the constraint, and it does not propagate the condition to the assertion it issues to the downstream client.</p>
+</div>
+<div class="paragraph">
+<p>Because an assertion carrying a <code>&lt;ProxyRestriction&gt;</code> condition asks the receiving party to enforce a restriction that Keycloak cannot satisfy, Keycloak rejects any incoming assertion that contains this condition and the login fails.</p>
+</div>
+<div class="paragraph">
+<p>This validation is controlled by the <strong>Reject proxy restriction</strong> switch on the SAML Identity Provider settings, which is enabled by default.
+If you have an existing brokering deployment where the external IDP issues assertions with a <code>&lt;ProxyRestriction&gt;</code> condition and you want to keep brokering them, disable this switch on the corresponding Identity Provider.
+Disabling the switch makes Keycloak accept the assertion and ignore the <code>&lt;ProxyRestriction&gt;</code> condition.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_spiffe"><a class="anchor" href="#_identity_broker_spiffe"></a>SPIFFE identity providers</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>SPIFFE is <strong>Preview</strong> and is not fully supported. This feature is disabled by default.</p>
+</div>
+<div class="paragraph">
+<p>To enable start the server with <code>--features=preview</code> or <code>--features=spiffe</code></p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>A SPIFFE identity provider supports authenticating clients with SPIFFE JWT SVIDs.</p>
+</div>
+<div class="paragraph">
+<p>Each client must have a unique subject identifier (SPIFFE ID) for each realm.</p>
+</div>
+<div class="paragraph">
+<p>SPIFFE JWT SVIDs can be re-used multiple times. As a security best practice, reduce the expiration time
+and make sure tokens can not be intercepted in communication between the client and Keycloak.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <code>Add provider</code> list, select <code>SPIFFE</code>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/spiffe-add-identity-provider.png" alt="Add SPIFFE Provider">
+</div>
+<div class="title">Figure 31. Add SPIFFE provider</div>
+</div>
+</li>
+<li>
+<p>Enter your initial configuration options.</p>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 7. SPIFFE settings</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alias</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The alias for the identity provider is used to link a client to the provider</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SPIFFE Trust Domain</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The SPIFFE Trust domain (for example <code>spiffe://my-trust-domain</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SPIFFE Bundle Endpoint</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>https</code> URL for the SPIFFE Bundle Endpoint or the OpenID Connect JWKS endpoint where the SPIFFE servers public keys are exposed</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_kubernetes"><a class="anchor" href="#_identity_broker_kubernetes"></a>Kubernetes identity providers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A Kubernetes identity provider supports authenticating clients with Kubernetes service account tokens.</p>
+</div>
+<div class="paragraph">
+<p>This feature can be enabled and disabled with the feature <code>kubernetes-service-accounts</code> which is enabled by default. It depends on the feature <code>client-auth-federated</code> which is enabled by default as well.</p>
+</div>
+<div class="paragraph">
+<p>The default issuer URL for a Kubernetes cluster is <code>https://kubernetes.default.svc.cluster.local</code>. You can discover
+this value by decoding a service account token to retrieve the value of the <code>iss</code> claim.
+For managed Kubernetes clusters where service account tokens use an external issuer, leave the issuer URL empty and
+provide the Kubernetes API server or another OIDC discovery URL instead. When the identity provider is saved,
+Keycloak resolves and persists the issuer URL and JWKS URL from the discovery document. When the provider is
+updated with a discovery URL, Keycloak resolves the discovery document again and updates the persisted values.</p>
+</div>
+<div class="paragraph">
+<p>When an issuer discovery URL is configured, Keycloak invokes its
+<code>&lt;DISCOVERY_URL&gt;/.well-known/openid-configuration</code> endpoint when the provider is saved or updated and persists the returned JWKS
+URL. Otherwise, it discovers keys from <code>&lt;ISSUER&gt;/.well-known/openid-configuration</code> when needed. Keycloak uses the token from
+<code>/var/run/secrets/kubernetes.io/serviceaccount/token</code> to access the in-cluster discovery endpoint. When loading JWKS,
+it uses the token when its <code>iss</code> claim matches the configured issuer.</p>
+</div>
+<div class="paragraph">
+<p>Each identity provider must have a unique issuer. Each client must also have a unique subject identifier for each
+issuer. As the subject identifier is built from the namespace and service account name, each client must have its own
+service account if multiple clients share a namespace.</p>
+</div>
+<div class="paragraph">
+<p>As a security best practice, do not use the <code>default</code> service account in a namespace, as it is shared with all Pods in a namespace.
+Instead, create an individual service account for each client.</p>
+</div>
+<div class="paragraph">
+<p>Kubernetes service account tokens can be reused multiple times. As a security best practice, reduce the expiration time
+and make sure tokens can not be intercepted in communication between the client and Keycloak.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <code>Add provider</code> list, select <code>Kubernetes</code>.</p>
+</li>
+<li>
+<p>Enter your initial configuration options or proceed with the defaults.</p>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 8. Kubernetes settings</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alias</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The alias for the identity provider is used to link a client to the provider</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kubernetes Issuer URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional issuer URL of service account tokens. If omitted, Keycloak resolves it from the issuer discovery URL when configured; otherwise, it uses the default Kubernetes issuer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Issuer discovery URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional Kubernetes API server or external OIDC discovery base URL. When configured, Keycloak resolves and persists the issuer and JWKS URL when the provider is saved or updated.</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>When you create a new realm with the preview feature <code>client-auth-federated</code> enabled, the client authentication flow is already configured correctly. For existing realms, add to the client authentication flow the execution of <strong>Signed JWT - Federated</strong> as an alternative step. As built-in flows can not be updated, and if the default flow is your default, you will first need to duplicate the existing clients</p>
+</li>
+<li>
+<p>For each confidential OpenID Connect client that should authenticate via this provider:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Change in the <strong>Credentials</strong> tab the <strong>Client Authenticator</strong> to <strong>Signed JWT - Federated</strong>.</p>
+</li>
+<li>
+<p>As <strong>Identity provider</strong>, enter the alias of the Kubernetes identity provider added in step 3.</p>
+</li>
+<li>
+<p>As <strong>Federated Subject</strong>, enter the subject identifier as issued by Kubernetes. This is usually <code>system:serviceaccount:&lt;namespace&gt;:&lt;serviceaccount&gt;</code>.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>For the Pod in Kubernetes add a service account:</p>
+<div class="openblock">
+<div class="content">
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>apiVersion: v1
+kind: Pod
+...
+spec:
+  serviceAccountName: &lt;serviceaccount&gt;
+  ...
+  volumes:
+  - name: aud-token
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          audience: https://example.com:8443/realms/test <i class="conum" data-value="1"></i><b>(1)</b>
+          expirationSeconds: 600 <i class="conum" data-value="2"></i><b>(2)</b>
+          path: my-aud-token</code></pre>
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Issuer URL of the Keycloak realm.</p>
+</li>
+<li>
+<p>Maximum time allowed by Kubernetes and Keycloak is 3600 seconds</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>To verify your setup, assuming the client has a service account configured:</p>
+</div>
+</li>
+<li>
+<p>In the Pod, retrieve the token</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>cat /var/run/secrets/tokens/my-aud-token</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Use the token as the client credentials</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>curl -k https://example.com:8443/realms/&lt;realm&gt;/protocol/openid-connect/token \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  --data-urlencode grant_type=client_credentials \
+  --data-urlencode client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer \
+  --data-urlencode client_assertion=&lt;token&gt;</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Verify the response</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"access_token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ey...bw"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"expires_in"</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"refresh_expires_in"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"token_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bearer"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"not-before-policy"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"profile email"</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+While the service account functionality is helpful to test that the setup is working, disabled this feature after the test if it is not needed for the client to follow the least-privileges security best practice.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_client_suggested_idp"><a class="anchor" href="#_client_suggested_idp"></a>Client-suggested Identity Provider</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>OIDC applications can bypass the Keycloak login page by hinting at the identity provider they want to use. You can enable this by setting the <code>kc_idp_hint</code> query parameter in the Authorization Code Flow authorization endpoint.</p>
+</div>
+<div class="paragraph">
+<p>With Keycloak OIDC client adapters, you can specify this query parameter when you access a secured resource in the application.</p>
+</div>
+<div class="paragraph">
+<p>For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">GET /myapplication.com?kc_idp_hint<span class="o">=</span>facebook HTTP/1.1
+Host: localhost:8080</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this case, your realm must have an identity provider with a <code>facebook</code> alias. If this provider does not exist,  the login form is displayed.</p>
+</div>
+<div class="paragraph">
+<p>If you are using the JavaScript adapter, you can also achieve the same behavior as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="javascript"><span class="kd">const</span> <span class="nx">keycloak</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">Keycloak</span><span class="p">({</span>
+	<span class="na">url</span><span class="p">:</span> <span class="dl">"</span><span class="s2">http://keycloak-server</span><span class="dl">"</span><span class="p">,</span>
+	<span class="na">realm</span><span class="p">:</span> <span class="dl">"</span><span class="s2">my-realm</span><span class="dl">"</span><span class="p">,</span>
+	<span class="na">clientId</span><span class="p">:</span> <span class="dl">"</span><span class="s2">my-app</span><span class="dl">"</span>
+<span class="p">);</span>
+
+<span class="k">await</span> <span class="nx">keycloak</span><span class="p">.</span><span class="nx">createLoginUrl</span><span class="p">({</span>
+	<span class="na">idpHint</span><span class="p">:</span> <span class="dl">'</span><span class="s1">facebook</span><span class="dl">'</span>
+<span class="p">});</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With the <code>kc_idp_hint</code> query parameter, the client can override the default identity provider if you configure one for the <code>Identity Provider Redirector</code> authenticator. The client can  disable the automatic redirecting by setting the <code>kc_idp_hint</code> query parameter to an empty value.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mappers"><a class="anchor" href="#_mappers"></a>Mapping claims and assertions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can import the SAML and OpenID Connect metadata, provided by the external IDP you are authenticating with, into the realm. After importing, you can extract user profile metadata and other information, so you can make it available to your applications.</p>
+</div>
+<div class="paragraph">
+<p>Each user logging into your realm using an external identity provider has an entry in the local Keycloak database, based on the metadata from the SAML or OIDC assertions and claims.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Identity Providers</strong> in the menu.</p>
+</li>
+<li>
+<p>Select one of the identity providers in the list.</p>
+</li>
+<li>
+<p>Click the <strong>Mappers</strong> tab.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/identity-provider-mappers.png" alt="identity provider mappers">
+</div>
+<div class="title">Figure 32. Identity provider mappers</div>
+</div>
+</li>
+<li>
+<p>Click <strong>Add mapper</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/identity-provider-mapper.png" alt="identity provider mapper">
+</div>
+<div class="title">Figure 33. Identity provider mapper</div>
+</div>
+</li>
+<li>
+<p>Select a value for <strong>Sync Mode Override</strong>. The mapper updates user information when users log in repeatedly according to this setting.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Select <strong>legacy</strong> to use the behavior of the previous Keycloak version.</p>
+</li>
+<li>
+<p>Select <strong>import</strong> to import data from when the user was first created in Keycloak during the first login to Keycloak with a particular identity provider.</p>
+</li>
+<li>
+<p>Select <strong>force</strong> to update user data at each user login.</p>
+</li>
+<li>
+<p>Select <strong>inherit</strong> to use the sync mode configured in the identity provider. All other options will override this sync mode.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Select a mapper from the <strong>Mapper Type</strong> list. Hover over the <strong>Mapper Type</strong> for a description of the mapper and configuration to enter for the mapper.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>For JSON-based claims, you can use dot notation for nesting and square brackets to access array fields by index. For example, <code>contact.address[0].country</code>.</p>
+</div>
+<div class="paragraph">
+<p>To investigate the structure of user profile JSON data provided by social providers, you can enable the <code>DEBUG</code> level logger <code>org.keycloak.social.user_profile_dump</code> when starting the server.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_available_user_session_data"><a class="anchor" href="#_available_user_session_data"></a>Available user session data</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>After a user login from an external IDP, Keycloak stores user session note data that you can access. This data can be propagated to the client requesting log in using the token or SAML assertion passed back to the client using an appropriate client mapper.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">identity_provider</dt>
+<dd>
+<p>The IDP alias of the broker used to perform the login.</p>
+</dd>
+<dt class="hdlist1">identity_provider_identity</dt>
+<dd>
+<p>The IDP username of the currently authenticated user. Often, but not always, the same as the Keycloak username. For example, Keycloak can link a user john` to a Facebook user <code>john123@gmail.com</code>. In that case, the value of the user session note is <code>john123@gmail.com</code>.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>You can use a <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_protocol-mappers">Protocol Mapper</a>
+ of type <code>User Session Note</code> to propagate this information to your clients.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_first_login"><a class="anchor" href="#_identity_broker_first_login"></a>First login flow</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When users log in through identity brokering, Keycloak imports and links aspects of the user within the realm&#8217;s local database. When Keycloak successfully authenticates users through an external identity provider, two situations can exist:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Keycloak has already imported and linked a user account with the authenticated identity provider account. In this case, Keycloak authenticates as the existing user and redirects back to the application.</p>
+</li>
+<li>
+<p>No account exists for this user in Keycloak. Usually, you register and import a new account into the Keycloak database, but there may be an existing Keycloak account with the same email address. Automatically linking the existing local account to the external identity provider is a potential security hole. You cannot always trust the information you get from the external identity provider.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Different organizations have different requirements when dealing with some of these situations. With Keycloak, you can use the <code>First Login Flow</code> option in the IDP settings to choose a <a href="https://www.keycloak.org/nightly/server-admin/authentication#authentication-flows">workflow</a>
+ for a user logging in from an external IDP for the first time. By default, the <code>First Login Flow</code> option points to the <code>first broker login</code> flow, but you can use your flow or different flows for different identity providers.</p>
+</div>
+<div class="paragraph">
+<p>The flow is in the Admin Console under the <strong>Authentication</strong> tab. When you choose the <code>First Broker Login</code> flow, you see the authenticators used by default. You can re-configure the existing flow. For example, you can disable some authenticators, mark some of them as <code>required</code>, or configure some authenticators.</p>
+</div>
+<div class="paragraph">
+<p>You can also create a new authentication flow, write your own Authenticator implementations, and use it in your flow. See <a href="https://www.keycloak.org/guides#extensions">Extensions Guide</a>
+ for more information.</p>
+</div>
+<div class="sect2">
+<h3 id="_default_first_login_flow_authenticators"><a class="anchor" href="#_default_first_login_flow_authenticators"></a>Default first login flow authenticators</h3>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Review Profile</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>This authenticator displays the profile information page, so the users can review their profile that Keycloak retrieves from an identity provider.</p>
+</li>
+<li>
+<p>You can set the <code>Update Profile On First Login</code> option in the <strong>Actions</strong> menu.</p>
+</li>
+<li>
+<p>When <strong>ON</strong>, users are presented with the profile page requesting additional information to federate the user&#8217;s identities.</p>
+</li>
+<li>
+<p>When <strong>missing</strong>, users are presented with the profile page if the identity provider does not provide mandatory information, such as email, first name, or last name.</p>
+</li>
+<li>
+<p>When <strong>OFF</strong>, the profile page does not display unless the user clicks in a later phase on the <code>Review profile info</code> link in the page displayed by the <code>Confirm Link Existing Account</code> authenticator.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Create User If Unique</dt>
+<dd>
+<p>This authenticator checks if there is already an existing Keycloak account with the same email or username like the account from the identity provider.
+If it&#8217;s not, then the authenticator just creates a new local Keycloak account and links it with the identity provider and the whole flow is finished.
+Otherwise it goes to the next <code>Handle Existing Account</code> subflow.
+If you always want to ensure that there is no duplicated account, you can mark this authenticator as <code>REQUIRED</code>. In this case, the user
+will see the error page if there is an existing Keycloak account and the user will need to link the identity provider account through Account management.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>This authenticator verifies that there is already a Keycloak account with the same email or username as the identity provider&#8217;s account.</p>
+</li>
+<li>
+<p>If an account does not exist, the authenticator creates a local Keycloak account, links this account with the identity provider, and terminates the flow.</p>
+</li>
+<li>
+<p>If an account exists, the authenticator implements the next <code>Handle Existing Account</code> sub-flow.</p>
+</li>
+<li>
+<p>To ensure there is no duplicated account, you can mark this authenticator as <code>REQUIRED</code>. The user sees the error page if a Keycloak account exists, and users must link their identity provider account through Account management.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Confirm Link Existing Account</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>On the information page, users see a Keycloak account with the same email. Users can review their profile again and use a different email or username. The flow restarts and goes back to the <code>Review Profile</code> authenticator.</p>
+</li>
+<li>
+<p>Alternatively, users can confirm that they want to link their identity provider account with their existing Keycloak account.</p>
+</li>
+<li>
+<p>Disable this authenticator if you do not want users to see this confirmation page and go straight to linking identity provider account by email verification or re-authentication.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Verify Existing Account By Email</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>This authenticator is <code>ALTERNATIVE</code> by default. Keycloak uses this authenticator if the realm has an SMTP setup configured.</p>
+</li>
+<li>
+<p>The authenticator sends an email to users to confirm that they want to link the identity provider with their Keycloak account.</p>
+</li>
+<li>
+<p>Disable this authenticator if you do not want to confirm linking by email, but want users to reauthenticate with their password.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Verify Existing Account By Re-authentication</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>Use this authenticator if the email authenticator is not available. For example, you have not configured SMTP for your realm. This authenticator displays a login screen for users to authenticate to link their Keycloak account with the Identity Provider.</p>
+</li>
+<li>
+<p>Users can also re-authenticate with another identity provider already linked to their Keycloak account.</p>
+</li>
+<li>
+<p>You can force users to use OTP. Otherwise, it is optional and used if you have set OTP for the user account.</p>
+</li>
+</ul>
+</div>
+</dd>
+</dl>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_automatically_link_existing_first_login_flow"><a class="anchor" href="#_automatically_link_existing_first_login_flow"></a>Automatically link existing first login flow</h3>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The AutoLink authenticator is dangerous in a generic environment where users can register themselves using arbitrary usernames or email addresses. Do not use this authenticator unless you are carefully curating user registration and assigning usernames and email addresses.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To configure a first login flow that links users automatically without prompting, create a new flow with the following two authenticators:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Create User If Unique</dt>
+<dd>
+<p>This authenticator ensures Keycloak handles unique users. Set the authenticator requirement to <strong>Alternative</strong>.</p>
+</dd>
+<dt class="hdlist1">Automatically Set Existing User</dt>
+<dd>
+<p>This authenticator sets an existing user to the authentication context without verification. Set the authenticator requirement to "Alternative".</p>
+</dd>
+</dl>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>This setup is the simplest setup available, but it is possible to use other authenticators. For example:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>You can add the Review Profile authenticator to the beginning of the flow if you want end users to confirm their profile information.</p>
+</li>
+<li>
+<p>You can add authentication mechanisms to this flow, forcing a user to verify their credentials. Adding authentication mechanisms requires a complex flow. For example, you can set the "Automatically Set Existing User" and "Password Form" as "Required" in an "Alternative" sub-flow.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_disabling_automatic_user_creation"><a class="anchor" href="#_disabling_automatic_user_creation"></a>Disabling automatic user creation</h3>
+<div class="paragraph">
+<p>The Default first login flow looks up the Keycloak account matching the external identity and offers to link them. If no matching Keycloak account exists, the flow  automatically creates one.</p>
+</div>
+<div class="paragraph">
+<p>This default behavior may be unsuitable for some setups. One example is when you use a read-only LDAP user store, where all users are pre-created. In this case, you must switch off automatic user creation.</p>
+</div>
+<div class="paragraph">
+<p>To disable user creation:</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Authentication</strong> in the menu.</p>
+</li>
+<li>
+<p>Select <strong>First Broker Login</strong> from the list.</p>
+</li>
+<li>
+<p>Set <strong>Create User If Unique</strong> to <strong>DISABLED</strong>.</p>
+</li>
+<li>
+<p>Set <strong>Confirm Link Existing Account</strong> to <strong>DISABLED</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>This configuration also implies that Keycloak itself won&#8217;t be able to determine which internal account would correspond to the external identity.
+Therefore, the <code>Verify Existing Account By Re-authentication</code> authenticator will ask the user to provide both username and password.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Enabling or disabling user creation by identity provider is completely independent on the realm <a href="https://www.keycloak.org/nightly/server-admin/managing-users#con-user-registration">User Registration switch</a>
+. You can have enabled user-creation
+by identity provider and at the same time disabled user self-registration in the realm login settings or vice-versa.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_detect_existing_user_first_login_flow"><a class="anchor" href="#_detect_existing_user_first_login_flow"></a>Detect existing user first login flow</h3>
+<div class="paragraph">
+<p>In order to configure a first login flow in which:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>only users already registered in this realm can log in,</p>
+</li>
+<li>
+<p>users are automatically linked without being prompted,</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>create a new flow with the following two authenticators:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Detect Existing Broker User</dt>
+<dd>
+<p>This authenticator ensures that unique users are handled. Set the authenticator requirement to <code>REQUIRED</code>.</p>
+</dd>
+<dt class="hdlist1">Automatically Set Existing User</dt>
+<dd>
+<p>Automatically sets an existing user to the authentication context without any verification. Set the authenticator requirement to <code>REQUIRED</code>.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>You have to set the <code>First Login Flow</code> of the identity provider configuration to that flow.
+You could set the also set <code>Sync Mode</code> to <code>force</code> if you want to update the user profile (Last Name, First Name&#8230;&#8203;) with the identity provider attributes.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This flow can be used if you want to delegate the identity to other identity providers (such as GitHub, Facebook &#8230;&#8203;) but you want to manage which users that can log in.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>With this configuration, Keycloak is unable to determine which internal account corresponds to the external identity. The <strong>Verify Existing Account By Re-authentication</strong> authenticator asks the provider for the username and password.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_override_existing_broker_link"><a class="anchor" href="#_override_existing_broker_link"></a>Override existing broker link</h3>
+<div class="paragraph">
+<p>When an another account needs to be linked to the same Keycloak account within the same identity provider, you can configure the following authenticator.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Confirm Override Existing Link</dt>
+<dd>
+<p>This authenticator will detect the existing broker link for the user and display a confirmation page to confirm overriding the existing broker link. Set the authenticator requirement to REQUIRED.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>A typical use of this authenticator is a scenario such as the following:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>For example, consider a Keycloak user <code>john</code> with the email <code>john@gmail.com</code>. That user is linked to the identity provider <code>google</code> with the <code>google</code> username <code>john@gmail.com</code> .</p>
+</li>
+<li>
+<p>Then for instance Keycloak user <code>john</code> creates new Google account with email <code>john-new@gmail.com</code></p>
+</li>
+<li>
+<p>Then during login to Keycloak, the user authenticated to the identity provider <code>google</code> with a new username such as <code>john-new@gmail.com</code>, which is not linked to any Keycloak account yet (as Keycloak account <code>john</code> is still linked with the <code>google</code> user <code>john@gmail.com</code>) and hence the first-broker-login flow is triggered.</p>
+</li>
+<li>
+<p>During first-broker-login, the Keycloak user <code>john</code> is authenticated somehow (either by default first-broker-login re-authentication or for instance by authenticator like <code>Detect existing broker user</code>)</p>
+</li>
+<li>
+<p>Now with this authenticator in the authentication flow, it is possible to override the IDP link to the <code>google</code> identity provider of Keycloak user <code>john</code> with the new <code>google</code> link to <code>google</code> user <code>john-new@gmail.com</code> after user <code>john</code> confirms this.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When creating authentication flows with this authenticator, make sure to add this authenticator once other authenticators that are already established the Keycloak user by other means (either by re-authentication or after <code>Detect existing broker user</code> as mentioned above.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_post_login_flow"><a class="anchor" href="#_identity_broker_post_login_flow"></a>Post login flow</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Post login flow is useful for the situations when you want to trigger some additional authentication actions after every login with the particular identity provider.
+For example, you may want to trigger 2-factor authentication after every login of Keycloak to <code>Facebook</code> because <code>Facebook</code> does not provide 2-factor authentication during its login.</p>
+</div>
+<div class="paragraph">
+<p>Once you setup the authentication flow with the needed steps, set it as <code>Post login flow</code> when configuring the identity provider.</p>
+</div>
+<div class="sect2">
+<h3 id="_post_login_flow_examples"><a class="anchor" href="#_post_login_flow_examples"></a>Post login flow examples</h3>
+<div class="sect3">
+<h4 id="_requesting_2_factor_authentication_after_identity_provider_login"><a class="anchor" href="#_requesting_2_factor_authentication_after_identity_provider_login"></a>Requesting 2-factor authentication after identity provider login</h4>
+<div class="paragraph">
+<p>The easiest way is to enforce authentication with one particular 2-factor method. For example, when requesting OTP, the flow can look like this with only a single authenticator configured.
+This type of flow asks the user to configure the OTP during the first login with the identity provide when the user does not have OTP set on the account.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/post-login-flow-otp.png" alt="Post login OTP">
+</div>
+<div class="title">Figure 34. 2FA post login flow with OTP</div>
+</div>
+<div class="paragraph">
+<p>The more complex setup can include multiple 2-factor authentication methods configured as <code>ALTERNATIVE</code>. In this case, make sure that the user is requested to setup one of
+the methods if that user does not yet have any 2-factor authentication configured on the account. This could be done as follows:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Make sure that one of the 2-factor methods is configured as <code>REQUIRED</code> in the <a href="#_identity_broker_first_login">First login flow</a>. This method can works if  you expect all your users to be registered by
+the identity provider login.</p>
+</li>
+<li>
+<p>Wrap the 2-factor methods as <code>ALTERNATIVE</code> into a conditional subflow such as one called <code>2FA</code> and create another conditional subflow such as one called <code>OTP if no 2FA</code>,
+which will be triggered only if the previous subflow was not executed and will ask user to add one of the 2-factor methods (for example, OTP). The example of a similar flow configuration is provided
+in the <a href="https://www.keycloak.org/nightly/server-admin/authentication#_conditional-2fa-otp-default">Conditions section of the Authentication flows chapter</a>
+.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_requesting_additional_authentication_steps_for_the_dedicated_clients"><a class="anchor" href="#_requesting_additional_authentication_steps_for_the_dedicated_clients"></a>Requesting additional authentication steps for the dedicated clients</h3>
+<div class="paragraph">
+<p>In some cases, a client or group of clients may need to perform some additional steps after identity provider login.
+The following is an example of a flow that prescribes that when the client scope <code>foo</code> is requested, the user is required to authenticate with the OTP after identity provider login.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/post-login-flow-client-scope.png" alt="Post login with client scope and OTP">
+</div>
+<div class="title">Figure 35. 2FA post login flow with client scope and OTP</div>
+</div>
+<div class="paragraph">
+<p>This is an example of configuring the <code>Condition - client scope</code> for requesting the specified client scope.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/post-login-flow-client-scope-config.png" alt="Post login flow client scope configuration">
+</div>
+<div class="title">Figure 36. 2FA post login flow client scope configuration</div>
+</div>
+<div class="paragraph">
+<p>The requested clients need to have this client scope set on them either
+as default or as optional. In the latter case, the flow is executed only if the client scope is requested by the client (for example, by the <code>scope</code> parameter in the case of OIDC/OAuth2 client logins).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="retrieving-external-idp-tokens"><a class="anchor" href="#retrieving-external-idp-tokens"></a>Retrieving external IDP tokens</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With Keycloak, you can store tokens and responses from the authentication process with the external IDP using the <code>Store Token</code> configuration option on the IDP&#8217;s settings page.</p>
+</div>
+<div class="paragraph">
+<p>Application code can retrieve these tokens and responses to import extra user information or to request the external IDP securely. For example, an application can use the Google token to use other Google services and REST APIs.</p>
+</div>
+<div class="paragraph">
+<p>For the details on how to configure and use this functionality, please see the <a href="https://www.keycloak.org/nightly/securing-apps/identity-brokering#identity-brokering-apis-tokens">Retrieving external IDP tokens in the Identity Brokering guide</a>
+.</p>
+</div>
+<div class="paragraph">
+<p>This endpoint is the only supported way for an application to obtain the tokens of an external IDP. Identity Brokering API V1 requires the <code>read-token</code> role on the <code>broker</code> client, while V2 requires client authentication and permission for the client to retrieve tokens from the specified IDP alias.
+Keycloak stores those tokens as notes on the user session, but a <strong>User Session Note</strong> mapper cannot copy them into a token claim or a SAML attribute.
+Such a mapper is rejected when the client is created or updated, and any mapper that already exists is ignored when a token is issued.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_link_existing_user_to_the_identity_provider"><a class="anchor" href="#_link_existing_user_to_the_identity_provider"></a>Link existing user to the identity provider</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In the typical usage, the identity provider will automatically register new user to the Keycloak storage once user is authenticated
+to the Keycloak with the identity provider for the first time. Details about this are described in the <a href="#_identity_broker_first_login">First login flow</a>.</p>
+</div>
+<div class="paragraph">
+<p>However in many cases, it may be desired to link existing Keycloak user to the identity provider. This is useful, so that user can login with the identity provider
+during his next authentication to Keycloak. Another use is, that application may need to use existing tokens from identity provider.
+For example application may want to use Facebook API, so it will need user to link his Keycloak user account with his Facebook account to be then able to retrieve Facebook token from Keycloak and
+use it as described in the <a href="https://www.keycloak.org/nightly/securing-apps/identity-brokering#identity-brokering-apis-tokens">Retrieving external IDP tokens in the Identity Brokering guide</a>
+.</p>
+</div>
+<div class="paragraph">
+<p>The easiest is to use <a href="https://www.keycloak.org/nightly/server-admin/account-console#account-service">Account console</a>
+ from where the user can directly link his account to the particular identity provider.
+It is also possible to directly trigger process of linking user with the identity provider from your own application. This is possible with the use of Client initiated account linking API.
+This API is used under the covers by the built-in Keycloak account console. For the details about this API, see
+<a href="https://www.keycloak.org/nightly/securing-apps/identity-brokering#client-initiated-account-linking">Legacy client initiated account linking</a>
+.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity_broker_logout"><a class="anchor" href="#_identity_broker_logout"></a>Identity broker logout</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When logging out, Keycloak sends a request to the external identity provider that is used to log in initially and logs the user out of this identity provider.</p>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/identity-brokering.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

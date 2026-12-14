@@ -1,0 +1,274 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Using a vault to obtain secrets - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Using a vault to obtain secrets">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Configure Keycloak to use a vault for managing secrets.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/vault">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/vault">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Using a vault to obtain secrets</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/vault" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Using a vault to obtain secrets</h1>
+                    <span class="text-muted">Configure Keycloak to use a vault for managing secrets.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div id="_vault-administration" class="paragraph">
+<p>Keycloak currently provides two out-of-the-box implementations of the Vault SPI: a plain-text file-based vault and Java KeyStore-based vault.</p>
+</div>
+<div class="paragraph">
+<p>To obtain a secret from a vault rather than entering it directly, enter the following specially crafted string into the appropriate field:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>${vault.key}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>where the <code>key</code> is the name of the secret recognized by the vault.</p>
+</div>
+<div class="paragraph">
+<p>To prevent secrets from leaking across realms, Keycloak combines the realm name with the <code>key</code> obtained from the vault expression. This method means that the <code>key</code> does not directly map to an entry in the vault but creates the final entry name according to the algorithm used to combine the <code>key</code> with the realm name. In case of the file-based vault, such combination reflects to a specific filename, for the Java KeyStore-based vault it&#8217;s a specific alias name.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Keycloak isolates vault secrets between realms, but not between the components inside one realm. Any administrator who can enter a <code>${vault.key}</code> expression in one of the fields listed below can make Keycloak use the secret stored under that <code>key</code>, regardless of which client, identity provider, user federation provider, or SMTP configuration the secret was originally intended for. For example, an administrator who can manage identity providers but not clients can enter the vault expression of a client secret as the client secret of an identity provider and have Keycloak send that secret to the token URL configured for that identity provider.</p>
+</div>
+<div class="paragraph">
+<p>To reduce this risk:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Use a separate, unique <code>key</code> for each secret and do not reuse a <code>key</code> across components.</p>
+</li>
+<li>
+<p>Use keys that are hard to guess. Avoid predictable names such as <code>${vault.&lt;client-id&gt;.secret}</code> or <code>${vault.smtp_password}</code>.</p>
+</li>
+<li>
+<p>Grant roles that can edit vault-enabled fields, such as <code>manage-identity-providers</code>, <code>manage-clients</code>, and <code>manage-realm</code>, only to administrators who you trust with all secrets stored in the realm&#8217;s vault.</p>
+</li>
+<li>
+<p>Do not rely on the secrecy of the vault <code>key</code> as an access control mechanism.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Clients that register through client registration endpoints without administrator privileges cannot set vault expressions, and the client installation (adapter configuration) output always returns the vault expression rather than the secret it resolves to.</p>
+</div>
+<div class="paragraph">
+<p>You can obtain the secret from the vault in the following fields:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">SMTP password</dt>
+<dd>
+<p>In the realm <a href="https://www.keycloak.org/nightly/server-admin/configuring-realms#_email">SMTP settings</a></p>
+</dd>
+<dt class="hdlist1">LDAP bind credential</dt>
+<dd>
+<p>In the <a href="https://www.keycloak.org/nightly/server-admin/user-federation#_ldap">LDAP settings</a>
+ of LDAP-based user federation.</p>
+</dd>
+<dt class="hdlist1">OIDC identity provider secret</dt>
+<dd>
+<p>In the <em>Client Secret</em> inside identity provider <a href="https://www.keycloak.org/nightly/server-admin/identity-brokering#_identity_broker_oidc">OpenID Connect Config</a></p>
+</dd>
+<dt class="hdlist1">OIDC client secret</dt>
+<dd>
+<p>In the <em>Client Secret</em> inside confidential <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#client-credentials">OpenID Connect Client</a>
+.</p>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_vault-key-resolvers"><a class="anchor" href="#_vault-key-resolvers"></a>Key resolvers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>All built-in providers support the configuration of key resolvers. A key resolver implements the algorithm or strategy for combining the realm name with the key, obtained from the <code>${vault.key}</code> expression, into the final entry name used to retrieve the secret from the vault. Keycloak uses the <code>keyResolvers</code> property to configure the resolvers that the provider uses. The value is a comma-separated list of resolver names. An example of the configuration for the <code>files-plaintext</code> provider follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">kc.[sh|bat] start <span class="nt">--spi-vault--file--key-resolvers</span><span class="o">=</span>REALM_UNDERSCORE_KEY,KEY_ONLY</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The resolvers run in the same order you declare them in the configuration. For each resolver, Keycloak uses the last entry name the resolver produces, which combines the realm with the vault key to search for the vault&#8217;s secret. If Keycloak finds a secret, it returns the secret. If not, Keycloak uses the next resolver. This search continues until Keycloak finds a non-empty secret or runs out of resolvers. If Keycloak finds no secret, Keycloak returns an empty secret.</p>
+</div>
+<div class="paragraph">
+<p>In the previous example, Keycloak uses the <code>REALM_UNDERSCORE_KEY</code> resolver first. If Keycloak finds an entry in the vault that using that resolver, Keycloak returns that entry. If not, Keycloak searches again using the <code>KEY_ONLY</code> resolver. If Keycloak finds an entry by using the <code>KEY_ONLY</code> resolver, Keycloak returns that entry. If Keycloak uses all resolvers, Keycloak returns an empty secret.</p>
+</div>
+<div class="paragraph">
+<p>A list of the currently available resolvers follows:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">KEY_ONLY</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak ignores the realm name and uses the key from the vault expression. Keycloak escapes occurrences of underscores in the key with another underscore character. For example, if the key is called <code>my_secret</code>, Keycloak searches for an entry in the vault named <code>my__secret</code>. This is to prevent conflicts with the default <code>REALM_UNDERSCORE_KEY</code> resolver.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">REALM_UNDERSCORE_KEY</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak combines the realm and key by using an underscore character. Keycloak escapes occurrences of underscores in the realm or key with another underscore character. For example, if the realm is called <code>master_realm</code> and the key is <code>smtp_key</code>, the combined key is <code>master__realm_smtp__key</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">REALM_FILESEPARATOR_KEY</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak combines the realm and key by using the platform file separator character. The vault expression prohibits the use of characters that could cause path traversal, thus preventing access to secrets outside the corresponding realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">FACTORY_PROVIDED</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak combines the realm and key by using the vault provider factory&#8217;s <code>VaultKeyResolver</code>, allowing the creation of a custom key resolver by extending an existing factory and implementing the <code>getFactoryResolver</code> method.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>If you have not configured a resolver for the built-in providers, Keycloak selects the <code>REALM_UNDERSCORE_KEY</code>.</p>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/vault.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

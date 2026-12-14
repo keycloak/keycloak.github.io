@@ -1,0 +1,1518 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Mitigating security threats - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Mitigating security threats">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Protect against brute force attacks, clickjacking, CSRF, and other security threats.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/threat-mitigation">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/threat-mitigation">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Mitigating security threats</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/threat-mitigation" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Mitigating security threats</h1>
+                    <span class="text-muted">Protect against brute force attacks, clickjacking, CSRF, and other security threats.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div id="mitigating_security_threats" class="paragraph">
+<p>Security vulnerabilities exist in any authentication server. See the Internet Engineering Task Force&#8217;s (IETF) <a href="https://datatracker.ietf.org/doc/html/rfc6819">OAuth 2.0 Threat Model</a> and the <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-security-topics">OAuth 2.0 Security Best Current Practice</a> for more information.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_host"><a class="anchor" href="#_host"></a>Host</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak uses the public hostname in several ways, such as within token issuer fields and URLs in password reset emails.</p>
+</div>
+<div class="paragraph">
+<p>By default, the hostname derives from request headers. No validation exists to ensure a hostname is valid. If you are not using a load balancer, or proxy, with Keycloak to prevent invalid host headers, configure the acceptable hostnames.</p>
+</div>
+<div class="paragraph">
+<p>The hostname&#8217;s Service Provider Interface (SPI) provides a way to configure the hostname for requests. You can use this built-in provider to set a fixed URL for frontend requests while allowing backend requests based on the request URI. If the built-in provider does not have the required capability, you can develop a customized provider.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_admin_endpoints_and_admin_console"><a class="anchor" href="#_admin_endpoints_and_admin_console"></a>Admin endpoints and Admin Console</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak exposes the administrative REST API and the web console on the same port as non-administrative usage.
+Do not expose administrative endpoints externally if external access is not necessary.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="password-guess-brute-force-attacks"><a class="anchor" href="#password-guess-brute-force-attacks"></a>Brute force attacks</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A brute force attack attempts to guess a user&#8217;s password by trying to log in multiple times. Keycloak has brute force detection capabilities and can permanently or temporarily disable a user account if the number of login failures exceeds a specified threshold.</p>
+</div>
+<div class="paragraph">
+<p>The protection is applied only to authentication mechanisms prone to the brute force attacks. Keycloak applies it only to password, OTP and recovery codes.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When a user is locked and attempts to log in, Keycloak displays the default <code>Invalid username or password</code> error message. This message is the same error message as the message displayed for an invalid username or invalid password to ensure the attacker is unaware the account is disabled.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Brute force detection is disabled by default. Enable this feature to protect against brute force attacks.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To enable this protection:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Click <strong>Realm Settings</strong> in the menu</p>
+</li>
+<li>
+<p>Click the <strong>Security Defenses</strong> tab.</p>
+</li>
+<li>
+<p>Click the <strong>Brute Force Detection</strong> tab.</p>
+</li>
+<li>
+<p>Choose the <strong>Brute Force Mode</strong> which best fit to your requirements.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/brute-force.png" alt="brute force">
+</div>
+<div class="title">Figure 1. Brute force detection</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="sect2">
+<h3 id="_lockout_permanently"><a class="anchor" href="#_lockout_permanently"></a>Lockout permanently</h3>
+<div class="paragraph">
+<p>Keycloak disables a user account (blocking log in attempts) until an administrator re-enables it.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/brute-force-permanently.png" alt="brute force permanently">
+</div>
+<div class="title">Figure 2. Lockout permanently</div>
+</div>
+<div class="paragraph">
+<p><strong>Permanent Lockout Parameters</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max Login Failures</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of login failures.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30 failures</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quick Login Check Milliseconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The minimum time between login attempts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1000 milliseconds</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum Quick Login Wait</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The minimum time the user is disabled when login attempts are quicker than <em>Quick Login Check Milliseconds</em>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 minute</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Permanent Lockout Algorithm</strong></p>
+</div>
+<div class="exampleblock">
+<div class="content">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>On successful login</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Reset <code>count</code></p>
+</li>
+<li>
+<p>call <a href="#_secondary-authn-check"><code>secondary authentication check (success)</code></a></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>On failed login</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Increment <code>count</code></p>
+</li>
+<li>
+<p>If <code>count</code> is greater than or equals to <code>Max login failures</code></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>locks the user</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Else if the time between this failure and the last failure is less than <em>Quick Login Check Milliseconds</em></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Locks the user for the time specified at <em>Minimum Quick Login Wait</em></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>call <a href="#_secondary-authn-check"><code>secondary authentication check (fail)</code></a></p>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling an user account resets the <code>count</code>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_lockout_temporarily"><a class="anchor" href="#_lockout_temporarily"></a>Lockout temporarily</h3>
+<div class="paragraph">
+<p>Keycloak disables a user account for a specific period of time. The time period that the account is disabled increases as the attack continues.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/brute-force-temporarily.png" alt="brute force temporarily">
+</div>
+<div class="title">Figure 3. Lockout temporarily</div>
+</div>
+<div class="paragraph">
+<p><strong>Temporary Lockout Parameters</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max Login Failures</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of login failures.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30 failures</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Strategy to increase wait time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Strategy to increase the time a user will be temporarily disabled when the user&#8217;s login attempts exceed <em>Max Login Failures</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Multiple</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wait Increment</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The time added to the time a user is temporarily disabled when the user&#8217;s login attempts exceed <em>Max Login Failures</em>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 minute</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max Wait</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum time a user is temporarily disabled.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">15 minutes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Failure Reset Time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The time when the failure count resets. The timer runs from the last failed login. Make sure this number is always greater than <code>Max wait</code>; otherwise the effective
+wait time will never reach the value you have set to <code>Max wait</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">12 hours</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quick Login Check Milliseconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The minimum time between login attempts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1000 milliseconds</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum Quick Login Wait</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The minimum time the user is disabled when login attempts are quicker than <em>Quick Login Check Milliseconds</em>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 minute</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Temporary Lockout Algorithm</strong></p>
+</div>
+<div class="exampleblock">
+<div class="content">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>On successful login</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Reset <code>count</code></p>
+</li>
+<li>
+<p>call <a href="#_secondary-authn-check"><code>secondary authentication check (success)</code></a></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>On failed login</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>If the time between this failure and the last failure is greater than <em>Failure Reset Time</em></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Reset <code>count</code></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Increment <code>count</code></p>
+</li>
+<li>
+<p>Calculate <code>wait</code> according the brute force strategy defined (see below Strategies to set Wait Time).</p>
+</li>
+<li>
+<p>If <code>wait</code> is less than or equals to 0 and the time between this failure and the last failure is less than <em>Quick Login Check Milliseconds</em></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>set <code>wait</code> to <em>Minimum Quick Login Wait</em></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>if <code>wait</code> is greater than 0</p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Temporarily disable the user for the smallest of <code>wait</code> and <em>Max Wait</em> seconds</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>call <a href="#_secondary-authn-check"><code>secondary authentication check (fail)</code></a></p>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>count</code> does not increment when a temporarily disabled account commits a login failure.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><strong>Strategies to set Wait Time</strong></p>
+</div>
+<div class="paragraph">
+<p>Keycloak provides two strategies to calculate wait time: By multiples or Linear. By multiples is the first strategy introduced by Keycloak, so that is the default one.</p>
+</div>
+<div class="paragraph">
+<p>By multiples strategy, wait time is incremented when the number (or count) of failures are multiples of <code>Max Login Failure</code>. For instance, if you set <code>Max Login Failures</code> to <code>5</code> and a <code>Wait Increment</code> to <code>30</code> seconds, the effective time that an account is disabled after several failed authentication attempts will be:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Number of Failures</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Wait Increment</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Max Login Failures</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Effective Wait Time</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>5</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>10</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>60</strong></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>At the fifth failed attempt, the account is disabled for <code>30</code> seconds. After reaching the next multiple of <code>Max Login Failures</code>, in this case <code>10</code>, the time increases from <code>30</code> to <code>60</code> seconds.</p>
+</div>
+<div class="paragraph">
+<p>The By multiple strategy uses the following formula to calculate wait time: <em>Wait Increment in Seconds</em> * (<code>count</code> / <em>Max Login Failures</em>). The division is an integer division rounded down to a whole number.</p>
+</div>
+<div class="paragraph">
+<p>For linear strategy, wait time is incremented when the <code>count</code> (or number) of failures is greater than or equals to <code>Max Login Failure</code>. For instance, if you have set <code>Max Login Failures</code> to <code>5</code> and a <code>Wait Increment</code> to`30` seconds, the effective time that an account is disabled after several failed authentication attempts will be:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Number of Failures</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Wait Increment</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Max Login Failures</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Effective Wait Time</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>5</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>6</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>60</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>7</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>90</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>8</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>120</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>9</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>150</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>10</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>30</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>180</strong></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>At the fifth failed attempt, the account is disabled for <code>30</code> seconds. Each new failure increases wait time according value specified at <code>wait increment</code>.</p>
+</div>
+<div class="paragraph">
+<p>The linear strategy uses the following formula to calculate wait time: <em>Wait Increment in Seconds</em> * (1 + <code>count</code> - <em>Max Login Failures</em>).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_lockout_permanently_after_temporary_lockout"><a class="anchor" href="#_lockout_permanently_after_temporary_lockout"></a>Lockout permanently after temporary lockout</h3>
+<div class="paragraph">
+<p>Mixed mode. Locks user temporarily for specified number of times and then locks user permanently.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/brute-force-mixed.png" alt="brute force mixed">
+</div>
+<div class="title">Figure 4. Lockout permanently after temporary lockout</div>
+</div>
+<div class="paragraph">
+<p><strong>Permanent lockout after temporary lockouts Parameters</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max Login Failures</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of login failures.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30 failures</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum temporary Lockouts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of temporary lockouts permitted before permanent lockout occurs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Strategy to increase wait time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Strategy to increase the time a user will be temporarily disabled when the user&#8217;s login attempts exceed <em>Max Login Failures</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Multiple</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wait Increment</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The time added to the time a user is temporarily disabled when the user&#8217;s login attempts exceed <em>Max Login Failures</em>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 minute</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max Wait</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum time a user is temporarily disabled.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">15 minutes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Failure Reset Time</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The time when the failure count resets. The timer runs from the last failed login. Make sure this number is always greater than <code>Max wait</code>; otherwise the effective
+wait time will never reach the value you have set to <code>Max wait</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">12 hours</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quick Login Check Milliseconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The minimum time between login attempts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1000 milliseconds</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum Quick Login Wait</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The minimum time the user is disabled when login attempts are quicker than <em>Quick Login Check Milliseconds</em>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 minute</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Permanent lockout after temporary lockouts Algorithm</strong></p>
+</div>
+<div class="exampleblock">
+<div class="content">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>On successful login</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Reset <code>count</code></p>
+</li>
+<li>
+<p>Reset <code>temporary lockout</code> counter</p>
+</li>
+<li>
+<p>call <a href="#_secondary-authn-check"><code>secondary authentication check (success)</code></a></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>On failed login</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>If the time between this failure and the last failure is greater than <em>Failure Reset Time</em></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Reset <code>count</code></p>
+</li>
+<li>
+<p>Reset <code>temporary lockout</code> counter</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Increment <code>count</code></p>
+</li>
+<li>
+<p>Calculate <code>wait</code> according the brute force strategy defined (see below Strategies to set Wait Time).</p>
+</li>
+<li>
+<p>If <code>wait</code> is less than or equals to 0 and the time between this failure and the last failure is less than <em>Quick Login Check Milliseconds</em></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>set <code>wait</code> to <em>Minimum Quick Login Wait</em></p>
+</li>
+<li>
+<p>set <code>quick login failure</code> to <code>true`</code></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>if <code>wait</code> and <code>Maximum temporary Lockouts</code> is greater than 0</p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>set <code>wait</code> to the smallest of <code>wait</code> and <em>Max Wait</em> seconds</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>if <code>quick login failure</code> is <code>false</code></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Increment <code>temporary lockout</code> counter</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>call <a href="#_secondary-authn-check"><code>secondary authentication check (fail)</code></a></p>
+</li>
+<li>
+<p>If <code>temporary lockout</code> counter exceeds <code>Maximum temporary lockouts</code></p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Permanently locks the user</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>Else</p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Temporarily blocks the user according <code>wait</code> value</p>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>count</code> does not increment when a temporarily disabled account commits a login failure.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_secondary_authentication_failures_lockout"><a class="anchor" href="#_secondary_authentication_failures_lockout"></a>Secondary Authentication Failures Lockout</h3>
+<div class="paragraph">
+<p>When this lockout mechanism is enabled it is valid for all brute force modes.
+The mechanism is enabled when non zero value is set for <code>Maximum Secondary Authentication Failures</code>. It is disabled by default (<code>0</code>).</p>
+</div>
+<div class="paragraph">
+<p>If the maximum number secondary authentication failures is exceeded the account is permanently locked. This behavior prevents attacks on second factor authenticators that can actually be brute forced (currently only OTP), when attacker already guessed the password. The reasonable value might be set for <code>100</code>.</p>
+</div>
+<div id="_secondary-authn-check" class="paragraph">
+<p><strong>Secondary Authentication Check Algorithm</strong></p>
+</div>
+<div class="exampleblock">
+<div class="content">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>If not OTP auth mechanism is used or secondary authentication check is disabled</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>return</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>If called with <code>success</code> argument</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>reset <code>Maximum Secondary Authentication Failures</code></p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>If called with <code>failure</code> argument</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Increment <code>Maximum Secondary Authentication Failures</code> counter</p>
+</li>
+<li>
+<p>If <code>Maximum Secondary Authentication Failures</code> exceeds desired number (100)</p>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>Permanently locks the user</p>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_downside_of_keycloak_brute_force_detection"><a class="anchor" href="#_downside_of_keycloak_brute_force_detection"></a>Downside of Keycloak brute force detection</h3>
+<div class="paragraph">
+<p>The downside of Keycloak brute force detection is that the server becomes vulnerable to denial of service attacks. When implementing a denial of service attack, an attacker can attempt to log in by guessing passwords for any accounts it knows and eventually causing Keycloak to disable the accounts.</p>
+</div>
+<div class="paragraph">
+<p>Consider using intrusion prevention software (IPS). Keycloak logs every login failure and client IP address failure. You can point the IPS to the Keycloak server&#8217;s log file, and the IPS can modify firewalls to block connections from these IP addresses.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_password_policies"><a class="anchor" href="#_password_policies"></a>Password policies</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ensure you have a complex password policy to force users to choose complex passwords. See the <a href="https://www.keycloak.org/nightly/server-admin/authentication#password-policies">Password Policies</a>
+ chapter for more information. Prevent password guessing by setting up the Keycloak server to use one-time-passwords.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="read_only_user_attributes"><a class="anchor" href="#read_only_user_attributes"></a>Read-only user attributes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Typical users who are stored in Keycloak have various attributes related to their user profiles. Such attributes include email, firstName or lastName.
+However users may also have attributes, which are not typical profile data, but rather metadata. The metadata attributes usually should be read-only for the users
+and the typical users never should have a way to update those attributes from the Keycloak user interface or Account REST API. Some of the attributes should
+be even read-only for the administrators when creating or updating user with the Admin REST API.</p>
+</div>
+<div class="paragraph">
+<p>The metadata attributes are usually attributes from those groups:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Various links or metadata related to the user storage providers. For example in case of the LDAP integration, the <code>LDAP_ID</code> attribute contains
+the ID of the user in the LDAP server.</p>
+</li>
+<li>
+<p>Metadata provisioned by User Storage. For example <code>createdTimestamp</code> provisioned from the LDAP should be always read-only by user or administrator.</p>
+</li>
+<li>
+<p>Metadata related to various authenticators. For example <code>KERBEROS_PRINCIPAL</code> attribute can contain the kerberos principal name of the particular user. Similarly attribute
+<code>usercertificate</code> can contain metadata related to binding the user with the data from the X.509 certificate, which is used typically when X.509 certificate authentication is enabled.</p>
+</li>
+<li>
+<p>Metadata related to the identificator of users by the applications/clients. For example <code>saml.persistent.name.id.for.my_app</code> can contain SAML NameID, which will
+be used by the client application <code>my_app</code> as the identifier of the user.</p>
+</li>
+<li>
+<p>Metadata related to the authorization policies, which are used for the attribute based access control (ABAC). Values of those attributes may be used for the
+authorization decisions. Hence it is important that those attributes cannot be updated by the users.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>From the long term perspective, Keycloak will have a proper User Profile SPI, which will allow fine-grained configuration of every user attribute. Currently
+this capability is not fully available yet. So Keycloak has the internal list of user attributes, which are read-only for the users and read-only for the administrators configured
+at the server level.</p>
+</div>
+<div class="paragraph">
+<p>This is the list of the read-only attributes, which are used internally by the Keycloak default providers and functionalities and hence are always read-only:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>For users: <code>KERBEROS_PRINCIPAL</code>, <code>LDAP_ID</code>, <code>LDAP_ENTRY_DN</code>, <code>CREATED_TIMESTAMP</code>, <code>createTimestamp</code>, <code>modifyTimestamp</code>, <code>userCertificate</code>, <code>saml.persistent.name.id.for.*</code>, <code>ENABLED</code>, <code>EMAIL_VERIFIED</code></p>
+</li>
+<li>
+<p>For administrators: <code>KERBEROS_PRINCIPAL</code>, <code>LDAP_ID</code>, <code>LDAP_ENTRY_DN</code>, <code>CREATED_TIMESTAMP</code>, <code>createTimestamp</code>, <code>modifyTimestamp</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>System administrators have a way to add additional attributes to this list. The configuration is currently available at the server level.</p>
+</div>
+<div class="paragraph">
+<p>You can add this configuration by using the <code>spi-user-profile&#8212;&#8203;declarative-user-profile&#8212;&#8203;read-only-attributes</code> and <code>spi-user-profile&#8212;&#8203;declarative-user-profile&#8212;&#8203;admin-read-only-attributes</code> options. For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight nowrap"><code data-lang="bash">kc.[sh|bat] start <span class="nt">--spi-user-profile--declarative-user-profile--read-only-attributes</span><span class="o">=</span>foo,bar<span class="k">*</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For this example, users and administrators would not be able to update attribute <code>foo</code>. Users would not be able to edit any attributes starting with the <code>bar</code>.
+So for example <code>bar</code> or <code>barrier</code>. Configuration is case-insensitive, so attributes like <code>FOO</code> or <code>BarRier</code> will be denied as well for this example. The wildcard character <code>*</code> is supported
+only at the end of the attribute name, so the administrator can effectively deny all the attributes starting with the specified character. The <code>*</code> in the middle of the attribute is considered
+as a normal character.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="validate_user_attributes"><a class="anchor" href="#validate_user_attributes"></a>Validate user attributes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With the functionality in <a href="https://www.keycloak.org/nightly/server-admin/managing-users#user-profile">Managing users</a>
+, administrators can restrict the data users enter for attributes, for example, in user registration or the account console.</p>
+</div>
+<div class="paragraph">
+<p>Administrators should not allow unmanaged attributes for users to prevent attackers adding an unlimited number of attributes.
+Attributes should have a validation that restricts the amount of data entered by attackers.</p>
+</div>
+<div class="paragraph">
+<p>When using regular expressions to validate user attributes, avoid regular expressions that use an excessive amount of memory or CPU.
+See <a href="https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS">OWASP&#8217;s Regular expression Denial of Service</a> for details.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_clickjacking"><a class="anchor" href="#_clickjacking"></a>Clickjacking</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Clickjacking is a technique of tricking users into clicking on a user interface element different from what users perceive. A malicious site loads the target site in a transparent iFrame, overlaid on top of a set of dummy buttons placed directly under important buttons on the target site. When a user clicks a visible button, they are clicking a button on the hidden page. An attacker can steal a user&#8217;s authentication credentials and access their resources by using this method.</p>
+</div>
+<div class="paragraph">
+<p>By default, every response by Keycloak sets some specific HTTP headers that can prevent this from happening.
+Specifically, it sets <a href="https://datatracker.ietf.org/doc/html/rfc7034">X-Frame-Options</a> and <a href="https://www.w3.org/TR/CSP/">Content-Security-Policy</a>.
+You should take a look at the definition of both of these headers as there is a lot of fine-grain browser access you can control.</p>
+</div>
+<div class="paragraph">
+<div class="title">Procedure</div>
+<p>In the Admin Console, you can specify the values of the X-Frame-Options and Content-Security-Policy headers.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Click the <strong>Realm Settings</strong> menu item.</p>
+</li>
+<li>
+<p>Click the <strong>Security Defenses</strong> tab.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/security-headers.png" alt="Security Defenses">
+</div>
+<div class="title">Figure 5. Security Defenses</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>By default, Keycloak only sets up a <em>same-origin</em> policy for iframes.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sslhttps_requirement"><a class="anchor" href="#_sslhttps_requirement"></a>SSL/HTTPS requirement</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>OAuth 2.0/OpenID Connect uses access tokens for security. Attackers can scan your network for access tokens and use them to perform malicious operations for which the token has permission. This attack is known as a man-in-the-middle attack. Use SSL/HTTPS for communication between the Keycloak auth server and the clients Keycloak secures to prevent man-in-the-middle attacks.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak has <a href="https://www.keycloak.org/nightly/server-admin/configuring-realms#_ssl_modes">three modes for SSL/HTTPS</a>
+. SSL is complex to set up, so Keycloak allows non-HTTPS communication over private IP addresses such as localhost, 192.168.x.x, and other private IP addresses. In production, ensure you enable SSL and SSL is compulsory for all operations.</p>
+</div>
+<div class="paragraph">
+<p>On the adapter/client-side, you can disable the SSL trust manager. The trust manager ensures the client&#8217;s identity that Keycloak communicates with is valid and ensures the DNS domain name against the server&#8217;s certificate. In production, ensure that each of your client adapters uses a truststore to prevent DNS man-in-the-middle attacks.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="parent-domain-cookie-injection"><a class="anchor" href="#parent-domain-cookie-injection"></a>Preventing parent-domain cookie injection</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Administrators are responsible for ensuring that attackers cannot inject cookies applicable to Keycloak into users' browsers through other hosts or unencrypted HTTP traffic.
+Preventing cookie injection through these mechanisms is outside the Keycloak security boundary and must be addressed by securing the deployment environment.</p>
+</div>
+<div class="paragraph">
+<p>Browsers allow a host to set cookies for a parent domain, which also makes those cookies available to other hosts under that domain.
+For example, if Keycloak runs at <code>keycloak.example.org</code>, a response from <code>other.example.org</code> can set a cookie with <code>Domain=example.org</code> that the browser also sends to <code>keycloak.example.org</code> when its path matches.
+This is possible even when Keycloak sets its own cookies without a <code>Domain</code> attribute, because the injected cookie can coexist with a host-only cookie of the same name.
+The hosts do not need to be on the same network or server.
+Injecting cookies used during authentication can cause session confusion or account compromise.</p>
+</div>
+<div class="paragraph">
+<p>An attacker can inject parent-domain cookies in either of the following situations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The attacker controls a host under the shared parent domain, or can execute malicious scripts on that host, and causes the user&#8217;s browser to load the attacker-controlled content.
+The content can set cookies for the parent domain.</p>
+</li>
+<li>
+<p>The attacker can intercept and modify unencrypted HTTP traffic between the user&#8217;s browser and the parent domain or one of its subdomains.
+If the browser makes an HTTP request to such a host, the attacker can forge a response that sets cookies for the parent domain.
+A legitimate HTTP server does not need to be running on that host.
+Using HTTPS only for the Keycloak host does not prevent injection through HTTP requests to other hosts under the shared parent domain.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To protect the deployment:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Keep hosts under shared parent domains under trusted control, and prevent untrusted content or scripts from setting parent-domain cookies.
+If this cannot be ensured, deploy Keycloak on a dedicated registrable domain that is not shared with untrusted applications.</p>
+</li>
+<li>
+<p>Use HTTPS and configure HTTP Strict Transport Security (HSTS) on the shared parent domain with <code>includeSubDomains</code> so browsers upgrade HTTP requests to HTTPS before sending them.
+Consider HSTS preloading to protect browsers that have not yet received the HSTS policy.
+An HTTP-to-HTTPS redirect alone does not protect the initial HTTP request.</p>
+</li>
+<li>
+<p>Secure sibling hosts even when HSTS is enabled.
+HSTS prevents HTTP response injection when its policy applies, but does not prevent a compromised or attacker-controlled HTTPS host from setting parent-domain cookies.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_csrf_attacks"><a class="anchor" href="#_csrf_attacks"></a>CSRF attacks</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A Cross-site request forgery (CSRF) attack uses HTTP requests from users that websites have already authenticated. Any site using cookie-based authentication is vulnerable to CSRF attacks. You can mitigate these attacks by matching a state cookie against a posted form or query parameter.</p>
+</div>
+<div class="paragraph">
+<p>The OAuth 2.0 login specification requires that a state cookie matches against a transmitted state parameter. Keycloak fully implements this part of the specification, so all logins are protected.</p>
+</div>
+<div class="paragraph">
+<p>The Keycloak Admin Console is a JavaScript/HTML5 application that makes REST calls to the backend Keycloak admin REST API. These calls all require bearer token authentication and consist of JavaScript Ajax calls, so CSRF is impossible. You can configure the admin REST API to validate the CORS origins.</p>
+</div>
+<div class="paragraph">
+<p>The Account Console in Keycloak can be vulnerable to CSRF. To prevent CSRF attacks, Keycloak sets a state cookie and embeds the value of this cookie in hidden form fields or query parameters within action links. Keycloak checks the query/form parameter against the state cookie to verify that the same user made the call.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="unspecific-redirect-uris"><a class="anchor" href="#unspecific-redirect-uris"></a>Unspecific redirect URIs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Make your registered redirect URIs as specific as feasible. Registering vague redirect URIs for <a href="https://www.keycloak.org/nightly/server-admin/sso-protocols#con-oidc-auth-flows">Authorization Code Flows</a>
+ can allow malicious clients to impersonate another client with broader access. Impersonation can happen if two clients live under the same domain, for example.</p>
+</div>
+<div class="paragraph">
+<p>You can use secure redirect uris enforcer executor for your realm. The result makes sure that client administrators are able to register only clients with specific redirect-uris matching various requirements such as requiring that a URL cannot have wildcards in the context path or can be limited to specified permitted domains. See <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#client_policies">Client Policies</a>
+ for details about how to configure client policies with a specific executor.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_fapi_compliance"><a class="anchor" href="#_fapi_compliance"></a>FAPI compliance</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To make sure that Keycloak server will validate your client to be more secure and FAPI compliant, you can configure client policies
+for the FAPI support. <strong>FAPI</strong> details are described in the <a href="https://www.keycloak.org/guides#securing-apps">securing apps</a>
+ section. Among other things, this ensures some security best practices
+described above like SSL required for clients, secure redirect URI used and more of similar best practices.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_oauth_2_1_compliance"><a class="anchor" href="#_oauth_2_1_compliance"></a>OAuth 2.1 compliance</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To make sure that Keycloak server will validate your client to be more secure and OAuth 2.1 compliant, you can configure client policies
+for the OAuth 2.1 support. <strong>OAuth 2.1</strong> details are described in the <a href="https://www.keycloak.org/guides#securing-apps">securing apps</a>
+ section.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compromised_access_and_refresh_tokens"><a class="anchor" href="#_compromised_access_and_refresh_tokens"></a>Compromised access and refresh tokens</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak includes several actions to prevent malicious actors from stealing access tokens and refresh tokens. The crucial action is to enforce SSL/HTTPS communication between Keycloak and its clients and applications. Keycloak does not enable SSL by default.</p>
+</div>
+<div class="paragraph">
+<p>Another action to mitigate damage from leaked access tokens is to shorten the token&#8217;s lifespans. You can specify token lifespans within the <a href="https://www.keycloak.org/nightly/server-admin/managing-sessions#_timeouts">timeouts page</a>
+. Short lifespans for access tokens force clients and applications to refresh their access tokens after a short time. If an admin detects a leak, the admin can log out all user sessions to invalidate these refresh tokens or set up a revocation policy.</p>
+</div>
+<div class="paragraph">
+<p>Ensure refresh tokens always stay private to the client and are never transmitted.</p>
+</div>
+<div class="paragraph">
+<p>You can mitigate damage from leaked access tokens and refresh tokens by issuing these tokens as holder-of-key tokens. See <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_mtls-client-certificate-bound-tokens">OAuth 2.0 Mutual TLS Client Certificate Bound Access Token</a>
+ for more information.</p>
+</div>
+<div class="paragraph">
+<p>If an access token or refresh token is compromised, access the Admin Console and push a not-before revocation policy to all applications. Pushing a not-before policy ensures that any tokens issued before that time become invalid.
+Pushing a new not-before policy ensures that applications must download new public keys from Keycloak and mitigate damage from a compromised realm signing key. See the <a href="https://www.keycloak.org/nightly/server-admin/configuring-realms#realm_keys">keys chapter</a>
+ for more information.</p>
+</div>
+<div class="paragraph">
+<p>You can disable specific applications, clients, or users if they are compromised.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_compromised_authorization_code"><a class="anchor" href="#_compromised_authorization_code"></a>Compromised authorization code</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For the <a href="https://www.keycloak.org/nightly/server-admin/sso-protocols#con-oidc-auth-flows">OIDC Auth Code Flow</a>
+, Keycloak generates a cryptographically strong random value for its authorization codes. An authorization code is used only once to obtain an access token.</p>
+</div>
+<div class="paragraph">
+<p>On the <a href="https://www.keycloak.org/nightly/server-admin/managing-sessions#_timeouts">timeouts page</a>
+ in the Admin Console, you can specify the length of time an authorization code is valid. Ensure that the length of time is less than 10 seconds, which is long enough for a client to request a token from the code.</p>
+</div>
+<div class="paragraph">
+<p>You can also defend against leaked authorization codes by applying <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_proof-key-for-code-exchange">Proof Key for Code Exchange (PKCE)</a>
+ to clients.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_open_redirectors"><a class="anchor" href="#_open_redirectors"></a>Open redirectors</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An open redirector is an endpoint using a parameter to automatically redirect a user agent to the location specified by the parameter value without validation. An attacker can use the end-user authorization endpoint and the redirect URI parameter to use the authorization server as an open redirector, using a user&#8217;s trust in an authorization server to launch a phishing attack.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak requires that all registered applications and clients register at least one redirection URI pattern. When a client requests that Keycloak performs a redirect, Keycloak checks the redirect URI against the list of valid registered URI patterns. Clients and applications must register as specific a URI pattern as possible to mitigate open redirector attacks.</p>
+</div>
+<div class="paragraph">
+<p>If an application requires a non http(s) custom scheme, it should be an explicit part of the validation pattern (for example <code>custom:/app/*</code>). For security reasons a general pattern like <code>*</code> does not cover non http(s) schemes.</p>
+</div>
+<div class="paragraph">
+<p>By using <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#client_policies">Client Policies</a>
+, an administrator can make sure that clients cannot register open redirect URLs such as <code>*</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="ssrf"><a class="anchor" href="#ssrf"></a>Mitigating Server-Side Request Forgery (SSRF)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>Server-Side Request Forgery (SSRF)</strong> is a security vulnerability where an attacker induces the server (Keycloak, in this case) to make requests to an unintended destination. In Keycloak, this risk is primarily associated with client fields that trigger requests from the server, such as the <strong>JWKS URI</strong>.</p>
+</div>
+<div class="paragraph">
+<p>If these fields are not strictly validated, a malicious administrator, a compromised account or a Dynamic Client Registration could point them toward internal network resources or loopback interfaces (e.g., <code><a href="http://localhost:8080/any" class="bare">http://localhost:8080/any</a></code>), allowing the attacker to probe or attack the internal infrastructure from the Keycloak server itself.</p>
+</div>
+<div class="paragraph">
+<p>To mitigate this threat, Keycloak provides a solution using <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#client_policies">Client Policies</a>
+ with some executors like <strong>Secure Client Uris</strong> to provide baseline protection for transport security and wildcards, but especially with the <strong>Secure Client URIs Pattern</strong> executor.</p>
+</div>
+<div class="paragraph">
+<p>See also <a href="#dns-rebinding">DNS Rebinding</a> for an attack vector that can bypass URI-based validation.</p>
+</div>
+<div class="sect2">
+<h3 id="_secure_client_uris_pattern_executor"><a class="anchor" href="#_secure_client_uris_pattern_executor"></a>Secure Client URIs Pattern Executor</h3>
+<div class="paragraph">
+<p>This executor enforces a strict security policy by validating client URIs against an <strong>allowlist of patterns</strong>. If a URI does not match at least one of the configured patterns, the client creation or update is rejected.</p>
+</div>
+<div class="paragraph">
+<p>It can be used not only for <code>JWKS URI</code> but to validate all available uri fields of the client like including <code>rootUrl</code>, <code>adminUrl</code>, <code>redirectUris</code>, <code>webOrigins</code> and others.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Configuration Properties</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Allowed URI Patterns</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of Regular Expressions. A client URI is considered valid <strong>only</strong> if it matches at least one of these patterns. If this list is empty or invalid, the executor blocks <strong>all</strong> URIs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client URI Fields to validate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of specific client fields to validate (e.g., <code>jwksUri</code>, <code>adminUrl</code>). If left empty, <strong>all</strong> supported URI fields are validated by default. The list is available in the configuration.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_anti_ssrf_pattern_examples"><a class="anchor" href="#_anti_ssrf_pattern_examples"></a>Anti-SSRF Pattern Examples</h3>
+<div class="paragraph">
+<p>To effectively prevent SSRF, Regular Expressions should be designed to exclude IP addresses and local hostnames.</p>
+</div>
+<div class="paragraph">
+<p><strong>1. Restricting to Trusted Domains</strong></p>
+</div>
+<div class="paragraph">
+<p>This pattern ensures that the Keycloak server only communicates with official domains, preventing the use of <code>localhost</code> or numerical IP addresses.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Pattern:</strong> <code>^https://([a-zA-Z0-9-]\.)?mycompany\.com(/.*)?$+</code></p>
+</li>
+<li>
+<p><strong>Effect:</strong> Blocks attempts to use loopback addresses (e.g., <code><a href="http://localhost:8080" class="bare">http://localhost:8080</a></code>) or cloud metadata endpoints.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>2. Enforcing HTTPS</strong></p>
+</div>
+<div class="paragraph">
+<p>SSRF often exploits unencrypted protocols to bypass internal security controls. Enforcing HTTPS via patterns reduces the attack surface.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Pattern:</strong> <code>^https://[a-zA-Z0-9.-](/.*)?$+</code></p>
+</li>
+<li>
+<p><strong>Result:</strong> Rejects the use of the <code>http://</code> scheme, which is frequently used to probe internal services.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+https can be enforced also with the <strong>Secure Client Uris</strong> executor but only together with wildcards and for all the client URIs
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><strong>3. Specific Provider Allowlisting</strong></p>
+</div>
+<div class="paragraph">
+<p>If your clients use JWKS URI from third-party providers, only add the specific domains belonging to those providers.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Pattern:</strong> <code>^https://trusted-provider\.io/.*</code></p>
+</li>
+<li>
+<p><strong>Result:</strong> All other domains will be rejected for JWKS requests.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="title">Regular Expression Syntax</div>
+<div class="paragraph">
+<p>This executor uses Java Regular Expressions. Ensure you correctly escape special characters (for example, use <code>\.</code> to indicate a literal dot). An incorrect pattern could prevent legitimate updates to clients. It is recommended to test regexes in a non-production environment.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="dns-rebinding"><a class="anchor" href="#dns-rebinding"></a>DNS Rebinding</h3>
+<div class="paragraph">
+<p>An attacker can use DNS rebinding to resolve a public hostname to an internal IP address, bypassing URI-based allowlists that validate only the hostname at request time.</p>
+</div>
+<div class="paragraph">
+<p>This allows an attacker to make Keycloak connect to internal services, including endpoints on the same host, enabling SSRF or internal network scanning depending on authentication and network controls.</p>
+</div>
+<div class="paragraph">
+<p>To mitigate DNS rebinding attacks, configure the DNS resolver used by Keycloak to reject resolutions of public domain names to non-public/internal IP address ranges.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This is an infrastructure-level mitigation applied in the DNS resolver, not a setting within Keycloak itself.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_password_database_compromised"><a class="anchor" href="#_password_database_compromised"></a>Password database compromised</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak does not store passwords in raw text but as hashed text, using the <code>PBKDF2-HMAC-SHA512</code> message digest algorithm. Keycloak performs <code>210,000</code> hashing iterations, the number of iterations recommended by the security community. This number of hashing iterations can adversely affect performance as PBKDF2 hashing uses a significant amount of CPU resources.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limiting_scope"><a class="anchor" href="#_limiting_scope"></a>Limiting scope</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_scope_availability"><a class="anchor" href="#_scope_availability"></a>Scope availability</h3>
+<div class="paragraph">
+<p>By default, new client applications have unlimited <code>role scope mappings</code>. Every access token for that client contains all permissions that the user has. If an attacker compromises the client and obtains the client&#8217;s access tokens, each system that the user can access is compromised.</p>
+</div>
+<div class="paragraph">
+<p>Limit the roles of an access token by using the <a href="https://www.keycloak.org/nightly/server-admin/roles-and-groups#_role_scope_mappings">Scope menu</a>
+ for each client. Alternatively, you can set role scope mappings at the Client Scope level and assign Client Scopes to your client by using the <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_client_scopes_linking">Client Scope menu</a>
+.</p>
+</div>
+<div class="paragraph">
+<p>Removing the offline scope for a client also removes the ability to issue long-lived offline tokens for a client and offers better control over sessions by users.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_scope_visibility"><a class="anchor" href="#_scope_visibility"></a>Scope visibility</h3>
+<div class="paragraph">
+<p>By default, all scopes are included in the OpenID Connect discovery endpoint.
+To reduce the discoverability and OSINT-exposure, you can configure each scope to be excluded by disabling <strong>Include in OpenID Provider Metadata</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limit_token_audience"><a class="anchor" href="#_limit_token_audience"></a>Limit token audience</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In environments with low levels of trust among services, limit the audiences on the token. See the <a href="https://datatracker.ietf.org/doc/html/rfc6819#section-5.1.5.5">OAuth2 Threat Model</a> and the
+<a href="https://www.keycloak.org/nightly/server-admin/managing-clients#audience-support">Audience Support</a>
+ section for more information.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limit-authentication-sessions"><a class="anchor" href="#_limit-authentication-sessions"></a>Limit Authentication Sessions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://www.keycloak.org/nightly/server-admin/authentication#authentication-sessions">Authentication sessions</a>
+ track the state of the authentication. The text below is applicable regardless of the source flow.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This section describes deployments that use the Infinispan provider for authentication sessions.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Authentication session is internally stored as <code>RootAuthenticationSessionEntity</code>. Each <code>RootAuthenticationSessionEntity</code> can have multiple authentication sub-sessions stored within the
+<code>RootAuthenticationSessionEntity</code> as a collection of <code>AuthenticationSessionEntity</code> objects. Keycloak stores authentication sessions in a dedicated Infinispan cache.
+The number of <code>AuthenticationSessionEntity</code> per <code>RootAuthenticationSessionEntity</code> contributes to the size of each cache entry. Total memory footprint of authentication session cache is determined by
+the number of stored <code>RootAuthenticationSessionEntity</code> and by the number of <code>AuthenticationSessionEntity</code> within each <code>RootAuthenticationSessionEntity</code>.</p>
+</div>
+<div class="paragraph">
+<p>The number of maintained <code>RootAuthenticationSessionEntity</code> objects corresponds to the number of unfinished login flows from the browser. To keep the number of <code>RootAuthenticationSessionEntity</code>
+under control, using an advanced firewall control to limit ingress network traffic is recommended.</p>
+</div>
+<div class="paragraph">
+<p>Higher memory usage may occur for deployments where there are many active <code>RootAuthenticationSessionEntity</code> with a lot of <code>AuthenticationSessionEntity</code>.
+If the load balancer does not support or is not configured for session stickiness, the load over network in a cluster can
+increase significantly. The reason for this load is that each request that lands on a node that does not own the appropriate authentication session needs to retrieve
+and update the authentication session record in the owner node which involves a separate network transmission for both the retrieval and the storage.</p>
+</div>
+<div class="paragraph">
+<p>The maximum number of <code>AuthenticationSessionEntity</code> per <code>RootAuthenticationSessionEntity</code> can be configured in <code>authenticationSessions</code> SPI by setting property <code>authSessionsLimit</code>. The default value is set to 300 <code>AuthenticationSessionEntity</code> per a <code>RootAuthenticationSessionEntity</code>. When this limit is reached, the oldest authentication sub-session will be removed after a new authentication session request.</p>
+</div>
+<div class="paragraph">
+<p>The following example shows how to limit the number of active <code>AuthenticationSessionEntity</code> per a <code>RootAuthenticationSessionEntity</code> to 100.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] start <span class="nt">--spi-authentication-sessions--infinispan--auth-sessions-limit</span><span class="o">=</span>100</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The equivalent command for the new map storage:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] start <span class="nt">--spi-authentication-sessions--map--auth-sessions-limit</span><span class="o">=</span>100</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sql_injection_attacks"><a class="anchor" href="#_sql_injection_attacks"></a>SQL injection attacks</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Currently, Keycloak has no known SQL injection vulnerabilities.</p>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/threat-mitigation.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Managing user sessions - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Managing user sessions">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="View login statistics, manage active sessions, configure timeouts, and use offline and transient sessions.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/managing-sessions">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/managing-sessions">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Managing user sessions</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/managing-sessions" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Managing user sessions</h1>
+                    <span class="text-muted">View login statistics, manage active sessions, configure timeouts, and use offline and transient sessions.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div id="managing-user-sessions" class="paragraph">
+<p>When users log into realms, Keycloak maintains a user session for each user and remembers each client visited by the user within the session. Realm administrators can perform multiple actions on each user session:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>View login statistics for the realm.</p>
+</li>
+<li>
+<p>View active users and where they logged in.</p>
+</li>
+<li>
+<p>Log a user out of their session.</p>
+</li>
+<li>
+<p>Revoke tokens.</p>
+</li>
+<li>
+<p>Set up token timeouts.</p>
+</li>
+<li>
+<p>Set up session timeouts.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_administering_sessions"><a class="anchor" href="#_administering_sessions"></a>Administering sessions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To see a top-level view of the active clients and sessions in Keycloak, click <strong>Sessions</strong> from the menu.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/sessions.png" alt="Sessions tab">
+</div>
+<div class="title">Figure 1. Sessions</div>
+</div>
+<div class="sect2">
+<h3 id="_signing_out_all_active_sessions"><a class="anchor" href="#_signing_out_all_active_sessions"></a>Signing out all active sessions</h3>
+<div class="paragraph">
+<p>You can sign out all users in the realm. From the <strong>Action</strong> list, select <strong>Sign out all active sessions</strong>. All SSO cookies become invalid. Keycloak notifies clients by using the Keycloak OIDC client adapter of the logout event. Clients requesting authentication within active browser sessions must log in again. Client types such as SAML do not receive a back-channel logout request.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Clicking <strong>Sign out all active sessions</strong> does not revoke outstanding access tokens. Outstanding tokens must expire naturally. For clients using the Keycloak OIDC client adapter, you can push a <a href="#_revocation-policy">revocation policy</a> to revoke the token, but this does not work for other adapters.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_viewing_client_sessions"><a class="anchor" href="#_viewing_client_sessions"></a>Viewing client sessions</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Clients</strong> in the menu.</p>
+</li>
+<li>
+<p>Click a client to see that client&#8217;s sessions.</p>
+</li>
+<li>
+<p>Click the <strong>Sessions</strong> tab.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/client-sessions.png" alt="Client sessions">
+</div>
+<div class="title">Figure 2. Client sessions</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="viewing-user-sessions"><a class="anchor" href="#viewing-user-sessions"></a>Viewing user sessions</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Users</strong> in the menu.</p>
+</li>
+<li>
+<p>Click a user to see that user&#8217;s sessions.</p>
+</li>
+<li>
+<p>Click the <strong>Sessions</strong> tab.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/user-sessions.png" alt="User sessions">
+</div>
+<div class="title">Figure 3. User sessions</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_revocation-policy"><a class="anchor" href="#_revocation-policy"></a>Revoking active sessions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If your system is compromised, you can revoke all active sessions and access tokens.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Sessions</strong> in the menu.</p>
+</li>
+<li>
+<p>From the <strong>Actions</strong> list, select <strong>Revocation</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/revocation.png" alt="Revocation">
+</div>
+<div class="title">Figure 4. Revocation</div>
+</div>
+</li>
+<li>
+<p>Specify a time and date where sessions or tokens issued before that time and date are invalid using this console.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Click <strong>Set to now</strong> to set the policy to the current time and date.</p>
+</li>
+<li>
+<p>Click <strong>Push</strong> to push this revocation policy to any registered OIDC client with the Keycloak OIDC client adapter.</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_timeouts"><a class="anchor" href="#_timeouts"></a>Session and token timeouts</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak includes control of the session, cookie, and token timeouts through the <strong>Sessions</strong> and <strong>Tokens</strong> tabs in the <strong>Realm settings</strong> menu.</p>
+</div>
+<div class="paragraph">
+<p><a id="_offline-session-idle"></a> <a id="_offline-session-max-limited"></a> <a id="_offline-session-max"></a> <a id="_client_offline-session-max"></a></p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/sessions-tab.png" alt="Sessions Tab">
+</div>
+<div class="title">Figure 5. Sessions tab</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SSO Session Idle</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting is for OIDC clients only. If a user is inactive for longer than this timeout, the user session is invalidated. This timeout value resets when clients request authentication or send a refresh token request. Keycloak adds a window of time to the idle timeout before the session invalidation takes effect. See the <a href="#_idle_timeouts_note">note</a> later in this section.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SSO Session Max</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum time before a user session expires.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SSO Session Idle Remember Me</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting is only available when <strong>Remember me</strong> is enabled and is similar to the standard SSO Session Idle configuration. Users can specify longer session idle timeouts when they click <strong>Remember Me</strong> when logging in. This setting is an optional configuration and, if its value is not greater than zero, it uses the same idle timeout as the SSO Session Idle configuration.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SSO Session Max Remember Me</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting is only available when <strong>Remember me</strong> is enabled and is similar to the standard SSO Session Max. Users can specify longer sessions when they click <strong>Remember Me</strong> when logging in. This setting is an optional configuration and, if its value is not greater than zero, it uses the same session lifespan as the SSO Session Max configuration.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Session Idle</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Idle timeout for the client session. If the user is inactive for longer than this timeout, the client session is invalidated and the refresh token requests bump the idle timeout. This setting never affects the general SSO user session, which is unique. Note the SSO user session is the parent of zero or more client sessions, one client session is created for every different client app the user logs in. This value should specify a shorter idle timeout than the <strong>SSO Session Idle</strong>. Users can override it for individual clients in the <strong>Advanced Settings</strong> client tab. This setting is an optional configuration and, when set to zero, uses the same idle timeout in the SSO Session Idle configuration.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Session Max</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum time for a client session and before a refresh token expires and invalidates. As in the previous option, this setting never affects the SSO user session and should specify a shorter value than the <strong>SSO Session Max</strong>. Users can override it for individual clients in the <strong>Advanced Settings</strong> client tab. This setting is an optional configuration and, when set to zero, uses the same max timeout in the SSO Session Max configuration.</p>
+<p class="tableblock"><a id="_offline-session-idle"></a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Offline Session Idle</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting is for <a href="#offline-access">offline access</a>. The amount of time the session remains idle before Keycloak revokes its offline token. Keycloak adds a window of time to the idle timeout before the session invalidation takes effect. See the <a href="#_idle_timeouts_note">note</a> later in this section.</p>
+<p class="tableblock"><a id="_offline-session-max-limited"></a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Offline Session Max Limited</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting is for <a href="#offline-access">offline access</a>. If this flag is <strong>Enabled</strong>, Offline Session Max can control the maximum time the offline token remains active, regardless of user activity. If the flag is <strong>Disabled</strong>, offline sessions never expire by lifespan, only by idle. Once this option is activated, the <a href="#_offline-session-max">Offline Session Max</a> and <a href="#_client_offline-session-max">Client Offline Session Max</a> (global option at realm level) can be configured.</p>
+<p class="tableblock"><a id="_offline-session-max"></a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Offline Session Max</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting is for <a href="#offline-access">offline access</a>, and it is the maximum time before Keycloak revokes the corresponding offline token. This option controls the maximum amount of time the offline token remains active, regardless of user activity.</p>
+<p class="tableblock"><a id="_client_offline-session-max"></a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Offline Session Max</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This setting is for <a href="#offline-access">offline access</a>, and it is the maximum time before Keycloak revokes the corresponding offline token for the client. This option controls the maximum amount of time the offline token remains active, regardless of user activity.
+Users can override it for individual clients in the <strong>Advanced Settings</strong> client tab.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Login timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The total time a logging in must take. If authentication takes longer than this time, the user must start the authentication process again.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Login action timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Maximum time users can spend on any one page during the authentication process.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><a id="_revoke-refresh-token"></a></p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/tokens-tab.png" alt="Tokens Tab">
+</div>
+<div class="title">Figure 6. Tokens tab</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Configuration</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default Signature Algorithm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The default algorithm used to assign tokens for the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Revoke Refresh Token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When <strong>Enabled</strong>, Keycloak revokes refresh tokens and issues another token that the client must use. This action applies to OIDC clients performing the refresh token flow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Access Token Lifespan</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When Keycloak creates an OIDC access token, this value controls the lifetime of the token.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Access Token Lifespan For Implicit Flow</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With the Implicit Flow, Keycloak does not provide a refresh token. A separate timeout exists for access tokens created by the Implicit Flow.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client login timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum time before clients must finish the Authorization Code Flow in OIDC.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User-Initiated Action Lifespan</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum time before a user&#8217;s action permission expires. Keep this value short because users generally react to self-created actions quickly.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default Admin-Initiated Action Lifespan</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum time before an action permission sent to a user by an administrator expires. Keep this value long to allow administrators to send e-mails to offline users. An administrator can override the default timeout before issuing the token.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Email Verification</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies independent timeout for email verification.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IdP account email verification</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies independent timeout for IdP account email verification.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Forgot password</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies independent timeout for forgot password.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Execute actions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies independent timeout for execute actions.</p></td>
+</tr>
+</tbody>
+</table>
+<div id="_idle_timeouts_note" class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The following logic is only applied if persistent user sessions are not active:</p>
+</div>
+<div class="paragraph">
+<p>For idle timeouts, a two-minute window of time exists that the session is active. For example, when you have the timeout set to 30 minutes, it will be 32 minutes before the session expires.</p>
+</div>
+<div class="paragraph">
+<p>This action is necessary for some scenarios in cluster and cross-data center environments where the token refreshes on one cluster node a short time before the expiration and the other cluster nodes incorrectly consider the session as expired because they have not yet received the message about a successful refresh from the refreshing node.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="offline-access"><a class="anchor" href="#offline-access"></a>Offline access</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>During <a href="https://openid.net/specs/openid-connect-core-1_0.html#OfflineAccess">offline access</a> logins, the client application requests an offline token instead of a refresh token. The client application saves this offline token and can use it for future logins if the user logs out. This action is useful if your application needs to perform offline actions on behalf of the user even when the user is not online. For example, a regular data backup.</p>
+</div>
+<div class="paragraph">
+<p>The client application is responsible for persisting the offline token in storage and then using it to retrieve new access tokens from the Keycloak server.</p>
+</div>
+<div class="paragraph">
+<p>The difference between a refresh token and an offline token is that an offline token never expires and is not subject to the <code>SSO Session Idle</code> timeout and <code>SSO Session Max</code> lifespan. The offline token is valid after a user logout. You must use the offline token for a refresh token action at least once per thirty days or for the value of the <a href="#_offline-session-idle">Offline Session Idle</a>.</p>
+</div>
+<div class="paragraph">
+<p>Online refresh tokens cannot be used once logout begins for the user session or the associated client session, even if a front-channel logout flow has not finished. Offline tokens are unaffected by this restriction.</p>
+</div>
+<div class="paragraph">
+<p>If you enable <a href="#_offline-session-max-limited">Offline Session Max Limited</a>, offline tokens expire after 60 days even if you use the offline token for a refresh token action. You can change this value, <a href="#_offline-session-max">Offline Session Max</a>, in the Admin Console.</p>
+</div>
+<div class="paragraph">
+<p>When using offline access, client idle and max timeouts can be overridden at the <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_client_advanced_settings_oidc">client level</a>
+. The options <strong>Client Offline Session Idle</strong> and <strong>Client Offline Session Max</strong>, in the client <strong>Advanced Settings</strong> tab, allow you to have a shorter offline timeouts for a specific application. Note that client session values also control the refresh token expiration but they never affect the global offline user SSO session. The option <strong>Client Offline Session Max</strong> is only evaluated in the client if <a href="#_offline-session-max-limited">Offline Session Max Limited</a> is <strong>Enabled</strong> at the realm level.</p>
+</div>
+<div class="paragraph">
+<p>If you enable the <a href="#_revoke-refresh-token">Revoke Refresh Token</a> option, you can use each offline token once only. After refresh, you must store the new offline token from the refresh response instead of the previous one.</p>
+</div>
+<div class="paragraph">
+<p>Users can view and revoke offline tokens that Keycloak grants them in the <a href="https://www.keycloak.org/nightly/server-admin/account-console#account-service">User Account Console</a>
+. Administrators can revoke offline tokens for individual users in the Admin Console in the <code>Consents</code> tab. Administrators can view all offline tokens issued in the <code>Offline Access</code> tab of each client. Administrators can revoke offline tokens by setting a <a href="#_revocation-policy">revocation policy</a>.</p>
+</div>
+<div class="paragraph">
+<p>To issue an offline token, users must have the role mapping for the realm-level <code>offline_access</code> role. Clients must also have that role in their scope. Clients must add an <code>offline_access</code> client scope as an <code>Optional client scope</code> to the role, which is done by default.</p>
+</div>
+<div class="paragraph">
+<p>Clients can request an offline token by adding the parameter <code>scope=offline_access</code> when sending their authorization request to Keycloak. The Keycloak OIDC client adapter automatically adds this parameter when you use it to access your application&#8217;s secured URL (such as, http://localhost:8080/customer-portal/secured?scope=offline_access). The Direct Access Grant supports offline tokens when you include <code>scope=offline_access</code> in the authentication request body. The client credentials grant does not issue offline tokens, even when you include <code>scope=offline_access</code>.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak will limit its internal cache for offline user and offline client sessions to 10000 entries by default, which will reduce the overall memory usage for offline sessions.
+Items which are evicted from memory will be loaded on-demand from the database when needed.
+See the server configuration guide to change this default.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="transient-session"><a class="anchor" href="#transient-session"></a>Transient sessions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can conduct transient sessions in Keycloak. When using transient sessions, Keycloak does not create a user session after successful authentication. Keycloak creates a temporary, transient session for the scope of the current request that successfully authenticates the user. Keycloak can run <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_protocol-mappers">protocol mappers</a>
+ using transient sessions after authentication.</p>
+</div>
+<div class="paragraph">
+<p>The <code>sid</code> and <code>session_state</code> of the tokens are usually empty when the token is issued with transient sessions. So during transient sessions, the client application cannot refresh tokens or validate a specific session.
+Sometimes these actions are unnecessary, so you can avoid the additional resource use of persisting user sessions. This session saves performance, memory, and network communication (in cluster and cross-data center environments) resources.</p>
+</div>
+<div class="paragraph">
+<p>At this moment, transient sessions are automatically used for example in the following cases:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_service_accounts">Service account authentication</a></p>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Token refresh is always disabled during service account authentication.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p><a href="https://www.keycloak.org/nightly/securing-apps/jwt-authorization-grant">JWT Authorization Grant</a>
+.</p>
+</li>
+<li>
+<p>Some scenarios related to <a href="https://www.keycloak.org/nightly/authorization-services/overview">Authorization Services</a>.</p>
+</li>
+<li>
+<p><a href="https://www.keycloak.org/nightly/server-admin/oid4vci#_oid4vci_pre_authorized_code_flow">OID4VCI Pre-Authorized Code Flow</a>
+.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/managing-sessions.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

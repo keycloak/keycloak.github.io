@@ -127,7 +127,7 @@ Keycloak on OpenJDK 21.
 <p>To run in FIPS 140-2, Keycloak should run on a FIPS 140-2 enabled system. This requirement usually assumes RHEL or Fedora where FIPS was enabled during installation.
 See <a href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html-single/security_hardening/index#assembly_installing-the-system-in-fips-mode_security-hardening">RHEL documentation</a>
 for the details. When the system is in FIPS mode, it makes sure that the underlying OpenJDK is in FIPS mode as well and would use only
-<a href="https://docs.redhat.com/en/documentation/red_hat_build_of_openjdk/17/html/configuring_red_hat_build_of_openjdk_17_on_rhel_with_fips/openjdk-default-fips-configuration#security_providers">FIPS enabled security providers</a>.</p>
+<a href="https://docs.redhat.com/en/documentation/red_hat_build_of_openjdk/21/html/configuring_red_hat_build_of_openjdk_21_on_rhel_with_fips/openjdk-default-fips-configuration#security_providers">FIPS enabled security providers</a>.</p>
 </div>
 <div class="paragraph">
 <p>To check that the system is in FIPS mode, you can check it with the following command from the command line:</p>
@@ -395,25 +395,27 @@ always fulfils this requirement.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_other_restrictions"><a class="anchor" href="#_other_restrictions"></a>Other restrictions</h2>
+<h2 id="other_restrictions"><a class="anchor" href="#other_restrictions"></a>Other restrictions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>To have SAML working, make sure that a <code>XMLDSig</code> security provider is available in your security providers.
-To have Kerberos working, make sure that a <code>SunJGSS</code> security provider is available. In FIPS enabled RHEL 9 in OpenJDK 21, the <code>XMLDSig</code> security provider may be already enabled
-in the <code>java.security</code> by default and the same applies with latest OpenJDK 17. But with older OpenJDK 17, it may not be enabled by default, which means that SAML effectively cannot work.</p>
+<p>The experimental <code>tls-hybrid-key-exchange</code> feature cannot be used in FIPS mode, as the supported versions of the BouncyCastle FIPS library do not provide the hybrid key exchange groups. For more details, see <a href="https://www.keycloak.org/nightly/server/post-quantum-cryptography">Using post-quantum cryptography</a>.</p>
 </div>
 <div class="paragraph">
-<p>To have SAML working, you can manually add the provider into <code>JAVA_HOME/conf/security/java.security</code> into the list fips providers. For example, add the line such as the following in case
+<p>To have SAML working, make sure that a <code>XMLDSig</code> security provider is available in your security providers. In FIPS enabled RHEL 9+ in OpenJDK 21, the <code>XMLDSig</code> security provider is enabled by default.</p>
+</div>
+<div class="paragraph">
+<p>To have Kerberos working, make sure that a <code>SunJGSS</code> security provider is available. The security provider <code>SunJGSS</code> is not yet fully FIPS compliant. Hence it is not recommended to add it to your list of security providers
+if you want to be FIPS compliant. The <code>KERBEROS</code> feature is disabled by default in Keycloak when it is executed on FIPS platform and when security provider is not
+available. Details are in the <a href="https://bugzilla.redhat.com/show_bug.cgi?id=2051628">bugzilla</a>.</p>
+</div>
+<div class="paragraph">
+<p>You can manually add providers to the <code>fips.provider</code> list in  <code>JAVA_HOME/conf/security/java.security</code>. For example, add the line such as the following in case
 that it is not already available in your FIPS security providers:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code>fips.provider.7=XMLDSig</code></pre>
+<pre class="rouge highlight"><code>fips.provider.7=SunJGSS</code></pre>
 </div>
-</div>
-<div class="paragraph">
-<p>Adding this security provider should work well. In fact, it is FIPS compliant and is already added by default in the OpenJDK 21 and newer versions of OpenJDK 17.
-Details are in the <a href="https://bugzilla.redhat.com/show_bug.cgi?id=1940064">bugzilla</a>.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -436,11 +438,6 @@ property above for adding XMLDSig provider into that file. Then start your Keycl
 <div class="content">
 <pre class="rouge highlight"><code>-Djava.security.properties=/location/to/your/file/kc.java.security</code></pre>
 </div>
-</div>
-<div class="paragraph">
-<p>For Kerberos/SPNEGO, the security provider <code>SunJGSS</code> is not yet fully FIPS compliant. Hence it is not recommended to add it to your list of security providers
-if you want to be FIPS compliant. The <code>KERBEROS</code> feature is disabled by default in Keycloak when it is executed on FIPS platform and when security provider is not
-available. Details are in the <a href="https://bugzilla.redhat.com/show_bug.cgi?id=2051628">bugzilla</a>.</p>
 </div>
 </div>
 </div>
@@ -510,7 +507,7 @@ However, make sure that the Keycloak container also uses BCFIPS jars (instead of
 <p>Custom keystore file - named for example <code>keycloak-fips.keystore.bcfks</code></p>
 </li>
 <li>
-<p>Security file <code>kc.java.security</code> with added provider for SAML (Not needed with OpenJDK 21 or newer OpenJDK 17)</p>
+<p>Java security file <code>kc.java.security</code> if required (see <a href="#other_restrictions">Other Restrictions</a>)</p>
 </li>
 </ul>
 </div>

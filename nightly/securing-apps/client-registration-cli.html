@@ -118,16 +118,20 @@ gtag('config', 'G-0J2P9316N6');
 <div class="paragraph">
 <p>To allow a particular user to use <code>Client Registration CLI</code>, the Keycloak administrator typically uses the Admin Console to configure a new user with proper roles or to configure a new client and client secret to grant access to the Client Registration REST API.</p>
 </div>
-<div class="admonitionblock warning">
+<div class="admonitionblock note">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
+<i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>The <code>kcreg</code> CLI tool primarily uses the <code>default</code> client registration provider, which is deprecated since Keycloak 26.8 and will be removed in a future major release.
-For new integrations, register and manage clients using the Admin REST API or the standards-compliant OpenID Connect dynamic client registration endpoint (<code>/realms/&lt;realm&gt;/clients-registrations/openid-connect</code>).</p>
+<p>The <code>kcreg</code> CLI tool uses the OpenID Connect dynamic client registration endpoint (<code>/realms/&lt;realm&gt;/clients-registrations/openid-connect</code>).
+The optional <code>-e</code> / <code>--endpoint</code> flag accepts only <code>oidc</code>.
+The OpenID Connect registration endpoint assigns <code>client_id</code>; do not set it on create.
+Use <code>kcreg create -i</code> to print that identifier, or read <code>client_id</code> from the JSON returned by <code>kcreg create -o</code>.
+The examples that retrieve, update, and delete a client use the <code>CLIENT_ID</code> variable set in <a href="#_using_client_registration_cli">Using the Client Registration CLI</a>.
+For Keycloak JSON client representations or SAML metadata, use the Admin REST API or <code>kcadm</code> instead.</p>
 </div>
 </td>
 </tr>
@@ -142,7 +146,8 @@ For new integrations, register and manage clients using the Admin REST API or th
 <div class="title">Procedure</div>
 <ol class="arabic">
 <li>
-<p>Log in to the Admin Console (for example, <a href="http://localhost:8080" class="bare">http://localhost:8080</a>) as <code class="command">admin</code>.</p>
+<p>Log in to the Admin Console (for example, <a href="https://keycloak.example.com:8443" class="bare">https://keycloak.example.com:8443</a>) as <code class="command">admin</code>.
+Substitute your own Keycloak hostname and port.</p>
 </li>
 <li>
 <p>Select a realm to administer.</p>
@@ -166,7 +171,8 @@ For new integrations, register and manage clients using the Admin REST API or th
 </td>
 <td class="content">
 <div class="paragraph">
-<p>These permissions grant the user the capability to perform operations without the use of Initial Access Token or Registration Access Token (see <a href="https://www.keycloak.org/nightly/securing-apps/client-registration#_authentication">Using the client registration service</a> for more information).</p>
+<p>These permissions grant the user the capability to perform operations without the use of Initial Access Token or Registration Access Token (see <a href="https://www.keycloak.org/nightly/securing-apps/client-registration#_authentication">Using the client registration service</a>
+ for more information).</p>
 </div>
 </td>
 </tr>
@@ -315,9 +321,9 @@ c:\&gt; kcreg</pre>
 <p>Linux:</p>
 <div class="listingblock">
 <div class="content">
-<pre>$ kcreg.sh config credentials --server http://localhost:8080 --realm demo --user user --client reg-cli
-$ kcreg.sh create -s clientId=my_client -s 'redirectUris=["http://localhost:8980/myapp/*"]'
-$ kcreg.sh get my_client</pre>
+<pre>$ kcreg.sh config credentials --server https://keycloak.example.com:8443 --realm demo --user user --client reg-cli
+$ CLIENT_ID=$(kcreg.sh create -i -s client_name=my_client)
+$ kcreg.sh get "$CLIENT_ID"</pre>
 </div>
 </div>
 </li>
@@ -325,9 +331,9 @@ $ kcreg.sh get my_client</pre>
 <p>Windows:</p>
 <div class="listingblock">
 <div class="content">
-<pre>c:\&gt; kcreg config credentials --server http://localhost:8080 --realm demo --user user --client reg-cli
-c:\&gt; kcreg create -s clientId=my_client -s "redirectUris=[\"http://localhost:8980/myapp/*\"]"
-c:\&gt; kcreg get my_client</pre>
+<pre>c:\&gt; kcreg config credentials --server https://keycloak.example.com:8443 --realm demo --user user --client reg-cli
+c:\&gt; for /f %i in ('kcreg create -i -s client_name=my_client') do set CLIENT_ID=%i
+c:\&gt; kcreg get %CLIENT_ID%</pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -338,7 +344,8 @@ c:\&gt; kcreg get my_client</pre>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>In a production environment, Keycloak has to be accessed with <code class="filename">https:</code> to avoid exposing tokens to network sniffers.</p>
+<p>Replace <code>keycloak.example.com:8443</code> with your own Keycloak hostname and port.
+In a production environment, Keycloak has to be accessed with <code class="filename">https:</code> to avoid exposing tokens to network sniffers.</p>
 </div>
 </td>
 </tr>
@@ -393,7 +400,8 @@ c:\&gt; kcreg get my_client</pre>
 <p>Regardless of the login method, the account that logs in needs proper permissions to be able to perform client registration operations. Keep in mind that any account in a non-master realm can only have permissions to manage clients within the same realm. If you need to manage different realms, you can either configure multiple users in different realms, or you can create a single user in the <code class="filename">master</code> realm and add roles for managing clients in different realms.</p>
 </div>
 <div class="paragraph">
-<p>You cannot configure users with the Client Registration CLI. Use the Admin Console web interface or the Admin Client CLI to configure users. See <a href="https://www.keycloak.org/docs/latest/server_admin/">Server Administration Guide</a> for more details.</p>
+<p>You cannot configure users with the Client Registration CLI. Use the Admin Console web interface or the Admin Client CLI to configure users. See <a href="https://www.keycloak.org/guides#server-admin">Server Administration Guide</a>
+ for more details.</p>
 </div>
 <div class="paragraph">
 <p>When <code class="filename">kcreg</code> successfully logs in, it receives authorization tokens and saves them in a private configuration file so the tokens can be used for subsequent invocations. See <a href="#_working_with_alternative_configurations">Working with alternative configurations</a> for more information on configuration files.</p>
@@ -476,7 +484,7 @@ c:\&gt; kcreg get my_client</pre>
 <div class="listingblock">
 <div class="content">
 <pre>$ kcreg.sh config initial-token $TOKEN
-$ kcreg.sh create -s clientId=myclient</pre>
+$ kcreg.sh create -s client_name=myclient</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -484,7 +492,7 @@ $ kcreg.sh create -s clientId=myclient</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="nowrap">$ kcreg.sh create -s clientId=myclient -t $TOKEN</pre>
+<pre class="nowrap">$ kcreg.sh create -s client_name=myclient -t $TOKEN</pre>
 </div>
 </div>
 <div class="ulist">
@@ -497,7 +505,7 @@ $ kcreg.sh create -s clientId=myclient</pre>
 <div class="listingblock">
 <div class="content">
 <pre>c:\&gt; kcreg config initial-token %TOKEN%
-c:\&gt; kcreg create -s clientId=myclient</pre>
+c:\&gt; kcreg create -s client_name=myclient</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -505,7 +513,7 @@ c:\&gt; kcreg create -s clientId=myclient</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="nowrap">c:\&gt; kcreg create -s clientId=myclient -t %TOKEN%</pre>
+<pre class="nowrap">c:\&gt; kcreg create -s client_name=myclient -t %TOKEN%</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -515,7 +523,8 @@ c:\&gt; kcreg create -s clientId=myclient</pre>
 <p>The Client Registration CLI automatically uses its private configuration file to save and use this token with its associated client. As long as the same configuration file is used for all client operations, the developer does not need to authenticate to read, update, or delete a client that was created this way.</p>
 </div>
 <div class="paragraph">
-<p>See <a href="https://www.keycloak.org/nightly/securing-apps/client-registration#_authentication">Using the client registration service</a> for more information about Initial Access and Registration Access Tokens.</p>
+<p>See <a href="https://www.keycloak.org/nightly/securing-apps/client-registration#_authentication">Using the client registration service</a>
+ for more information about Initial Access and Registration Access Tokens.</p>
 </div>
 <div class="paragraph">
 <p>Run the <code class="command">kcreg config initial-token --help</code> and <code class="command">kcreg config registration-token --help</code> commands for more information on how to configure tokens with the Client Registration CLI.</p>
@@ -527,7 +536,9 @@ c:\&gt; kcreg create -s clientId=myclient</pre>
 <p>The first task after authenticating with credentials or configuring an Initial Access Token is usually to create a new client. Often you might want to use a prepared JSON file as a template and set or override some of the attributes.</p>
 </div>
 <div class="paragraph">
-<p>The following example shows how to read a JSON file, override any client id it may contain, set any other attributes, and print the configuration to a standard output after successful creation.</p>
+<p>The following example shows how to read a JSON file, set attributes such as <code>client_name</code> and <code>client_uri</code>, and print the configuration to a standard output after successful creation.
+The OpenID Connect registration endpoint assigns <code>client_id</code>, so remove any <code>client_id</code> field from the template before creating the client.
+If the application uses browser sign-in, configure its exact HTTPS callback in <code>redirect_uris</code>, for example <code><a href="https://app.example.com/myclient/callback" class="bare">https://app.example.com/myclient/callback</a></code>.</p>
 </div>
 <div class="ulist">
 <ul>
@@ -538,7 +549,7 @@ c:\&gt; kcreg create -s clientId=myclient</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>$ kcreg.sh create -f client-template.json -s clientId=myclient -s baseUrl=/myclient -s 'redirectUris=["/myclient/*"]' -o</pre>
+<pre>$ kcreg.sh create -f client-template.json -s client_name=myclient -s client_uri=https://app.example.com/myclient -o</pre>
 </div>
 </div>
 <div class="ulist">
@@ -550,14 +561,14 @@ c:\&gt; kcreg create -s clientId=myclient</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>C:\&gt; kcreg create -f client-template.json -s clientId=myclient -s baseUrl=/myclient -s "redirectUris=[\"/myclient/*\"]" -o</pre>
+<pre>C:\&gt; kcreg create -f client-template.json -s client_name=myclient -s client_uri=https://app.example.com/myclient -o</pre>
 </div>
 </div>
 <div class="paragraph">
 <p>Run the <code class="command">kcreg create --help</code> for more information about the <code class="command">kcreg create</code> command.</p>
 </div>
 <div class="paragraph">
-<p>You can use <code class="command">kcreg attrs</code> to list available attributes. Keep in mind that many configuration attributes are not checked for validity or consistency. It is up to you to specify proper values. Remember that you should not have any id fields in your
+<p>You can use <code class="command">kcreg attrs</code> to list available attributes. Keep in mind that many configuration attributes are not checked for validity or consistency. It is up to you to specify proper values. Remember that you should not have any <code>client_id</code> or other id fields in your
 template and should not specify them as arguments to the <code class="command">kcreg create</code> command.</p>
 </div>
 </div>
@@ -578,7 +589,7 @@ template and should not specify them as arguments to the <code class="command">k
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>$ kcreg.sh get myclient</pre>
+<pre>$ kcreg.sh get "$CLIENT_ID"</pre>
 </div>
 </div>
 <div class="ulist">
@@ -590,7 +601,7 @@ template and should not specify them as arguments to the <code class="command">k
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>C:\&gt; kcreg get myclient</pre>
+<pre>C:\&gt; kcreg get %CLIENT_ID%</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -617,9 +628,9 @@ template and should not specify them as arguments to the <code class="command">k
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>$ kcreg.sh get myclient &gt; myclient.json
+<pre>$ kcreg.sh get "$CLIENT_ID" &gt; myclient.json
 $ vi myclient.json
-$ kcreg.sh update myclient -f myclient.json</pre>
+$ kcreg.sh update "$CLIENT_ID" -f myclient.json</pre>
 </div>
 </div>
 <div class="ulist">
@@ -631,13 +642,13 @@ $ kcreg.sh update myclient -f myclient.json</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>C:\&gt; kcreg get myclient &gt; myclient.json
+<pre>C:\&gt; kcreg get %CLIENT_ID% &gt; myclient.json
 C:\&gt; notepad myclient.json
-C:\&gt; kcreg update myclient -f myclient.json</pre>
+C:\&gt; kcreg update %CLIENT_ID% -f myclient.json</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The second method fetches the current client, sets or deletes fields on it, and posts it back in one step.</p>
+<p>The second method fetches the current client, sets fields on it, and posts it back in one step.</p>
 </div>
 <div class="paragraph">
 <p>For example, on:</p>
@@ -651,7 +662,7 @@ C:\&gt; kcreg update myclient -f myclient.json</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>$ kcreg.sh update myclient -s enabled=false -d redirectUris</pre>
+<pre>$ kcreg.sh update "$CLIENT_ID" -s client_name=my-renamed-client</pre>
 </div>
 </div>
 <div class="ulist">
@@ -663,14 +674,24 @@ C:\&gt; kcreg update myclient -f myclient.json</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>C:\&gt; kcreg update myclient -s enabled=false -d redirectUris</pre>
+<pre>C:\&gt; kcreg update %CLIENT_ID% -s client_name=my-renamed-client</pre>
 </div>
 </div>
 <div class="paragraph">
 <p>You can also use a file that contains only changes to be applied so you do not have to specify too many values as arguments. In this case, specify <code class="command">--merge</code> to tell the Client Registration CLI that rather than treating the JSON file as a full, new configuration, it should treat it as a set of attributes to be applied over the existing configuration.</p>
 </div>
 <div class="paragraph">
-<p>For example, on:</p>
+<p>For example, if <code class="filename">mychanges.json</code> contains the following:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"client_uri"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://app.example.com/myclient-updated"</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use the following command to apply the <code>client_uri</code> from the file and set <code>client_name</code> on the command line.</p>
 </div>
 <div class="ulist">
 <ul>
@@ -681,7 +702,7 @@ C:\&gt; kcreg update myclient -f myclient.json</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>$ kcreg.sh update myclient --merge -d redirectUris -f mychanges.json</pre>
+<pre>$ kcreg.sh update "$CLIENT_ID" --merge -f mychanges.json -s client_name=my-merged-client</pre>
 </div>
 </div>
 <div class="ulist">
@@ -693,7 +714,7 @@ C:\&gt; kcreg update myclient -f myclient.json</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>C:\&gt; kcreg update myclient --merge -d redirectUris -f mychanges.json</pre>
+<pre>C:\&gt; kcreg update %CLIENT_ID% --merge -f mychanges.json -s client_name=my-merged-client</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -714,7 +735,7 @@ C:\&gt; kcreg update myclient -f myclient.json</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>$ kcreg.sh delete myclient</pre>
+<pre>$ kcreg.sh delete "$CLIENT_ID"</pre>
 </div>
 </div>
 <div class="ulist">
@@ -726,7 +747,7 @@ C:\&gt; kcreg update myclient -f myclient.json</pre>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>C:\&gt; kcreg delete myclient</pre>
+<pre>C:\&gt; kcreg delete %CLIENT_ID%</pre>
 </div>
 </div>
 <div class="paragraph">

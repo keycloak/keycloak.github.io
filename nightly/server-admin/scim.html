@@ -1,0 +1,3275 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Managing users and groups through SCIM - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Managing users and groups through SCIM">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Manage users and groups through the SCIM protocol for cross-domain identity management.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/scim">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/scim">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Managing users and groups through SCIM</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/scim" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Managing users and groups through SCIM</h1>
+                    <span class="text-muted">Manage users and groups through the SCIM protocol for cross-domain identity management.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div id="_managing_scim" class="paragraph">
+<p>SCIM (System for Cross-domain Identity Management) is a standard protocol designed to simplify identity management across
+multiple systems and domains. Defined by <a href="https://datatracker.ietf.org/doc/html/rfc7643">RFC 7643</a> (Core Schema) and
+<a href="https://datatracker.ietf.org/doc/html/rfc7644">RFC 7644</a> (Protocol), SCIM provides a common set of REST APIs and schemas
+for creating, reading, updating, and deleting identity resources such as users and groups. By adopting SCIM, organizations
+can automate user provisioning and deprovisioning across their identity infrastructure using widely supported tooling and
+libraries.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak supports SCIM APIs for managing users and groups within a realm. External systems such as identity governance
+platforms, HR systems, or other identity providers can use these standardized APIs to provision and manage users in
+Keycloak without relying on the proprietary Admin REST API.</p>
+</div>
+<div class="paragraph">
+<p>In the current release, the SCIM implementation covers:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>User management</strong>: Create, read, update, patch, and delete user resources.</p>
+</li>
+<li>
+<p><strong>Group management</strong>: Create, read, update, patch, and delete group resources, including membership management.</p>
+</li>
+<li>
+<p><strong>Filtering and pagination</strong>: Search resources using SCIM filter expressions with support for pagination, subject to the constraints described in <a href="#_scim_filtering_resources">Filtering resources</a>.</p>
+</li>
+<li>
+<p><strong>Schema extensions</strong>: Support for the Enterprise User extension (RFC 7643, Section 4.3) and custom schema extensions through User Profile attribute mapping.</p>
+</li>
+<li>
+<p><strong>Schema discovery</strong>: Endpoints for discovering supported schemas, resource types, and server capabilities.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The SCIM API is based on the same underlying user and group management functionality as the Admin REST API, ensuring
+consistency in behavior and permissions. However, the SCIM API provides a standardized interface that can be easily
+integrated with third-party tools and platforms that support SCIM.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_enabling_scim_"><a class="anchor" href="#_enabling_scim_"></a>Enabling SCIM for a realm</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Once the feature is enabled on the server, you must also enable SCIM for each realm individually. This can be done through
+the Admin Console or the Admin REST API.</p>
+</div>
+<div class="sect2">
+<h3 id="_using_the_admin_console"><a class="anchor" href="#_using_the_admin_console"></a>Using the Admin Console</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Realm settings</strong> in the menu.</p>
+</li>
+<li>
+<p>On the <strong>General</strong> tab, locate the <strong>SCIM API</strong> toggle.</p>
+</li>
+<li>
+<p>Set the toggle to <strong>On</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/scim-realm-settings.png" alt="Enabling SCIM API in realm settings">
+</div>
+<div class="title">Figure 1. Enabling SCIM API in realm settings</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_obtaining_the_scim_api_base_url"><a class="anchor" href="#_obtaining_the_scim_api_base_url"></a>Obtaining the SCIM API base URL</h3>
+<div class="paragraph">
+<p>The SCIM API in Keycloak is exposed under the following base URL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>http://&lt;host&gt;:&lt;port&gt;/realms/&lt;realm-name&gt;/scim/v2</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This base URL is used to construct the full URLs for the available SCIM endpoints:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>/ServiceProviderConfig</code></p>
+</li>
+<li>
+<p><code>/ResourceTypes</code></p>
+</li>
+<li>
+<p><code>/Schemas</code></p>
+</li>
+<li>
+<p><code>/Users</code></p>
+</li>
+<li>
+<p><code>/Groups</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The SCIM API requires a bearer token with the appropriate permissions. See <a href="#_scim_accessing_endpoints_">Authorizing access to SCIM endpoints</a>
+for details on how to set up a client and obtain an access token.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scim_accessing_endpoints_"><a class="anchor" href="#_scim_accessing_endpoints_"></a>Accessing the SCIM endpoints</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>All SCIM endpoints require authorization using an OAuth 2.0 Bearer Token.</p>
+</div>
+<div class="paragraph">
+<p>Unauthorized requests receive a <code>401 Unauthorized</code> response. The bearer token must also have the appropriate permissions
+to perform the requested operation.</p>
+</div>
+<div class="paragraph">
+<p>Only confidential clients can access the SCIM endpoints. Public clients are not supported for SCIM API calls.</p>
+</div>
+<div class="sect2">
+<h3 id="_setting_up_a_service_account_client"><a class="anchor" href="#_setting_up_a_service_account_client"></a>Setting up a service account client</h3>
+<div class="paragraph">
+<p>To access the SCIM APIs programmatically, you typically create a confidential client with a service account in Keycloak.
+This client obtains access tokens using the client credentials grant.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Clients</strong> in the menu and then click <strong>Create client</strong>.</p>
+</li>
+<li>
+<p>Set the <strong>Client ID</strong> (for example, <code>scim-client</code>) and click <strong>Next</strong>.</p>
+</li>
+<li>
+<p>Enable <strong>Client authentication</strong> and <strong>Service accounts roles</strong>, then click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>On the <strong>Credentials</strong> tab, note the <strong>Client secret</strong>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_assigning_permissions"><a class="anchor" href="#_assigning_permissions"></a>Assigning permissions</h3>
+<div class="paragraph">
+<p>The service account associated with the client must be granted the appropriate realm management roles to access
+SCIM resources. The required roles depend on the operations the client needs to perform.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+The <strong>Full Scope Allowed</strong> switch is deprecated and will be removed in a future release. Do not enable it on
+the SCIM client. Instead, explicitly configure the required role scope mappings as described below. See
+<a href="https://www.keycloak.org/nightly/server-admin/roles-and-groups#_role_scope_mappings">Role scope mappings</a>
+ for details.
+</td>
+</tr>
+</table>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Clients</strong> in the menu, then select the client you created.</p>
+</li>
+<li>
+<p>Click the <strong>Client scopes</strong> tab, select the dedicated client scope for the client (for example, <code>scim-client-dedicated</code>), then click the <strong>Scope</strong> tab.</p>
+</li>
+<li>
+<p>Set <strong>Full Scope Allowed</strong> to <strong>Off</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Assign role</strong>, then filter by clients and select the <code>realm-management</code> client.</p>
+</li>
+<li>
+<p>Assign the required roles based on the operations the client needs to perform. This adds the roles to the client&#8217;s role scope mappings.</p>
+</li>
+<li>
+<p>Click the <strong>Service account roles</strong> tab.</p>
+</li>
+<li>
+<p>Click <strong>Assign role</strong>, then filter by clients and select the <code>realm-management</code> client.</p>
+</li>
+<li>
+<p>Assign the same roles assigned in the previous step.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Roles included in the access token are the intersection of the client&#8217;s role scope mappings and the service account&#8217;s
+assigned roles. Both steps above are required. For more details, see <a href="https://www.keycloak.org/nightly/server-admin/managing-clients#_service_accounts">Using a service account</a>
+.</p>
+</div>
+<div class="paragraph">
+<p>The SCIM API relies on the same <a href="https://www.keycloak.org/nightly/server-admin/realm-access#_admin_permissions">permission model</a>
+ as the Keycloak Admin REST API. If a service account
+already has the admin roles needed to manage users and groups through the Admin API, no additional configuration is
+required to use the SCIM endpoints.</p>
+</div>
+<div class="paragraph">
+<p>If fine-grained admin permissions are enabled for the realm, access to SCIM resources can be further
+restricted on a per-resource basis. For example, a client could be granted permission to view only specific users
+or groups. For more details, see <a href="https://www.keycloak.org/nightly/server-admin/realm-access#fine_grained_permissions">Fine-grained admin permissions</a>
+.</p>
+</div>
+<div class="paragraph">
+<p>The following table summarizes the permissions required for each type of SCIM operation:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Operation</th>
+<th class="tableblock halign-left valign-top">Required Role</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Create, update, delete users</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>manage-users</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Full management access to user resources.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read users</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>view-users</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read-only access to individual user resources.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Search users</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>query-users</code> and <code>view-users</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>query-users</code> grants access to the listing and search endpoints. It does not grant read access to the resources
+those endpoints match: every user is returned only if the client can also view it. Grant <code>view-users</code> as well, or
+a fine-grained <code>view</code> permission on the users the client is allowed to see. A client holding <code>query-users</code> alone
+receives an empty <code>Resources</code> array.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Create, update, delete groups</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>manage-users</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Full management access to group resources.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read groups</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>view-users</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read-only access to individual group resources.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Search groups</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>query-groups</code> and <code>view-users</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>query-groups</code> grants access to the listing and search endpoints. It does not grant read access to the resources
+those endpoints match: every group is returned only if the client can also view it. Grant <code>view-users</code> as well, or
+a fine-grained <code>view</code> permission on the groups the client is allowed to see. A client holding <code>query-groups</code> alone
+receives an empty <code>Resources</code> array.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Access discovery endpoints</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>query-users</code> or <code>query-groups</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read access to <code>/ServiceProviderConfig</code>, <code>/ResourceTypes</code>, and <code>/Schemas</code>. Any role that implies <code>query-users</code> or <code>query-groups</code> (such as <code>view-users</code> or <code>manage-users</code>) also grants access.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The minimum set of roles required for full access to the SCIM API is <code>manage-users</code>, which covers all user and group
+management operations as well as access to discovery endpoints.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuring_the_token_audience"><a class="anchor" href="#_configuring_the_token_audience"></a>Configuring the token audience</h3>
+<div class="paragraph">
+<p>The SCIM API validates that access tokens contain the correct audience (<code>aud</code>) claim. The expected audience
+is the SCIM API base URL for the realm:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>http://&lt;host&gt;:&lt;port&gt;/realms/&lt;realm-name&gt;/scim/v2</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Tokens without this audience are rejected with a <code>401 Unauthorized</code> response.</p>
+</div>
+<div class="paragraph">
+<p>To configure the audience, add an <strong>Audience</strong> protocol mapper to the client:</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Clients</strong> in the menu, then select the client you created.</p>
+</li>
+<li>
+<p>Click the <strong>Client scopes</strong> tab, then click the dedicated scope for the client (for example, <code>scim-client-dedicated</code>).</p>
+</li>
+<li>
+<p>Click <strong>Configure a new mapper</strong>, then select <strong>Audience</strong>.</p>
+</li>
+<li>
+<p>Set <strong>Name</strong> to a descriptive value (for example, <code>scim-audience</code>).</p>
+</li>
+<li>
+<p>In <strong>Included Custom Audience</strong>, enter the SCIM API base URL for your realm (for example, <code>http://localhost:8080/realms/myrealm/scim/v2</code>).</p>
+</li>
+<li>
+<p>Ensure <strong>Add to access token</strong> is enabled.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The audience value must match the SCIM API base URL exactly as seen by Keycloak, including the scheme, host, port,
+and path. If Keycloak is running behind a reverse proxy, use the frontend URL configured through the hostname settings.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_obtaining_an_access_token"><a class="anchor" href="#_obtaining_an_access_token"></a>Obtaining an access token</h3>
+<div class="paragraph">
+<p>To call the SCIM APIs, obtain an access token using the client credentials grant:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">ACCESS_TOKEN</span><span class="o">=</span><span class="si">$(</span>curl <span class="nt">-s</span> <span class="nt">-X</span> POST <span class="se">\</span>
+  http://localhost:8080/realms/myrealm/protocol/openid-connect/token <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s2">"grant_type=client_credentials"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s2">"client_id=scim-client"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s2">"client_secret=your-client-secret"</span> <span class="se">\</span>
+  | jq <span class="nt">-r</span> <span class="s1">'.access_token'</span><span class="si">)</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then use the token in the <code>Authorization</code> header when calling the SCIM endpoints:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scim_admin_resource_protection_"><a class="anchor" href="#_scim_admin_resource_protection_"></a>Protection of administrative resources</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak automatically protects administrative users and groups from being modified through the SCIM API.
+This prevents external identity providers or SCIM clients from accidentally or maliciously altering accounts
+and groups that have administrative privileges in the realm.</p>
+</div>
+<div class="sect2">
+<h3 id="_why_this_protection_exists"><a class="anchor" href="#_why_this_protection_exists"></a>Why this protection exists</h3>
+<div class="paragraph">
+<p>The SCIM API is designed for automated user and group synchronization with external identity providers.
+Because SCIM clients typically operate with broad management permissions, a compromised or misconfigured client
+could otherwise:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Delete or disable administrator accounts, locking out realm management.</p>
+</li>
+<li>
+<p>Modify administrator credentials or attributes.</p>
+</li>
+<li>
+<p>Add unauthorized users to groups that carry administrative roles, escalating their privileges.</p>
+</li>
+<li>
+<p>Remove administrators from their groups, revoking their access.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To prevent these scenarios, Keycloak ensures that administrative resources can only be managed through the
+Admin Console or the Admin REST API, never through SCIM.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_protected_admin_users"><a class="anchor" href="#_protected_admin_users"></a>Protected admin users</h3>
+<div class="paragraph">
+<p>A user is considered an administrative user if they hold any administrative role. This includes roles from the
+<code>realm-management</code> client, roles from the master realm administration clients (such as <code>&lt;realm-name&gt;-realm</code>),
+and administrative realm roles on the master realm (such as <code>admin</code> or <code>create-realm</code>). Roles may be assigned
+directly to the user, inherited through group membership, or obtained through composite roles.</p>
+</div>
+<div class="paragraph">
+<p>The following restrictions apply to administrative users accessed through the SCIM API:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Read operations</strong> (<code>GET</code>) return a minimal representation containing only the <code>id</code>, <code>schemas</code>, and <code>userName</code>
+attributes. Personal details such as <code>name</code> and <code>emails</code> are not included.</p>
+</li>
+<li>
+<p><strong>Write operations</strong> (<code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>) return a <code>403 Forbidden</code> response.</p>
+</li>
+<li>
+<p>Administrative users still appear in listing and search results, but always with the minimal representation.</p>
+</li>
+<li>
+<p>Once all administrative roles are revoked from a user, the user becomes fully manageable through SCIM again.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_protected_admin_groups"><a class="anchor" href="#_protected_admin_groups"></a>Protected admin groups</h3>
+<div class="paragraph">
+<p>A group is considered an administrative group if it holds any administrative role. This includes roles from the
+<code>realm-management</code> client, roles from the master realm administration clients (such as <code>&lt;realm-name&gt;-realm</code>),
+and administrative realm roles on the master realm. Roles may be assigned directly to the group or obtained
+through composite roles. Child groups of an administrative group are also protected, because their members
+inherit the parent group&#8217;s administrative roles.</p>
+</div>
+<div class="paragraph">
+<p>The following restrictions apply to administrative groups accessed through the SCIM API:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Read operations</strong> (<code>GET</code>) return a minimal representation containing only the <code>id</code>, <code>schemas</code>, and <code>displayName</code>
+attributes. Members and other attributes are not included.</p>
+</li>
+<li>
+<p><strong>Write operations</strong> (<code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>) return a <code>403 Forbidden</code> response.</p>
+</li>
+<li>
+<p><strong>Membership changes are blocked from both directions:</strong></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Adding or removing members through a <code>PATCH</code> on the group resource returns <code>403 Forbidden</code>.</p>
+</li>
+<li>
+<p>Adding or removing a user to or from an administrative group through a <code>PATCH</code> on the user resource also
+returns <code>403 Forbidden</code>.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Deletion is blocked for parent groups of an administrative group.</strong> Deleting a group whose subtree contains an
+administrative group at any depth returns <code>403 Forbidden</code>, even if the parent group itself is not administrative,
+to prevent an administrative group from being removed through a cascading delete.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Administrative groups still appear in listing and search results, but always with the minimal representation.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_understanding_scim_endpoints_"><a class="anchor" href="#_understanding_scim_endpoints_"></a>Understanding the SCIM endpoints</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>All SCIM endpoints use the <code>application/scim+json</code> content type for both requests and responses, as specified by RFC 7644.
+The <code>application/json</code> content type is also accepted for requests.</p>
+</div>
+<div class="sect2">
+<h3 id="_available_endpoints"><a class="anchor" href="#_available_endpoints"></a>Available endpoints</h3>
+<div class="paragraph">
+<p>The following table summarizes all available and supported SCIM endpoints.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Endpoint</th>
+<th class="tableblock halign-left valign-top">Methods</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Users</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List all users or create a new user.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Users/{id}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, PUT, PATCH, DELETE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Retrieve, replace, partially update, or delete a specific user.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Users/.search</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Search users using a request body (useful for complex or long filter expressions).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Groups</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List all groups or create a new group.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Groups/{id}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET, PUT, PATCH, DELETE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Retrieve, replace, partially update, or delete a specific group.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Groups/.search</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Search groups using a request body.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/ServiceProviderConfig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Retrieve the SCIM capabilities supported by the server.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/ResourceTypes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List the resource types (User, Group) available on the server.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Schemas</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List all SCIM schemas supported by the server, including extensions.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/Schemas/{id}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Retrieve a specific schema by its ID (URN).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_http_methods"><a class="anchor" href="#_http_methods"></a>HTTP methods</h3>
+<div class="paragraph">
+<p>The SCIM API supports the following HTTP methods for resource management:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Method</th>
+<th class="tableblock halign-left valign-top">Status Code</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">POST</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">201 Created</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Create a new resource.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">200 OK</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Retrieve a single resource by ID, or list/search resources.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PUT</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">200 OK</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Replace an existing resource entirely.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PATCH</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">200 OK</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Partially modify a resource using add, replace, or remove operations.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DELETE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">204 No Content</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delete a resource.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_query_parameters"><a class="anchor" href="#_query_parameters"></a>Query parameters</h3>
+<div class="paragraph">
+<p>The following query parameters can be used with GET requests to control the response. The same parameters
+are also accepted in the body of <code>POST /.search</code> requests.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>filter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A SCIM filter expression to search for resources. See <a href="#_scim_filtering_resources">Filtering resources</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>startIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The 1-based index of the first result to return. Defaults to 1.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of results to return per page.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>attributes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A comma-separated list of attribute names to include in the response. When specified, only the listed attributes (plus <code>id</code> and <code>schemas</code>, which are always returned) are included.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>excludedAttributes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A comma-separated list of attribute names to exclude from the response. Applied after the <code>attributes</code> filter. The <code>id</code> attribute cannot be excluded.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sortBy</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The attribute name to sort results by. See note below.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sortOrder</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sort order: <code>ascending</code> (default) or <code>descending</code>. See note below.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+While the <code>sortBy</code> and <code>sortOrder</code> parameters are accepted by the API, custom sorting is not currently
+supported. Resources are returned in the default order used by the underlying store, consistent with the
+behavior of the Keycloak Admin REST API.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_resource_metadata"><a class="anchor" href="#_resource_metadata"></a>Resource metadata</h3>
+<div class="paragraph">
+<p>Every SCIM resource returned by the API includes a <code>meta</code> object with the following attributes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribute</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>resourceType</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The type of the resource (for example, <code>User</code> or <code>Group</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>created</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The timestamp when the resource was created, in ISO 8601 format.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lastModified</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The timestamp when the resource was last modified, in ISO 8601 format.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>location</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The full URI of the resource (for example, <code>http://localhost:8080/realms/myrealm/scim/v2/Users/{id}</code>).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_scim_service_provider_config_"><a class="anchor" href="#_accessing_scim_service_provider_config_"></a>Accessing the SCIM service provider configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>As per the SCIM specification, the Service Provider Configuration endpoint (<code>/ServiceProviderConfig</code>) provides metadata
+about the capabilities available from the SCIM API.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/ServiceProviderConfig <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A successful response returns the capabilities of the SCIM API, including supported operations such as
+<code>patch</code>, <code>filter</code>, and the authentication schemes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"patch"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"bulk"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"maxOperations"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"maxPayloadSize"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"filter"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"maxResults"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"changePassword"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"sort"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"etag"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"supported"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"authenticationSchemes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"oauthbearertoken"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OAuth Bearer Token"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Authentication scheme using the OAuth Bearer Token standard"</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>At the moment, the Service Provider Configuration is read-only and cannot be modified.</p>
+</div>
+<div class="sect2">
+<h3 id="_supported_and_unsupported_capabilities"><a class="anchor" href="#_supported_and_unsupported_capabilities"></a>Supported and unsupported capabilities</h3>
+<div class="paragraph">
+<p>The Service Provider Configuration reflects the capabilities implemented by Keycloak. The following optional
+capabilities defined by RFC 7644 are <strong>not</strong> supported in this release:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Bulk operations</strong> (<code>bulk.supported</code> is <code>false</code>). There is no <code>/Bulk</code> endpoint; send one request per resource.</p>
+</li>
+<li>
+<p><strong>Sorting</strong> (<code>sort.supported</code> is <code>false</code>). The <code>sortBy</code> and <code>sortOrder</code> parameters are accepted but ignored, and resources
+are returned in the default order of the underlying store.</p>
+</li>
+<li>
+<p><strong>ETag / resource versioning</strong> (<code>etag.supported</code> is <code>false</code>). Resources do not carry a <code>meta.version</code>, and conditional
+requests such as <code>If-Match</code> are not honored.</p>
+</li>
+<li>
+<p><strong>Password changes</strong> (<code>changePassword.supported</code> is <code>false</code>). The <code>password</code> attribute cannot be set or updated through
+SCIM. Manage credentials through the Admin Console or the Admin REST API instead.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The <code>patch</code> and <code>filter</code> capabilities are supported. List and search requests return at most <code>100</code> results per request
+(<code>filter.maxResults</code>); use pagination to retrieve additional results. See <a href="#_scim_filtering_resources">Filtering resources</a>.</p>
+</div>
+<div class="paragraph">
+<p>Future releases may allow customization of certain capabilities, such as supported authentication schemes or maximum filter results.
+For now, the configuration reflects the default capabilities of the SCIM API as implemented in Keycloak.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scim_managing_users_"><a class="anchor" href="#_scim_managing_users_"></a>Managing users</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The SCIM <code>/Users</code> endpoint allows you to create, read, update, and delete realm user resources in Keycloak. User resources
+conform to the <code>urn:ietf:params:scim:schemas:core:2.0:User</code> schema as defined in RFC 7643.</p>
+</div>
+<div class="sect2">
+<h3 id="_core_user_attributes"><a class="anchor" href="#_core_user_attributes"></a>Core user attributes</h3>
+<div class="paragraph">
+<p>The following table shows the core SCIM user attributes and how they map to Keycloak user attributes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">SCIM Attribute</th>
+<th class="tableblock halign-left valign-top">Keycloak Attribute</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>userName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unique identifier for the user. Required.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name.givenName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>firstName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Given name (first name).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name.familyName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lastName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Family name (last name).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>emails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>email</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User email addresses. Even though the attribute is multi-valued, Keycloak does not support mutiple emails for a
+given user account. When multiple email values are submitted, only the first value is persisted. In SCIM responses, the stored address is returned as a single <code>work</code> email entry that is marked as <code>primary</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>active</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the user account is enabled.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>locale</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>locale</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User locale. Only available when internationalization is enabled on the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>externalId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(custom attribute)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An identifier from an external system. Requires user profile configuration. See <a href="#_scim_mapping_attributes_">Mapping attributes</a>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Additional name sub-attributes (<code>name.middleName</code>, <code>name.honorificPrefix</code>, <code>name.honorificSuffix</code>) can be mapped
+by configuring user profile attributes. See <a href="#_scim_mapping_attributes_">Mapping attributes</a> for details.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_creating_a_user"><a class="anchor" href="#_creating_a_user"></a>Creating a user</h3>
+<div class="paragraph">
+<p>To create a user, send a <code>POST</code> request to the <code>/Users</code> endpoint. At minimum, you must provide a <code>userName</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST http://localhost:8080/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+    "userName": "jdoe",
+    "name": {
+      "givenName": "John",
+      "familyName": "Doe"
+    },
+    "emails": [
+      {
+        "value": "jdoe@example.com",
+        "type": "work",
+        "primary": true
+      }
+    ],
+    "active": true
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A successful response returns the created user with a <code>201 Created</code> status:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"urn:ietf:params:scim:schemas:core:2.0:User"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a1b2c3d4-e5f6-7890-abcd-ef1234567890"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"userName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jdoe"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"givenName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"John"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"familyName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Doe"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"formatted"</span><span class="p">:</span><span class="w"> </span><span class="s2">"John Doe"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"emails"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jdoe@example.com"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"work"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"primary"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">],</span><span class="w">
+  </span><span class="nl">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"User"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"created"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2025-01-15T10:30:00Z"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"lastModified"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2025-01-15T10:30:00Z"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"location"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users/a1b2c3d4-e5f6-7890-abcd-ef1234567890"</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+User profile validation rules are enforced when creating users through the SCIM API. If a required attribute
+is missing or a value does not match the expected format, the API returns a <code>400 Bad Request</code> response with a
+description of the validation error.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>If a user with the same <code>userName</code> already exists, the API returns a <code>409 Conflict</code> response with
+<code>scimType: "uniqueness"</code>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+User creation through SCIM follows the same rules as user creation through the Admin REST API. If the realm
+has a user storage provider (for example, LDAP) configured to synchronize registrations, the new user may be created
+in that external provider instead of in the local Keycloak database. If the provider does not import users
+into the local database, the created user is not retrievable through subsequent SCIM <code>GET</code>, list, search, or
+<code>DELETE</code> requests, even though the <code>POST</code> request itself succeeds. This is a known limitation of the current
+version of the SCIM API - see the notes on federated users under "Listing users" and "Deleting a user" below.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_retrieving_a_user"><a class="anchor" href="#_retrieving_a_user"></a>Retrieving a user</h3>
+<div class="paragraph">
+<p>To retrieve a user by ID:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_listing_users"><a class="anchor" href="#_listing_users"></a>Listing users</h3>
+<div class="paragraph">
+<p>To list all users in the realm:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The response uses the SCIM list format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"urn:ietf:params:scim:api:messages:2.0:ListResponse"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"totalResults"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"itemsPerPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"startIndex"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Resources"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="err">...</span><span class="p">]</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For filtering and pagination of results, see <a href="#_scim_filtering_resources">Filtering resources</a>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The SCIM <code>/Users</code> endpoint only returns users that are stored locally in the Keycloak database. Users
+that are managed by external user federation providers (such as LDAP or custom providers) and have not been imported
+into Keycloak are not included in SCIM search results. Federated users that have been imported (that is,
+synchronized into the local database) are included. This is because Keycloak acts as the identity authority
+only for locally stored users - external identity sources should expose their own SCIM endpoints for managing
+their users.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_selecting_attributes"><a class="anchor" href="#_selecting_attributes"></a>Selecting attributes</h3>
+<div class="paragraph">
+<p>You can control which attributes are included in the response for both single-resource and list requests
+by using the <code>attributes</code> query parameter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users/{id}?attributes=userName,emails"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Or exclude certain attributes from the response:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users/{id}?excludedAttributes=name"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When requesting a parent attribute (for example, <code>name</code>), all its sub-attributes are returned. When requesting
+a sub-attribute (for example, <code>name.familyName</code>), only that specific sub-attribute is included.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Attribute names in query parameters are case-insensitive, as specified by RFC 7644. The <code>id</code> and <code>schemas</code>
+attributes are always included and cannot be excluded.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_updating_a_user"><a class="anchor" href="#_updating_a_user"></a>Updating a user</h3>
+<div class="paragraph">
+<p>To fully replace a user resource, send a <code>PUT</code> request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PUT http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+    "id": "{id}",
+    "userName": "jdoe",
+    "name": {
+      "givenName": "John",
+      "familyName": "Smith"
+    },
+    "emails": [
+      {
+        "value": "john.smith@example.com",
+        "type": "work",
+        "primary": true
+      }
+    ],
+    "active": true
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>id</code> in the request body must match the <code>id</code> in the URL path, otherwise the API returns a <code>400 Bad Request</code> error.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_partially_updating_a_user"><a class="anchor" href="#_partially_updating_a_user"></a>Partially updating a user</h3>
+<div class="paragraph">
+<p>The <code>PATCH</code> method allows you to modify specific attributes without replacing the entire resource. A patch request
+contains one or more operations, each specifying an action (<code>add</code>, <code>replace</code>, or <code>remove</code>), an optional path to
+the attribute, and a value.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A single PATCH request can contain at most 100 operations. Requests exceeding this limit are rejected with
+a <code>400 Bad Request</code> response and <code>scimType: "tooMany"</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_adding_or_replacing_attributes"><a class="anchor" href="#_adding_or_replacing_attributes"></a>Adding or replacing attributes</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "replace",
+        "path": "name.givenName",
+        "value": "Jane"
+      },
+      {
+        "op": "replace",
+        "path": "active",
+        "value": false
+      },
+      {
+        "op": "add",
+        "path": "emails",
+        "value": {
+          "value": "jane@example.com",
+          "type": "work",
+          "primary": true
+        }
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also provide multiple attributes in a single operation without specifying a path. In this case, the paths
+are derived from the JSON structure:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "replace",
+        "value": {
+          "name": {"givenName": "Jane"},
+          "active": false
+        }
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_removing_attributes"><a class="anchor" href="#_removing_attributes"></a>Removing attributes</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "remove",
+        "path": "name.honorificPrefix"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For multi-valued attributes, you can use a filter in the path to remove specific values.
+For complex multivalued attributes like <code>groups</code>, only filtering by the <code>value</code> sub-attribute is supported.
+See the "Filtering limitations in PATCH operations" section below for details.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "remove",
+        "path": "groups[value eq \"&lt;group-id&gt;\"]"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_filtering_limitations_in_patch_operations"><a class="anchor" href="#_filtering_limitations_in_patch_operations"></a>Filtering limitations in PATCH operations</h4>
+<div class="paragraph">
+<p>Filtering in PATCH remove operations is supported only for multivalued attributes (both complex attributes like <code>groups</code> and custom scalar multivalued extension attributes).
+For complex multivalued attributes like <code>groups</code>, only the <code>value</code> sub-attribute (the unique identifier) is supported for filtering. You can use the <code>eq</code> (equal) comparison operator optionally combined with the <code>or</code> logical operator.</p>
+</div>
+<div class="paragraph">
+<p>For scalar multivalued attributes (extension attributes without a complex type), only the <code>eq</code> operator is supported, optionally combined with the <code>or</code> logical operator.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The <code>and</code> operator is not supported for any multivalued attributes because a single value cannot satisfy two conditions simultaneously. For example, <code>affiliation[value eq "member" and value eq "faculty"]</code> is logically impossible since one scalar value cannot equal both "member" AND "faculty" at the same time. For complex attributes, filtering is restricted to the <code>value</code> sub-attribute, making AND equally invalid. Use <code>or</code> to match multiple values instead: <code>affiliation[value eq "member" or value eq "faculty"]</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>All other comparison operators are not supported.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_managing_group_membership"><a class="anchor" href="#_managing_group_membership"></a>Managing group membership</h3>
+<div class="paragraph">
+<p>You can manage a user&#8217;s group memberships directly through the user resource. Group membership can also be managed
+from the group side using the <code>/Groups</code> endpoint. See <a href="#_scim_managing_groups_">Managing groups</a> for details.</p>
+</div>
+<div class="sect3">
+<h4 id="_adding_a_user_to_groups_on_creation"><a class="anchor" href="#_adding_a_user_to_groups_on_creation"></a>Adding a user to groups on creation</h4>
+<div class="paragraph">
+<p>When creating a user, you can specify the groups the user should belong to:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST http://localhost:8080/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+    "userName": "jdoe",
+    "groups": [
+      {"value": "{groupId}"}
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_modifying_group_membership_via_patch"><a class="anchor" href="#_modifying_group_membership_via_patch"></a>Modifying group membership via PATCH</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "add",
+        "path": "groups",
+        "value": "{groupId}"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To remove a user from a group:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "remove",
+        "path": "groups[value eq \"{groupId}\"]"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also list the groups to remove in the operation&#8217;s <code>value</code>, without a filter in the path:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "remove",
+        "path": "groups",
+        "value": [{"value": "{groupIdA}"}, {"value": "{groupIdB}"}]
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A <code>remove</code> operation cannot have both a filter in the path and a <code>value</code>.
+Such a request is rejected with a <code>400 Bad Request</code> error.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_querying_group_membership"><a class="anchor" href="#_querying_group_membership"></a>Querying group membership</h4>
+<div class="paragraph">
+<p>To retrieve a user&#8217;s groups, include <code>groups</code> in the <code>attributes</code> parameter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users/{id}?attributes=groups"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each group membership includes the group <code>value</code> (ID), <code>display</code> (name), and <code>type</code> (<code>direct</code> or <code>indirect</code> for
+inherited memberships from parent groups).</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_deleting_a_user"><a class="anchor" href="#_deleting_a_user"></a>Deleting a user</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> DELETE http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A successful deletion returns a <code>204 No Content</code> response with no body.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Like other SCIM operations, <code>DELETE</code> only operates on users that can be resolved from local storage. Deleting
+a user that was created in a federation provider but was never imported into the local Keycloak database
+returns a <code>404 Not Found</code> response, even if creation of that user through SCIM previously succeeded.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scim_managing_groups_"><a class="anchor" href="#_scim_managing_groups_"></a>Managing groups</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The SCIM <code>/Groups</code> endpoint allows you to create, read, update, and delete realm group resources in Keycloak. Group resources
+conform to the <code>urn:ietf:params:scim:schemas:core:2.0:Group</code> schema as defined in RFC 7643.</p>
+</div>
+<div class="sect2">
+<h3 id="_group_attributes"><a class="anchor" href="#_group_attributes"></a>Group attributes</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">SCIM Attribute</th>
+<th class="tableblock halign-left valign-top">Keycloak Attribute</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>displayName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the group. Required.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>externalId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(custom attribute)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An identifier from an external system.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>members</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(group membership)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of users that belong to this group. Read-only on GET; managed via PATCH.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_creating_a_group"><a class="anchor" href="#_creating_a_group"></a>Creating a group</h3>
+<div class="paragraph">
+<p>To create a group, send a <code>POST</code> request to the <code>/Groups</code> endpoint:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST http://localhost:8080/realms/myrealm/scim/v2/Groups <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"],
+    "displayName": "Engineering Team",
+    "externalId": "eng-team-001"
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A successful response returns the created group with a <code>201 Created</code> status.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Group members cannot be specified during group creation. Attempting to include members in the <code>POST</code>
+request results in a <code>400 Bad Request</code> error. Use the <code>PATCH</code> method to add members after creating the group.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>If a group with the same <code>displayName</code> already exists, the API returns a <code>409 Conflict</code> response with
+<code>scimType: "uniqueness"</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_retrieving_a_group"><a class="anchor" href="#_retrieving_a_group"></a>Retrieving a group</h3>
+<div class="paragraph">
+<p>To retrieve a group by ID:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_listing_groups"><a class="anchor" href="#_listing_groups"></a>Listing groups</h3>
+<div class="paragraph">
+<p>To list all groups in the realm:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/Groups <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For filtering and pagination of results, see <a href="#_scim_filtering_resources">Filtering resources</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_updating_a_group"><a class="anchor" href="#_updating_a_group"></a>Updating a group</h3>
+<div class="paragraph">
+<p>To replace a group&#8217;s attributes, send a <code>PUT</code> request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PUT http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"],
+    "id": "{id}",
+    "displayName": "Platform Engineering",
+    "externalId": "eng-team-002"
+  }'</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Group members cannot be modified through <code>PUT</code> requests. Attempting to include members in the <code>PUT</code>
+request results in a <code>400 Bad Request</code> error. Use the <code>PATCH</code> method to manage group members.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_partially_updating_a_group"><a class="anchor" href="#_partially_updating_a_group"></a>Partially updating a group</h3>
+<div class="paragraph">
+<p>To modify specific group attributes, use a <code>PATCH</code> request.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A single PATCH request can contain at most 100 operations. Requests exceeding this limit are rejected with
+a <code>400 Bad Request</code> response and <code>scimType: "tooMany"</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "replace",
+        "path": "displayName",
+        "value": "Platform Engineering"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_managing_group_members"><a class="anchor" href="#_managing_group_members"></a>Managing group members</h3>
+<div class="paragraph">
+<p>Group membership is managed exclusively through <code>PATCH</code> operations on the group resource. Group membership can also
+be managed from the user side through the <code>/Users</code> endpoint. See <a href="#_scim_managing_users_">Managing users</a> for details.</p>
+</div>
+<div class="sect3">
+<h4 id="_adding_members"><a class="anchor" href="#_adding_members"></a>Adding members</h4>
+<div class="paragraph">
+<p>To add users to a group:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span>groupId<span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "add",
+        "path": "members",
+        "value": "{userId1}"
+      },
+      {
+        "op": "add",
+        "path": "members",
+        "value": "{userId2}"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_removing_members"><a class="anchor" href="#_removing_members"></a>Removing members</h4>
+<div class="paragraph">
+<p>To remove specific members from a group, use a value path filter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span>groupId<span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "remove",
+        "path": "members[value eq \"{userId}\"]"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can remove multiple members in a single operation using the <code>or</code> operator:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span>groupId<span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "remove",
+        "path": "members[value eq \"{userId1}\" or value eq \"{userId2}\"]"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also list the members to remove in the operation&#8217;s <code>value</code>, without a filter in the path.
+This is the form Microsoft Entra ID uses:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span>groupId<span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "remove",
+        "path": "members",
+        "value": [{"value": "{userId1}"}, {"value": "{userId2}"}]
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Removing a user that is not a member of the group succeeds and changes nothing.
+If any listed user does not exist, the request is rejected with a <code>400 Bad Request</code> error and no member is removed.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A <code>remove</code> operation on <code>members</code> cannot have both a filter in the path and a <code>value</code>.
+Such a request is rejected with a <code>400 Bad Request</code> error.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_filtering_limitations_in_patch_operations_2"><a class="anchor" href="#_filtering_limitations_in_patch_operations_2"></a>Filtering limitations in PATCH operations</h4>
+<div class="paragraph">
+<p>Filtering in PATCH remove operations is supported only for multivalued attributes (such as <code>members</code>).
+For complex multivalued attributes like <code>members</code>, only the <code>value</code> sub-attribute (the unique identifier) is supported for filtering. You can use the <code>eq</code> (equal) comparison operator optionally combined with the <code>or</code> logical operator.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The <code>and</code> operator is not supported for any multivalued attributes because a single value cannot satisfy two conditions simultaneously. For example, <code>members[value eq "user1-id" and value eq "user2-id"]</code> is logically impossible since one member ID cannot equal two different IDs at the same time. Use <code>or</code> to match multiple values instead: <code>members[value eq "user1-id" or value eq "user2-id"]</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>All other comparison operators and sub-attributes are not supported.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_querying_members"><a class="anchor" href="#_querying_members"></a>Querying members</h4>
+<div class="paragraph">
+<p>To retrieve a group&#8217;s members, include <code>members</code> in the <code>attributes</code> parameter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Groups/{groupId}?attributes=members"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each member entry includes:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>value</code>: The user ID.</p>
+</li>
+<li>
+<p><code>display</code>: The user&#8217;s username.</p>
+</li>
+<li>
+<p><code>type</code>: Always <code>User</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_bidirectional_membership"><a class="anchor" href="#_bidirectional_membership"></a>Bidirectional membership</h4>
+<div class="paragraph">
+<p>Group membership is bidirectional. When a user is added to a group, the user&#8217;s <code>groups</code> attribute also reflects
+the membership. Similarly, when a user is assigned to a group through the User resource, the group&#8217;s <code>members</code>
+list is updated accordingly.</p>
+</div>
+<div class="paragraph">
+<p>You can also find groups by member:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Groups?filter=members.value+eq+</span><span class="se">\"</span><span class="s2">{userId}</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Organization-related groups cannot have their members managed through the SCIM API. Attempting to add or
+remove members from an organization group returns a <code>400 Bad Request</code> error. Use the Organization API to manage
+organization group memberships.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_deleting_a_group"><a class="anchor" href="#_deleting_a_group"></a>Deleting a group</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> DELETE http://localhost:8080/realms/myrealm/scim/v2/Groups/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A successful deletion returns a <code>204 No Content</code> response.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scim_filtering_resources"><a class="anchor" href="#_scim_filtering_resources"></a>Filtering resources</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The SCIM API in Keycloak supports the full filter syntax defined in <a href="https://datatracker.ietf.org/doc/html/rfc7644#section-3.4.2.2">RFC 7644, Section 3.4.2.2</a>,
+allowing you to search for resources using a rich expression language.</p>
+</div>
+<div class="sect2">
+<h3 id="_using_filters"><a class="anchor" href="#_using_filters"></a>Using filters</h3>
+<div class="paragraph">
+<p>Filters are specified using the <code>filter</code> query parameter on <code>GET</code> requests:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users?filter=userName+eq+</span><span class="se">\"</span><span class="s2">jdoe</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Filter values must be URL-encoded when used in query parameters. Spaces in the filter expression should be
+encoded as <code>+</code> or <code>%20</code>. The examples in this section show the raw filter syntax for readability.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_comparison_operators"><a class="anchor" href="#_comparison_operators"></a>Comparison operators</h3>
+<div class="paragraph">
+<p>The following comparison operators are supported:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Operator</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>eq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Equal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>userName eq "jdoe"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ne</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not equal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>active ne false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>co</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Contains</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>emails co "example.com"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sw</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Starts with</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>userName sw "j"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ew</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ends with</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>userName ew "doe"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Greater than</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meta.created gt "2025-01-01T00:00:00Z"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ge</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Greater than or equal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meta.created ge "2025-01-01T00:00:00Z"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Less than</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meta.lastModified lt "2025-06-01T00:00:00Z"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>le</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Less than or equal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meta.lastModified le "2025-06-01T00:00:00Z"</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pr</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Present (attribute has a value)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>emails.value pr</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The <code>gt</code>, <code>ge</code>, <code>lt</code>, and <code>le</code> operators are supported on date/time attributes such as <code>meta.created</code> and
+<code>meta.lastModified</code>. The <code>sw</code>, <code>ew</code>, and <code>co</code> operators are supported on string attributes but not on date/time
+or boolean attributes. Invalid operator/type combinations return a <code>400 Bad Request</code> response with
+<code>scimType: "invalidFilter"</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_scim_filtering_null_values"><a class="anchor" href="#_scim_filtering_null_values"></a>Attributes without a value</h3>
+<div class="paragraph">
+<p>A comparison such as <code>attribute eq "value"</code> or <code>attribute ne "value"</code> does not match resources where the attribute
+has no value. Use <code>not (attribute pr)</code> to find them. For a multi-valued attribute, <code>attribute ne "value"</code> matches
+resources that have at least one other value.</p>
+</div>
+<div class="paragraph">
+<p>The <code>eq</code> and <code>ne</code> operators accept the <code>null</code> literal, but the comparison never matches, so it cannot be used to find
+resources without a value.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_logical_operators"><a class="anchor" href="#_logical_operators"></a>Logical operators</h3>
+<div class="paragraph">
+<p>Filters can be combined using logical operators:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Operator</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>and</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Both conditions must be true.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>or</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">At least one condition must be true.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>not</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Negates the following expression. Parentheses are optional but recommended for clarity.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect3">
+<h4 id="_examples"><a class="anchor" href="#_examples"></a>Examples</h4>
+<div class="paragraph">
+<p>Filter users by family name and active status:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>name.familyName eq "Smith" and active eq true</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Filter users matching either condition:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>userName eq "jdoe" or userName eq "asmith"</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Negate a condition:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>not (active eq false)</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use parentheses to group conditions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>(userName sw "j" or userName sw "a") and active eq true</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filtering_by_sub_attributes"><a class="anchor" href="#_filtering_by_sub_attributes"></a>Filtering by sub-attributes</h3>
+<div class="paragraph">
+<p>You can filter by sub-attributes of complex attributes using dot notation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>name.givenName eq "John"
+name.familyName sw "Sm"</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For multi-valued attributes like <code>emails</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>emails eq "jdoe@example.com"
+emails.value eq "jdoe@example.com"
+emails co "example.com"</pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_value_path_filters"><a class="anchor" href="#_value_path_filters"></a>Value path filters</h3>
+<div class="paragraph">
+<p>SCIM also supports value path filtering, where you filter on sub-attributes within a complex attribute using
+bracket notation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>name[familyName eq "Smith"]
+name[givenName eq "John" and familyName eq "Doe"]
+name[givenName eq "John" or givenName eq "Jane"]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Value path filters can be combined with regular filters:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>name[familyName eq "Smith"] and active eq true</pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filtering_by_group_membership"><a class="anchor" href="#_filtering_by_group_membership"></a>Filtering by group membership</h3>
+<div class="paragraph">
+<p>You can filter users by their group membership using the <code>groups.value</code> attribute:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users?filter=groups.value+eq+</span><span class="se">\"</span><span class="s2">{groupId}</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Combine group membership filters with logical operators:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>(groups.value eq "{groupIdA}") and (groups.value eq "{groupIdB}")
+(groups.value eq "{groupIdA}") or (groups.value eq "{groupIdB}")</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Similarly, you can filter groups by member:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Groups?filter=members.value+eq+</span><span class="se">\"</span><span class="s2">{userId}</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When fine-grained admin permissions (FGAP) are enabled, only the <code>eq</code> operator is supported for
+<code>groups.value</code> and <code>members.value</code> filter paths. The server verifies that the caller has <code>view</code> permission
+on the specific group or user being matched. Other operators (<code>ne</code>, <code>pr</code>, <code>co</code>, <code>sw</code>, <code>gt</code>, etc.) cannot be
+safely authorized because they can match rows the caller is not permitted to see, so they silently return
+empty results for these paths. For the same reason, negating an equality condition on these paths (for example,
+<code>not (groups.value eq "{groupId}")</code>) also returns empty results, because it is equivalent to the unsupported
+<code>ne</code> operator. This restriction does not apply to any other filter attributes, and does not apply when FGAP is
+disabled, where the full set of operators is available on these paths.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When an LDAP user federation provider is configured with a group mapper in <code>LDAP_ONLY</code> mode, group
+membership filters (<code>groups.value</code> and <code>members.value</code>) may return empty results. This happens because
+<code>LDAP_ONLY</code> mode stores group memberships exclusively in LDAP, while the SCIM filter queries the local
+database directly. Retrieving a user&#8217;s groups via <code>?attributes=groups</code> or a group&#8217;s members via
+<code>?attributes=members</code> is not affected, as those requests go through the federation layer and read from LDAP.
+If you need membership-based filtering with LDAP federation, consider switching the group mapper to <code>IMPORT</code>
+mode so that memberships are also stored locally.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filtering_by_extension_attributes"><a class="anchor" href="#_filtering_by_extension_attributes"></a>Filtering by extension attributes</h3>
+<div class="paragraph">
+<p>Filters can reference attributes from schema extensions by using the full schema URI as a prefix:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department eq "Engineering"
+urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.displayName ew "Manager"</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For custom schema extensions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>urn:my:params:scim:schemas:extension:custom:1.0:User:myattribute eq "myvalue"</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>See <a href="#_scim_managing_schema_extensions_">Managing schema extensions</a> for more details on configuring extension attributes.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_post_based_search"><a class="anchor" href="#_using_post_based_search"></a>Using POST-based search</h3>
+<div class="paragraph">
+<p>For complex queries that might exceed URL length limitations, use the <code>POST /.search</code> endpoint:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST http://localhost:8080/realms/myrealm/scim/v2/Users/.search <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:SearchRequest"],
+    "filter": "(userName sw \"j\" or userName sw \"a\") and active eq true",
+    "startIndex": 1,
+    "count": 10,
+    "attributes": ["userName", "emails"]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The search request body supports the same parameters available as query parameters: <code>filter</code>, <code>startIndex</code>,
+<code>count</code>, <code>attributes</code>, <code>excludedAttributes</code>, <code>sortBy</code>, and <code>sortOrder</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pagination"><a class="anchor" href="#_pagination"></a>Pagination</h3>
+<div class="paragraph">
+<p>When listing or searching resources, you can control the page of results returned using the <code>startIndex</code> and
+<code>count</code> parameters:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users?startIndex=1&amp;count=10"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The response includes pagination metadata:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"urn:ietf:params:scim:api:messages:2.0:ListResponse"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"totalResults"</span><span class="p">:</span><span class="w"> </span><span class="mi">45</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"itemsPerPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"startIndex"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"Resources"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="err">...</span><span class="p">]</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>totalResults</code>: The total number of resources matching the query.</p>
+</li>
+<li>
+<p><code>itemsPerPage</code>: The number of resources in the current page.</p>
+</li>
+<li>
+<p><code>startIndex</code>: The 1-based index of the first resource in the current page.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>How <code>totalResults</code> relates to the resources the caller is allowed to see depends on the realm&#8217;s fine-grained admin
+permissions configuration:</p>
+</div>
+<div class="paragraph">
+<p>With fine-grained admin permissions v2 enabled for the realm, the listing and the count are restricted by the same
+authorization filter in the underlying database query, so <code>totalResults</code> reflects exactly what the caller is
+allowed to see.</p>
+</div>
+<div class="paragraph">
+<p>With the deprecated fine-grained admin permissions v1, a caller can be allowed to view some resources but not
+others. <code>totalResults</code> counts the resources matching the query, before the per-resource view check, so it can be
+larger than the number of resources actually returned, and should be treated as an upper bound. A page can also be
+shorter than the requested <code>count</code>, or even empty, simply because resources were removed from it, while later pages
+still contain resources the caller is allowed to see. Neither a short page nor an empty page is a reliable signal
+that no further resources exist. Keep incrementing <code>startIndex</code> by <code>count</code> until <code>startIndex</code> exceeds <code>totalResults</code>
+rather than stopping at the first short or empty page.</p>
+</div>
+<div class="paragraph">
+<p>Without any fine-grained admin permissions, access is controlled by role-based access control alone, and the
+per-resource view check evaluates the same way for every resource of a given type: either the caller holds a
+realm-wide view role (such as <code>view-users</code>) and can see every resource, or it does not and can see none. A client
+holding only <code>query-users</code> or <code>query-groups</code> therefore receives an empty <code>Resources</code> array and a <code>totalResults</code> of
+<code>0</code>, consistently across every page.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To retrieve the next page, increment <code>startIndex</code> by <code>count</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users?startIndex=11&amp;count=10"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filtering_constraints_and_limitations"><a class="anchor" href="#_filtering_constraints_and_limitations"></a>Filtering constraints and limitations</h3>
+<div class="paragraph">
+<p>Keep the following constraints in mind when building filter expressions. These are intended behaviors and should not be
+reported as defects.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Result size is capped.</strong> A list or search request returns at most 100 results. If <code>count</code> is omitted or greater
+than 100, it is treated as 100 (<code>filter.maxResults</code>). Use pagination (see <a href="#_pagination">Pagination</a>) to retrieve additional results.</p>
+</li>
+<li>
+<p><strong>Filter length is limited.</strong> A filter expression may not exceed 2048 characters. Longer expressions are rejected with a
+<code>400 Bad Request</code> and <code>scimType: "invalidFilter"</code>.</p>
+</li>
+<li>
+<p><strong>Nesting depth is limited.</strong> The combined nesting of grouping parentheses and value path brackets may not exceed 10
+levels. Deeper expressions are rejected with a <code>400 Bad Request</code> and <code>scimType: "invalidFilter"</code>.</p>
+</li>
+<li>
+<p><strong>Sorting is not applied.</strong> The <code>sortBy</code> and <code>sortOrder</code> parameters are accepted but ignored. Results are returned in the
+default order of the underlying store, consistent with the Keycloak Admin REST API.</p>
+</li>
+<li>
+<p><strong>The <code>and</code> operator cannot be used to match multiple values within the same multivalued array.</strong> For example,
+<code>groups[value eq "{groupIdA}" and value eq "{groupIdB}"]</code> is rejected because a single group element cannot have two values
+simultaneously. Use <code>or</code> to match either value.</p>
+</li>
+<li>
+<p><strong>Operator and attribute-type compatibility is enforced.</strong> String operators (<code>sw</code>, <code>ew</code>, <code>co</code>) cannot be used on
+date/time or boolean attributes, and incompatible combinations are rejected. See <a href="#_comparison_operators">Comparison operators</a>.</p>
+</li>
+<li>
+<p><strong>Comparisons skip attributes without a value.</strong> <code>attribute ne "value"</code> and <code>attribute eq null</code> do not match resources
+where the attribute has no value. Use <code>not (attribute pr)</code> to find them. See <a href="#_scim_filtering_null_values">Attributes without a value</a>.</p>
+</li>
+<li>
+<p><strong>Membership filters carry extra restrictions.</strong> The <code>groups.value</code> and <code>members.value</code> paths behave differently under
+fine-grained admin permissions and with LDAP <code>LDAP_ONLY</code> group mappers. See <a href="#_filtering_by_group_membership">Filtering by group membership</a>.</p>
+</li>
+<li>
+<p><strong><code>totalResults</code> is only exact when fine-grained admin permissions v2 is enabled.</strong> With the deprecated v1, it is an
+upper bound that can exceed the number of resources actually returned. Without any fine-grained admin permissions,
+it is <code>0</code> whenever the caller lacks a realm-wide view role, even though the query matched resources. See
+<a href="#_pagination">Pagination</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_error_responses"><a class="anchor" href="#_error_responses"></a>Error responses</h3>
+<div class="paragraph">
+<p>Invalid filter expressions return a <code>400 Bad Request</code> response with <code>scimType: "invalidFilter"</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"urn:ietf:params:scim:api:messages:2.0:Error"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"scimType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"invalidFilter"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Invalid filter expression"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"400"</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Common causes of filter errors:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Mismatched parentheses.</p>
+</li>
+<li>
+<p>Unknown filter operators.</p>
+</li>
+<li>
+<p>Using an operator on an incompatible attribute type (for example, <code>gt</code> on a boolean).</p>
+</li>
+<li>
+<p>Using string operators (<code>sw</code>, <code>ew</code>, <code>co</code>) on date/time attributes.</p>
+</li>
+<li>
+<p>Using <code>null</code> with an operator other than <code>eq</code> or <code>ne</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scim_mapping_attributes_"><a class="anchor" href="#_scim_mapping_attributes_"></a>Mapping user attributes to SCIM schemas</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak uses the User Profile configuration to define how user attributes are mapped to SCIM schema attributes.
+A set of core attributes are mapped by default, and additional attributes can be mapped by configuring user profile
+attributes with a SCIM schema attribute mapping.</p>
+</div>
+<div class="sect2">
+<h3 id="_default_attribute_mappings"><a class="anchor" href="#_default_attribute_mappings"></a>Default attribute mappings</h3>
+<div class="paragraph">
+<p>The following attributes are automatically mapped to the SCIM core user schema (<code>urn:ietf:params:scim:schemas:core:2.0:User</code>)
+without any additional configuration:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Keycloak Attribute</th>
+<th class="tableblock halign-left valign-top">SCIM Attribute</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>userName</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>email</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>emails</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>firstName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name.givenName</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lastName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name.familyName</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>active</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>createdTimestamp</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meta.created</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>locale</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>locale</code> (only when internationalization is enabled)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_supported_core_multivalued_and_complex_attributes"><a class="anchor" href="#_supported_core_multivalued_and_complex_attributes"></a>Supported core multivalued and complex attributes</h3>
+<div class="paragraph">
+<p><a href="https://datatracker.ietf.org/doc/html/rfc7643#section-4.1.2">RFC 7643, Section 4.1.2</a> defines a set of multivalued
+attributes for the core User schema (<code>urn:ietf:params:scim:schemas:core:2.0:User</code>). Keycloak supports a
+subset of these attributes natively. The following table lists the core multivalued and complex attributes and
+their support status:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">SCIM Attribute</th>
+<th class="tableblock halign-left valign-top">Supported</th>
+<th class="tableblock halign-left valign-top">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>emails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exposed as a multivalued attribute, but backed by the single Keycloak <code>email</code> attribute. Only the first
+value is stored and returned. See <a href="#_scim_managing_users_">Managing users</a> for details.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>groups</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reflects the user&#8217;s group memberships. Group memberships can be set during user creation and managed through
+PATCH operations on the user resource. See <a href="#_scim_managing_users_">Managing users</a> for details. Group membership
+can also be managed from the group side using group PATCH operations. See <a href="#_scim_managing_groups_">Managing groups</a> for details.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A single complex attribute. Its sub-attributes are mapped from user profile attributes. See
+<a href="#_mapping_additional_name_attributes">Mapping additional name attributes</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>phoneNumbers</code>, <code>ims</code>, <code>photos</code>, <code>entitlements</code>, <code>roles</code>, <code>x509Certificates</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not defined in the Keycloak core User schema. You cannot map a user profile attribute to these attributes
+under the core schema URN. To expose equivalent data, use a schema extension or a custom multivalued mapping
+instead. See <a href="#_mapping_multivalued_attributes">Mapping multivalued attributes</a> and <a href="#_scim_managing_schema_extensions_">Managing schema extensions</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addresses</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not supported. This is a complex multivalued attribute whose mapping to user profile attributes requires
+further work and is not available in this release.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_adding_custom_attribute_mappings"><a class="anchor" href="#_adding_custom_attribute_mappings"></a>Adding custom attribute mappings</h3>
+<div class="paragraph">
+<p>To map additional user attributes to SCIM schema attributes, you need to create a user profile attribute and
+configure its SCIM schema attribute mapping, setting the value to the SCIM attribute path that the user profile
+attribute should be mapped to.</p>
+</div>
+<div class="sect3">
+<h4 id="_using_the_admin_console_2"><a class="anchor" href="#_using_the_admin_console_2"></a>Using the Admin Console</h4>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>Realm settings</strong> in the menu, then select the <strong>User profile</strong> tab.</p>
+</li>
+<li>
+<p>Click <strong>Create attribute</strong>.</p>
+</li>
+<li>
+<p>Enter the <strong>Name</strong> for the attribute (for example, <code>middleName</code>).</p>
+</li>
+<li>
+<p>In the <strong>SCIM</strong> section, select or enter the <strong>SCIM attribute</strong> to map to (for example, <code>name.middleName</code>). Attributes
+from the core User and Enterprise User schemas are available for selection. You can also enter custom values
+for attributes from other schemas by typing the full URN-prefixed value (for example,
+<code>urn:my:params:scim:schemas:extension:custom:1.0:User:memberOf</code>).
+See <a href="#_scim_managing_schema_extensions_">Managing schema extensions</a> for more details on custom schemas.</p>
+</li>
+<li>
+<p>Configure the attribute permissions as needed. At minimum, grant <strong>admin</strong> view access for the attribute
+to appear in SCIM responses, and <strong>admin</strong> edit access for the attribute to be writable. See
+<a href="#_attribute_permissions_and_scim">Attribute permissions and SCIM</a> for details.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/scim-user-profile-mapping.png" alt="Configuring a SCIM attribute mapping">
+</div>
+<div class="title">Figure 2. Configuring a SCIM attribute mapping in User Profile</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_attribute_permissions_and_scim"><a class="anchor" href="#_attribute_permissions_and_scim"></a>Attribute permissions and SCIM</h3>
+<div class="paragraph">
+<p>SCIM operates as an admin-level API and uses the same User Profile permission model as the Admin API. The
+permissions configured on a user profile attribute determine whether the attribute is visible and writable
+through SCIM.</p>
+</div>
+<div class="sect3">
+<h4 id="_visibility"><a class="anchor" href="#_visibility"></a>Visibility</h4>
+<div class="paragraph">
+<p>Custom attributes are only included in SCIM responses if they have admin <strong>view</strong> permissions. Attributes without
+any view roles configured are not exposed through SCIM - they will not appear in GET responses, schema discovery,
+or search results.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_mutability"><a class="anchor" href="#_mutability"></a>Mutability</h4>
+<div class="paragraph">
+<p>Custom attributes are only writable through SCIM if they have admin <strong>edit</strong> permissions. If an attribute has
+admin view permissions but no edit permissions, it is treated as read-only:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>PUT requests</strong> - read-only attribute values are silently ignored, as required by
+<a href="https://datatracker.ietf.org/doc/html/rfc7644#section-3.5.1">RFC 7644, Section 3.5.1</a>. The response reflects
+the actual stored value, not the value sent in the request.</p>
+</li>
+<li>
+<p><strong>PATCH requests</strong> - read-only attribute values are silently ignored. The attribute retains its existing value.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_core_scim_attributes"><a class="anchor" href="#_core_scim_attributes"></a>Core SCIM attributes</h4>
+<div class="paragraph">
+<p>Core SCIM attributes such as <code>userName</code>, <code>displayName</code>, <code>name.givenName</code>, and <code>name.familyName</code> are always
+readable and writable through SCIM, regardless of User Profile permission settings. These attributes are governed
+by the SCIM protocol specification (<a href="https://datatracker.ietf.org/doc/html/rfc7643">RFC 7643</a>) and SCIM clients
+expect to be able to read and set them.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mapping_additional_name_attributes"><a class="anchor" href="#_mapping_additional_name_attributes"></a>Mapping additional name attributes</h3>
+<div class="paragraph">
+<p>To support the full SCIM name attributes, you can map:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">User Profile Attribute Name</th>
+<th class="tableblock halign-left valign-top">SCIM Attribute Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>middleName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name.middleName</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>honorificPrefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name.honorificPrefix</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>honorificSuffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name.honorificSuffix</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Once configured, creating a user with these attributes via SCIM works as expected:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST &lt;scheme&gt;://&lt;host&gt;:&lt;port&gt;/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+    "userName": "jdoe",
+    "name": {
+      "givenName": "John",
+      "middleName": "Michael",
+      "familyName": "Doe",
+      "honorificPrefix": "Mr.",
+      "honorificSuffix": "Jr."
+    }
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>name.formatted</code> attribute is automatically generated from the name components and is read-only.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mapping_the_externalid_attribute"><a class="anchor" href="#_mapping_the_externalid_attribute"></a>Mapping the externalId attribute</h3>
+<div class="paragraph">
+<p>To support the SCIM <code>externalId</code> attribute, which allows external systems to store their own identifier for a user:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>User Profile attribute name: <code>myExternalId</code> (or any name of your choice)</p>
+</li>
+<li>
+<p>SCIM attribute value: <code>externalId</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Once configured, you can set the external ID when creating or updating users:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST &lt;scheme&gt;://&lt;host&gt;:&lt;port&gt;/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+    "userName": "jdoe",
+    "externalId": "ext-12345"
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mapping_multivalued_attributes"><a class="anchor" href="#_mapping_multivalued_attributes"></a>Mapping multivalued attributes</h3>
+<div class="paragraph">
+<p>When a user profile attribute is configured as multivalued, its values can be exposed through SCIM as an array.
+There are two representations, depending on how the SCIM attribute mapping is configured.</p>
+</div>
+<div class="sect3">
+<h4 id="_flat_array"><a class="anchor" href="#_flat_array"></a>Flat array</h4>
+<div class="paragraph">
+<p>Map a multivalued user profile attribute directly to a SCIM attribute (without a sub-attribute suffix).
+The values are represented as a JSON array of strings:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">User Profile Attribute Name</th>
+<th class="tableblock halign-left valign-top">SCIM Attribute Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>affiliation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:my:params:scim:schemas:extension:custom:1.0:User:affiliation</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The user profile attribute must be configured as multivalued. The resulting SCIM representation is:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"urn:my:params:scim:schemas:extension:custom:1.0:User"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"affiliation"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"member"</span><span class="p">,</span><span class="w"> </span><span class="s2">"faculty"</span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_complex_object_array"><a class="anchor" href="#_complex_object_array"></a>Complex object array</h4>
+<div class="paragraph">
+<p>Map a multivalued user profile attribute to a <code>.value</code> sub-attribute of a SCIM complex attribute.
+Each value is wrapped in an object with a <code>value</code> field, following the SCIM convention for multivalued
+complex attributes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">User Profile Attribute Name</th>
+<th class="tableblock halign-left valign-top">SCIM Attribute Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>assurance</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:my:params:scim:schemas:extension:custom:1.0:User:assurance.value</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The user profile attribute must be configured as multivalued. The resulting SCIM representation is:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"urn:my:params:scim:schemas:extension:custom:1.0:User"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"assurance"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+      </span><span class="p">{</span><span class="nl">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://refeds.org/assurance/ID/unique"</span><span class="p">},</span><span class="w">
+      </span><span class="p">{</span><span class="nl">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://refeds.org/assurance/IAP/low"</span><span class="p">}</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A multivalued <code>.value</code> sub-attribute cannot be combined with sibling sub-attributes under the same parent
+attribute. For example, you cannot map both <code>assurance.value</code> as multivalued and <code>assurance.type</code> as a sibling
+because the multivalued <code>.value</code> mapping produces an array of objects, which is incompatible with the single
+complex object expected when sibling sub-attributes are present.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_filtering_multivalued_attributes"><a class="anchor" href="#_filtering_multivalued_attributes"></a>Filtering multivalued attributes</h4>
+<div class="paragraph">
+<p>You can filter users by multivalued attributes using standard SCIM filter operators. The filter matches
+if any of the attribute&#8217;s values satisfies the condition.</p>
+</div>
+<div class="paragraph">
+<p>For flat array attributes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"&lt;scheme&gt;://&lt;host&gt;:&lt;port&gt;/realms/myrealm/scim/v2/Users?filter=urn:my:params:scim:schemas:extension:custom:1.0:User:affiliation+eq+</span><span class="se">\"</span><span class="s2">member</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For complex object array attributes, filter on the <code>.value</code> sub-attribute:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"&lt;scheme&gt;://&lt;host&gt;:&lt;port&gt;/realms/myrealm/scim/v2/Users?filter=urn:my:params:scim:schemas:extension:custom:1.0:User:assurance.value+eq+</span><span class="se">\"</span><span class="s2">https://refeds.org/assurance/ID/unique</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_schema_discovery"><a class="anchor" href="#_schema_discovery"></a>Schema discovery</h3>
+<div class="paragraph">
+<p>Any attribute configured with a SCIM attribute mapping is automatically reflected in the schema
+discovery endpoints (<code>/Schemas</code> and <code>/ResourceTypes</code>). For more details on schema discovery, including how to
+use extension schemas beyond the core User schema, see <a href="#_scim_managing_schema_extensions_">Managing schema extensions</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scim_managing_schema_extensions_"><a class="anchor" href="#_scim_managing_schema_extensions_"></a>Managing schema extensions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In addition to the core SCIM user and group schemas, Keycloak supports schema extensions that allow you to expose
+additional attributes through the SCIM API. Extension schemas are configured using the same User Profile SCIM attribute
+mapping described in <a href="#_scim_mapping_attributes_">Mapping user attributes to SCIM schemas</a>, but with URN-prefixed
+values that identify which extension schema the attribute belongs to. All configured extension schemas are automatically discoverable through the <code>/Schemas</code> endpoint.</p>
+</div>
+<div class="sect2">
+<h3 id="_enterprise_user_extension"><a class="anchor" href="#_enterprise_user_extension"></a>Enterprise User extension</h3>
+<div class="paragraph">
+<p>The Enterprise User extension (<code>urn:ietf:params:scim:schemas:extension:enterprise:2.0:User</code>) is defined in
+<a href="https://datatracker.ietf.org/doc/html/rfc7643#section-4.3">RFC 7643, Section 4.3</a> and provides attributes commonly
+used in enterprise environments.</p>
+</div>
+<div class="sect3">
+<h4 id="_available_attributes"><a class="anchor" href="#_available_attributes"></a>Available attributes</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribute</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>employeeNumber</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The employee&#8217;s number or identifier.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>costCenter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The cost center to which the user belongs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>organization</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the organization.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>division</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the division.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>department</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the department.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>manager</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The user&#8217;s manager, with sub-attributes <code>value</code> (manager identifier) and <code>displayName</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_enabling_the_enterprise_extension"><a class="anchor" href="#_enabling_the_enterprise_extension"></a>Enabling the enterprise extension</h4>
+<div class="paragraph">
+<p>To use the Enterprise User extension, you must configure user profile attributes for each enterprise attribute
+you want to expose. Each attribute must have a SCIM attribute mapping pointing to the enterprise schema attribute.</p>
+</div>
+<div class="paragraph">
+<p>In the Admin Console, when creating or editing a user profile attribute, the <strong>SCIM</strong> section provides the Enterprise
+User schema attributes as selectable options. Alternatively, you can type the full URN-prefixed value manually.</p>
+</div>
+<div class="paragraph">
+<p>For example, to enable the <code>employeeNumber</code> and <code>department</code> attributes, create two user profile attributes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">User Profile Attribute Name</th>
+<th class="tableblock halign-left valign-top">SCIM Attribute Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>employeeNumber</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>department</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For complex attributes like <code>manager</code>, you map individual sub-attributes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">User Profile Attribute Name</th>
+<th class="tableblock halign-left valign-top">SCIM Attribute Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>manager</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.value</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>managerName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.displayName</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_creating_an_enterprise_user"><a class="anchor" href="#_creating_an_enterprise_user"></a>Creating an enterprise user</h4>
+<div class="paragraph">
+<p>Once the user profile attributes are configured, you can create users with enterprise extension data:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST http://localhost:8080/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": [
+      "urn:ietf:params:scim:schemas:core:2.0:User",
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+    ],
+    "userName": "jdoe",
+    "name": {
+      "givenName": "John",
+      "familyName": "Doe"
+    },
+    "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+      "employeeNumber": "E12345",
+      "department": "Engineering",
+      "division": "R&amp;D",
+      "organization": "ACME Corp",
+      "costCenter": "AMER-4015",
+      "manager": {
+        "value": "manager-user-id",
+        "displayName": "Jane Smith"
+      }
+    }
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_patching_enterprise_attributes"><a class="anchor" href="#_patching_enterprise_attributes"></a>Patching enterprise attributes</h4>
+<div class="paragraph">
+<p>You can update enterprise extension attributes using PATCH operations. There are several ways to reference
+extension attributes in the path:</p>
+</div>
+<div class="paragraph">
+<p>Using the full URN with colon separator:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "replace",
+        "path": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber",
+        "value": "E54321"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Using the URN as the path with a JSON object as the value:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "replace",
+        "path": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User",
+        "value": {"employeeNumber": "E54321", "department": "QE"}
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Or without a path, including the full URN in the value object:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "replace",
+        "value": {
+          "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+            "employeeNumber": "E54321"
+          }
+        }
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_filtering_by_enterprise_attributes"><a class="anchor" href="#_filtering_by_enterprise_attributes"></a>Filtering by enterprise attributes</h4>
+<div class="paragraph">
+<p>You can search users by enterprise extension attributes using the full URN prefix in the filter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users?filter=urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department+eq+</span><span class="se">\"</span><span class="s2">Engineering</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_custom_schema_extensions"><a class="anchor" href="#_custom_schema_extensions"></a>Custom schema extensions</h3>
+<div class="paragraph">
+<p>Beyond the standard Enterprise User extension, Keycloak allows you to define custom schema extensions using
+any URN-based schema identifier. This is useful for exposing organization-specific attributes through SCIM.</p>
+</div>
+<div class="sect3">
+<h4 id="_defining_a_custom_extension"><a class="anchor" href="#_defining_a_custom_extension"></a>Defining a custom extension</h4>
+<div class="paragraph">
+<p>To create a custom extension schema, configure user profile attributes with a SCIM attribute mapping
+pointing to your custom schema URN:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">User Profile Attribute Name</th>
+<th class="tableblock halign-left valign-top">SCIM Attribute Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>keycloak.team</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:my:params:scim:schemas:extension:custom:1.0:User:memberOf</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>keycloak.area</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>urn:my:params:scim:schemas:extension:custom:1.0:User:area</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The user profile attribute name does not need to match the SCIM attribute name. The SCIM attribute value
+defines the schema mapping. You can use any valid attribute name in the user profile.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_using_custom_extensions"><a class="anchor" href="#_using_custom_extensions"></a>Using custom extensions</h4>
+<div class="paragraph">
+<p>Once configured, the custom extension attributes can be used in SCIM operations just like the enterprise extension:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> POST http://localhost:8080/realms/myrealm/scim/v2/Users <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": [
+      "urn:ietf:params:scim:schemas:core:2.0:User",
+      "urn:my:params:scim:schemas:extension:custom:1.0:User"
+    ],
+    "userName": "jdoe",
+    "urn:my:params:scim:schemas:extension:custom:1.0:User": {
+      "memberOf": "core-iam",
+      "area": "identity"
+    }
+  }'</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Custom extension attributes can also be patched and filtered:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="nt">-X</span> PATCH http://localhost:8080/realms/myrealm/scim/v2/Users/<span class="o">{</span><span class="nb">id</span><span class="o">}</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: application/scim+json"</span> <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s1">'{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [
+      {
+        "op": "replace",
+        "path": "urn:my:params:scim:schemas:extension:custom:1.0:User:memberOf",
+        "value": "platform-engineering"
+      }
+    ]
+  }'</span></code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users?filter=urn:my:params:scim:schemas:extension:custom:1.0:User:memberOf+eq+</span><span class="se">\"</span><span class="s2">core-iam</span><span class="se">\"</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_multiple_custom_extensions"><a class="anchor" href="#_multiple_custom_extensions"></a>Multiple custom extensions</h4>
+<div class="paragraph">
+<p>You can define multiple custom schema extensions simultaneously. Each extension is identified by its unique URN
+and can contain different attributes. Users can have data from multiple extension schemas at the same time, and
+each schema is listed in the user&#8217;s <code>schemas</code> array when the extension has data.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_keycloak_realm_extension"><a class="anchor" href="#_keycloak_realm_extension"></a>Keycloak realm extension</h3>
+<div class="paragraph">
+<p>Keycloak includes a built-in extension schema (<code>urn:keycloak:params:scim:schemas:extension:realm:1.0:User</code>)
+that can be used as a convenience schema for realm-specific custom attributes. It works the same way as any other
+custom schema extension, but does not require you to define your own URN. If you need to expose attributes to
+multiple external systems that each expect their own schema URN, use custom extensions with distinct URNs instead.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_schema_discovery_2"><a class="anchor" href="#_schema_discovery_2"></a>Schema discovery</h3>
+<div class="paragraph">
+<p>All configured extension schemas are automatically advertised through the SCIM schema discovery endpoints.</p>
+</div>
+<div class="paragraph">
+<p>To view all available schemas, including extensions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/Schemas <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To view the resource types and their associated schemas:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl http://localhost:8080/realms/myrealm/scim/v2/ResourceTypes <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The resource types endpoint lists the schema extensions for each resource type, indicating which extensions are
+available and whether they are required.</p>
+</div>
+<div class="sect3">
+<h4 id="_requesting_extension_attributes"><a class="anchor" href="#_requesting_extension_attributes"></a>Requesting extension attributes</h4>
+<div class="paragraph">
+<p>You can request only extension attributes by including the schema URN in the <code>attributes</code> parameter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users/{id}?attributes=urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Similarly, you can exclude extension attributes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">curl <span class="s2">"http://localhost:8080/realms/myrealm/scim/v2/Users/{id}?excludedAttributes=urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bearer </span><span class="nv">$ACCESS_TOKEN</span><span class="s2">"</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/scim+json"</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/scim.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

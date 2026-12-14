@@ -1,0 +1,1872 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>User Storage SPI - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="User Storage SPI">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Connect to external user databases and credential stores using the User Storage SPI.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/extensions/user-storage-spi">
+<meta property="og:url" content="https://www.keycloak.org/nightly/extensions/user-storage-spi">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Extensions">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#extensions">Extensions</a></li>
+                        <li class="breadcrumb-item active">User Storage SPI</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/extensions/user-storage-spi" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">User Storage SPI</h1>
+                    <span class="text-muted">Connect to external user databases and credential stores using the User Storage SPI.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div class="sect1">
+<h2 id="_user_storage_spi"><a class="anchor" href="#_user_storage_spi"></a>User Storage SPI</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can use the User Storage SPI to write extensions to Keycloak to connect to external user databases and credential stores. The built-in LDAP and ActiveDirectory support is an implementation of this SPI in action. Out of the box, Keycloak uses its local database to create, update, and look up users and validate credentials. Often though, organizations have existing external proprietary user databases that they cannot migrate to Keycloak&#8217;s data model. For those situations, application developers can write implementations of the User Storage SPI to bridge the external user store and the internal user object model that Keycloak uses to log in users and manage them.</p>
+</div>
+<div class="paragraph">
+<p>When the Keycloak runtime needs to look up a user, such as when a user is logging in, it performs a number of steps to locate the user. It first looks to see if the user is in the user cache; if the user is found it uses that in-memory representation. Then it looks for the user within the Keycloak local database. If the user is not found, it then loops through User Storage SPI provider implementations to perform the user query until one of them returns the user the runtime is looking for. The provider queries the external user store for the user and maps the external data representation of the user to Keycloak&#8217;s user metamodel.</p>
+</div>
+<div class="paragraph">
+<p>User Storage SPI provider implementations can also perform complex criteria queries, perform CRUD operations on users, validate and manage credentials, or perform bulk updates of many users at once. It depends on the capabilities of the external store.</p>
+</div>
+<div class="paragraph">
+<p>User Storage SPI provider implementations are packaged and deployed similarly to (and often are) Jakarta EE components. They are not enabled by default, but instead must be enabled and configured per realm under the <code>User Federation</code> tab in the administration console.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+If your user provider implementation is using some user attributes as the metadata attributes for linking/establishing the user identity,
+then please make sure that users are not able to edit the attributes and the corresponding attributes are read-only. The example is the <code>LDAP_ID</code> attribute, which the built-in Keycloak
+LDAP provider is using for to store the ID of the user on the LDAP server side. See the details in <a href="https://www.keycloak.org/nightly/server-admin/threat-mitigation#read_only_user_attributes">Mitigating security threats</a>
+.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>There are two sample projects in <a href="https://github.com/keycloak/keycloak-quickstarts">Keycloak Quickstarts Repository</a>. Each quickstart has a <code>README</code> file with instructions on how to build, deploy, and test the sample project. The following table provides a brief description of the available User Storage SPI quickstarts:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. User Storage SPI Quickstarts</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/keycloak/keycloak-quickstarts/tree/main/extension/user-storage-jpa">user-storage-jpa</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Demonstrates implementing a user storage provider using JPA.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/keycloak/keycloak-quickstarts/tree/main/extension/user-storage-simple">user-storage-simple</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Demonstrates implementing a user storage provider using a simple properties file that contains username/password key pairs.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>In order to connect to the external database, you should use the Keycloak properties for the additional datasources described in the <a href="https://www.keycloak.org/nightly/server/db#multiple-datasources">Configure multiple datasources</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="_accessing_the_new_entity_manager"><a class="anchor" href="#_accessing_the_new_entity_manager"></a>Accessing the new entity manager</h3>
+<div class="paragraph">
+<p>In order to simply access your data in your Keycloak extension, you can obtain the <a href="https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/EntityManager.html">EntityManager</a> for the additional datasources used in these quickstarts.
+It helps you to interact with entities specified for your datasource, as it provides some kind of bridge between your JPA entities and the database.</p>
+</div>
+<div class="paragraph">
+<p>You can use the new entity manager (for the <code>user-store</code> datasource) as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="nc">EntityManager</span> <span class="n">em</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="na">getProvider</span><span class="o">(</span><span class="nc">JpaConnectionProvider</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="s">"user-store"</span><span class="o">).</span><span class="na">getEntityManager</span><span class="o">();</span>
+<span class="kt">var</span> <span class="n">user</span> <span class="o">=</span> <span class="n">em</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="n">org</span><span class="o">.</span><span class="na">your</span><span class="o">.</span><span class="na">extension</span><span class="o">.</span><span class="na">UserEntity</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="mi">123L</span><span class="o">);</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_provider_interfaces"><a class="anchor" href="#_provider_interfaces"></a>Provider interfaces</h3>
+<div class="paragraph">
+<p>When building an implementation of the User Storage SPI you have to define a provider class and a provider factory.
+Provider class instances are created per transaction by provider factories.
+Provider classes do all the heavy lifting of user lookup and other user operations.  They must implement the
+<code>org.keycloak.storage.UserStorageProvider</code> interface.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.keycloak.storage</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UserStorageProvider</span> <span class="kd">extends</span> <span class="nc">Provider</span> <span class="o">{</span>
+
+    <span class="cm">/**
+     * Callback when a realm is removed.  Implement this if, for example, you want to do some
+     * cleanup in your user storage when a realm is removed
+     *
+     * @param realm
+     */</span>
+    <span class="k">default</span>
+    <span class="kt">void</span> <span class="nf">preRemove</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">)</span> <span class="o">{</span>
+
+    <span class="o">}</span>
+
+    <span class="cm">/**
+     * Callback when a group is removed.  Allows you to do things like remove a user
+     * group mapping in your external store if appropriate
+     *
+     * @param realm
+     * @param group
+     */</span>
+    <span class="k">default</span>
+    <span class="kt">void</span> <span class="nf">preRemove</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">GroupModel</span> <span class="n">group</span><span class="o">)</span> <span class="o">{</span>
+
+    <span class="o">}</span>
+
+    <span class="cm">/**
+     * Callback when a role is removed.  Allows you to do things like remove a user
+     * role mapping in your external store if appropriate
+
+     * @param realm
+     * @param role
+     */</span>
+    <span class="k">default</span>
+    <span class="kt">void</span> <span class="nf">preRemove</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">RoleModel</span> <span class="n">role</span><span class="o">)</span> <span class="o">{</span>
+
+    <span class="o">}</span>
+
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You may be thinking that the <code>UserStorageProvider</code> interface is pretty sparse? You&#8217;ll see later in this chapter that there are other mix-in interfaces your provider class may implement to support the meat of user integration.</p>
+</div>
+<div class="paragraph">
+<p><code>UserStorageProvider</code> instances are created once per transaction. When the transaction is complete, the <code>UserStorageProvider.close()</code> method is invoked and the instance is then garbage collected. Instances are created by provider factories. Provider factories implement the <code>org.keycloak.storage.UserStorageProviderFactory</code> interface.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.keycloak.storage</span><span class="o">;</span>
+
+<span class="cm">/**
+ * @author &lt;a href="mailto:bill@burkecentral.com"&gt;Bill Burke&lt;/a&gt;
+ * @version $Revision: 1 $
+ */</span>
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UserStorageProviderFactory</span><span class="o">&lt;</span><span class="no">T</span> <span class="kd">extends</span> <span class="nc">UserStorageProvider</span><span class="o">&gt;</span> <span class="kd">extends</span> <span class="nc">ComponentFactory</span><span class="o">&lt;</span><span class="no">T</span><span class="o">,</span> <span class="nc">UserStorageProvider</span><span class="o">&gt;</span> <span class="o">{</span>
+
+    <span class="cm">/**
+     * This is the name of the provider and will be shown in the admin console as an option.
+     *
+     * @return
+     */</span>
+    <span class="nd">@Override</span>
+    <span class="nc">String</span> <span class="nf">getId</span><span class="o">();</span>
+
+    <span class="cm">/**
+     * called per Keycloak transaction.
+     *
+     * @param session
+     * @param model
+     * @return
+     */</span>
+    <span class="no">T</span> <span class="nf">create</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">);</span>
+<span class="o">...</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Provider factory classes must specify the concrete provider class as a template parameter when implementing the
+<code>UserStorageProviderFactory</code>.  This is a must as the runtime will introspect this class to scan for its capabilities
+(the other interfaces it implements).  So for example, if your provider class is named <code>FileProvider</code>, then the
+factory class should look like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">class</span> <span class="nc">FileProviderFactory</span> <span class="kd">implements</span> <span class="nc">UserStorageProviderFactory</span><span class="o">&lt;</span><span class="nc">FileProvider</span><span class="o">&gt;</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getId</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="s">"file-provider"</span><span class="o">;</span> <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">FileProvider</span> <span class="nf">create</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+       <span class="o">...</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>getId()</code> method returns the name of the User Storage provider.  This id will be displayed in the admin console&#8217;s
+User Federation page when you want to enable the provider for a specific realm.</p>
+</div>
+<div class="paragraph">
+<p>The <code>create()</code> method is responsible for allocating an instance of the provider class.  It takes a <code>org.keycloak.models.KeycloakSession</code>
+parameter.  This object can be used to look up other information and metadata as well as provide access to various other
+components within the runtime.  The <code>ComponentModel</code> parameter represents how the provider was enabled and configured within
+a specific realm.  It contains the instance id of the enabled provider as well as any configuration you may have specified
+for it when you enabled through the admin console.</p>
+</div>
+<div class="paragraph">
+<p>The <code>UserStorageProviderFactory</code> has other capabilities as well which we will go over later in this chapter.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="provider-capability-interfaces"><a class="anchor" href="#provider-capability-interfaces"></a>Provider capability interfaces</h3>
+<div class="paragraph">
+<p>If you have examined the <code>UserStorageProvider</code> interface closely you might notice that it does not define any methods for locating or managing users. These methods are actually defined in other <em>capability interfaces</em> depending on what scope of capabilities your external user store can provide and execute on. For example, some external stores are read-only and can only do simple queries and credential validation. You will only be required to implement the <em>capability interfaces</em> for the features you are able to. You can implement these interfaces:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">SPI</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.user.UserLookupProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This interface is required if you want to be able to log in with users from this external store. Most (all?) providers implement this interface.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.user.UserQueryMethodsProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines complex queries that are used to locate one or more users. You must implement this interface if you want to view and manage users from the administration console.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.user.UserCountMethodsProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Implement this interface if your provider supports count queries.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.user.UserQueryProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This interface is combined capability of <code>UserQueryMethodsProvider</code> and <code>UserCountMethodsProvider</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.user.UserRegistrationProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Implement this interface if your provider supports adding and removing users.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.user.UserBulkUpdateProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Implement this interface if your provider supports bulk update of a set of users.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.credential.CredentialInputValidator</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Implement this interface if your provider can validate one or more different credential types (for example, if your provider can validate a password).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.credential.CredentialInputUpdater</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Implement this interface if your provider supports updating one or more different credential types.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_model_interfaces"><a class="anchor" href="#_model_interfaces"></a>Model interfaces</h3>
+<div class="paragraph">
+<p>Most of the methods defined in the <em>capability</em> <em>interfaces</em> either return or are passed in representations of a user. These representations are defined by the <code>org.keycloak.models.UserModel</code> interface. App developers are required to implement this interface. It provides a mapping between the external user store and the user metamodel that Keycloak uses.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.keycloak.models</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UserModel</span> <span class="kd">extends</span> <span class="nc">RoleMapperModel</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="nf">getId</span><span class="o">();</span>
+
+    <span class="nc">String</span> <span class="nf">getUsername</span><span class="o">();</span>
+    <span class="kt">void</span> <span class="nf">setUsername</span><span class="o">(</span><span class="nc">String</span> <span class="n">username</span><span class="o">);</span>
+
+    <span class="nc">String</span> <span class="nf">getFirstName</span><span class="o">();</span>
+    <span class="kt">void</span> <span class="nf">setFirstName</span><span class="o">(</span><span class="nc">String</span> <span class="n">firstName</span><span class="o">);</span>
+
+    <span class="nc">String</span> <span class="nf">getLastName</span><span class="o">();</span>
+    <span class="kt">void</span> <span class="nf">setLastName</span><span class="o">(</span><span class="nc">String</span> <span class="n">lastName</span><span class="o">);</span>
+
+    <span class="nc">String</span> <span class="nf">getEmail</span><span class="o">();</span>
+    <span class="kt">void</span> <span class="nf">setEmail</span><span class="o">(</span><span class="nc">String</span> <span class="n">email</span><span class="o">);</span>
+<span class="o">...</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>UserModel</code> implementations provide access to read and update metadata about the user including things like username, name, email, role and group mappings, as well as other arbitrary attributes.</p>
+</div>
+<div class="paragraph">
+<p>There are other model classes within the <code>org.keycloak.models</code> package that represent other parts of the Keycloak metamodel: <code>RealmModel</code>, <code>RoleModel</code>, <code>GroupModel</code>, and <code>ClientModel</code>.</p>
+</div>
+<div class="sect3">
+<h4 id="storage-ids"><a class="anchor" href="#storage-ids"></a>Storage Ids</h4>
+<div class="paragraph">
+<p>One important method of <code>UserModel</code> is the <code>getId()</code> method. When implementing <code>UserModel</code> developers must be aware of the user id format. The format must be:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>"f:" + component id + ":" + external id</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The Keycloak runtime often has to look up users by their user id. The user id contains enough information so that the runtime does not have to query every single <code>UserStorageProvider</code> in the system to find the user.</p>
+</div>
+<div class="paragraph">
+<p>The component id is the id returned from <code>ComponentModel.getId()</code>. The <code>ComponentModel</code> is passed in as a parameter when creating the provider class so you can get it from there. The external id is information your provider class needs to find the user in the external store. This is often a username or a uid. For example, it might look something like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>f:332a234e31234:wburke</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When the runtime does a lookup by id, the id is parsed to obtain the component id. The component id is used to locate the <code>UserStorageProvider</code> that was originally used to load the user. That provider is then passed the id. The provider again parses the id to obtain the external id and it will use to locate the user in external user storage.</p>
+</div>
+<div class="paragraph">
+<p>This format has the drawback that it can generate long IDs for the external storage users. This is specially important when combined with the <a href="https://www.keycloak.org/nightly/server-admin/authentication#webauthn">WebAuthn authentication</a>
+, which limits the user handle ID to 64 bytes. For that reason, if the storage users are going to use WebAuthn authentication, it is important to limit the full storage ID to 64 characters. The method <code>validateConfiguration</code> can be used to assign a short ID for the provider component on creation, giving some space to the user IDs within the 64 byte limitation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kt">void</span> <span class="nf">validateConfiguration</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span>
+            <span class="kd">throws</span> <span class="nc">ComponentValidationException</span>
+    <span class="o">{</span>
+        <span class="c1">// ...</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">model</span><span class="o">.</span><span class="na">getId</span><span class="o">()</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+            <span class="c1">// On creation use short UUID of 22 chars, 40 chars left for the user ID</span>
+            <span class="n">model</span><span class="o">.</span><span class="na">setId</span><span class="o">(</span><span class="nc">KeycloakModelUtils</span><span class="o">.</span><span class="na">generateShortId</span><span class="o">());</span>
+        <span class="o">}</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_packaging_and_deployment"><a class="anchor" href="#_packaging_and_deployment"></a>Packaging and deployment</h3>
+<div class="paragraph">
+<p>In order for Keycloak to recognize the provider, you need to add a file to the JAR: <code>META-INF/services/org.keycloak.storage.UserStorageProviderFactory</code>. This file must contain a line-separated list of fully qualified classnames of the <code>UserStorageProviderFactory</code> implementations:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>org.keycloak.examples.federation.properties.ClasspathPropertiesStorageFactory
+org.keycloak.examples.federation.properties.FilePropertiesStorageFactory</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To deploy this jar, copy it to the <code>providers/</code> directory, then run <code>bin/kc.[sh|bat] build</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_simple_read_only_lookup_example"><a class="anchor" href="#_simple_read_only_lookup_example"></a>Simple read-only, lookup example</h3>
+<div class="paragraph">
+<p>To illustrate the basics of implementing the User Storage SPI let&#8217;s walk through a simple example. In this chapter you&#8217;ll see the implementation of a simple <code>UserStorageProvider</code> that looks up users in a simple property file. The property file contains username and password definitions and is hardcoded to a specific location on the classpath. The provider will be able to look up the user by ID and username and also be able to validate passwords. Users that originate from this provider will be read-only.</p>
+</div>
+<div class="sect3">
+<h4 id="_provider_class"><a class="anchor" href="#_provider_class"></a>Provider class</h4>
+<div class="paragraph">
+<p>The first thing we will walk through is the <code>UserStorageProvider</code> class.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">class</span> <span class="nc">PropertyFileUserStorageProvider</span> <span class="kd">implements</span>
+        <span class="nc">UserStorageProvider</span><span class="o">,</span>
+        <span class="nc">UserLookupProvider</span><span class="o">,</span>
+        <span class="nc">CredentialInputValidator</span><span class="o">,</span>
+        <span class="nc">CredentialInputUpdater</span>
+<span class="o">{</span>
+<span class="o">...</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Our provider class, <code>PropertyFileUserStorageProvider</code>, implements many interfaces. It implements the <code>UserStorageProvider</code> as that is a base requirement of the SPI. It implements the <code>UserLookupProvider</code> interface because we want to be able to log in with users stored by this provider. It implements the <code>CredentialInputValidator</code> interface because we want to be able to validate passwords entered in using the login screen. Our property file is read-only. We implement the <code>CredentialInputUpdater</code> because we want to post an error condition when the user attempts to update his password.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="kd">protected</span> <span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">;</span>
+    <span class="kd">protected</span> <span class="nc">Properties</span> <span class="n">properties</span><span class="o">;</span>
+    <span class="kd">protected</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">;</span>
+    <span class="c1">// map of loaded users in this transaction</span>
+    <span class="kd">protected</span> <span class="nc">Map</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">,</span> <span class="nc">UserModel</span><span class="o">&gt;</span> <span class="n">loadedUsers</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">HashMap</span><span class="o">&lt;&gt;();</span>
+
+    <span class="kd">public</span> <span class="nf">PropertyFileUserStorageProvider</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">,</span> <span class="nc">Properties</span> <span class="n">properties</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">session</span> <span class="o">=</span> <span class="n">session</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">model</span> <span class="o">=</span> <span class="n">model</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">properties</span> <span class="o">=</span> <span class="n">properties</span><span class="o">;</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The constructor for this provider class is going to store the reference to the <code>KeycloakSession</code>, <code>ComponentModel</code>, and property file. We&#8217;ll use all of these later. Also notice that there is a map of loaded users. Whenever we find a user we will store it in this map so that we avoid re-creating it again within the same transaction. This is a good practice to follow as many providers will need to do this (that is, any provider that integrates with JPA). Remember also that provider class instances are created once per transaction and are closed after the transaction completes.</p>
+</div>
+<div class="sect4">
+<h5 id="_userlookupprovider_implementation"><a class="anchor" href="#_userlookupprovider_implementation"></a>UserLookupProvider implementation</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">UserModel</span> <span class="nf">getUserByUsername</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">username</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">UserModel</span> <span class="n">adapter</span> <span class="o">=</span> <span class="n">loadedUsers</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">username</span><span class="o">);</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">adapter</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">String</span> <span class="n">password</span> <span class="o">=</span> <span class="n">properties</span><span class="o">.</span><span class="na">getProperty</span><span class="o">(</span><span class="n">username</span><span class="o">);</span>
+            <span class="k">if</span> <span class="o">(</span><span class="n">password</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                <span class="n">adapter</span> <span class="o">=</span> <span class="n">createAdapter</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">username</span><span class="o">);</span>
+                <span class="n">loadedUsers</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="n">username</span><span class="o">,</span> <span class="n">adapter</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="n">adapter</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">protected</span> <span class="nc">UserModel</span> <span class="nf">createAdapter</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">username</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="k">new</span> <span class="nf">AbstractUserAdapter</span><span class="o">(</span><span class="n">session</span><span class="o">,</span> <span class="n">realm</span><span class="o">,</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nd">@Override</span>
+            <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getUsername</span><span class="o">()</span> <span class="o">{</span>
+                <span class="k">return</span> <span class="n">username</span><span class="o">;</span>
+            <span class="o">}</span>
+        <span class="o">};</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">UserModel</span> <span class="nf">getUserById</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">StorageId</span> <span class="n">storageId</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">StorageId</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+        <span class="nc">String</span> <span class="n">username</span> <span class="o">=</span> <span class="n">storageId</span><span class="o">.</span><span class="na">getExternalId</span><span class="o">();</span>
+        <span class="k">return</span> <span class="nf">getUserByUsername</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">username</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">UserModel</span> <span class="nf">getUserByEmail</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">email</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="kc">null</span><span class="o">;</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>getUserByUsername()</code> method is invoked by the Keycloak login page when a user logs in. In our implementation we first check the <code>loadedUsers</code> map to see if the user has already been loaded within this transaction. If it hasn&#8217;t been loaded we look in the property file for the username. If it exists we create an implementation of <code>UserModel</code>, store it in <code>loadedUsers</code> for future reference, and return this instance.</p>
+</div>
+<div class="paragraph">
+<p>The <code>createAdapter()</code> method uses the helper class <code>org.keycloak.storage.adapter.AbstractUserAdapter</code>. This provides a base implementation for <code>UserModel</code>. It automatically generates a user id based on the required storage id format using the username of the user as the external id.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>"f:" + component id + ":" + username</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Every get method of <code>AbstractUserAdapter</code> either returns null or empty collections. However, methods that return role and group mappings will return the default roles and groups configured for the realm for every user.  Every set method of <code>AbstractUserAdapter</code> will throw a <code>org.keycloak.storage.ReadOnlyException</code>. So if you attempt to modify the user in the Admin Console, you will get an error.</p>
+</div>
+<div class="paragraph">
+<p>The <code>getUserById()</code> method parses the <code>id</code> parameter using the <code>org.keycloak.storage.StorageId</code> helper class. The <code>StorageId.getExternalId()</code> method is invoked to obtain the username embedded in the <code>id</code> parameter. The method then delegates to <code>getUserByUsername()</code>.</p>
+</div>
+<div class="paragraph">
+<p>Emails are not stored, so the <code>getUserByEmail()</code> method returns null.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_credentialinputvalidator_implementation"><a class="anchor" href="#_credentialinputvalidator_implementation"></a>CredentialInputValidator implementation</h5>
+<div class="paragraph">
+<p>Next let&#8217;s look at the method implementations for <code>CredentialInputValidator</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">isConfiguredFor</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">String</span> <span class="n">credentialType</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">String</span> <span class="n">password</span> <span class="o">=</span> <span class="n">properties</span><span class="o">.</span><span class="na">getProperty</span><span class="o">(</span><span class="n">user</span><span class="o">.</span><span class="na">getUsername</span><span class="o">());</span>
+        <span class="k">return</span> <span class="n">credentialType</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="nc">PasswordCredentialModel</span><span class="o">.</span><span class="na">TYPE</span><span class="o">)</span> <span class="o">&amp;&amp;</span> <span class="n">password</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">supportsCredentialType</span><span class="o">(</span><span class="nc">String</span> <span class="n">credentialType</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">credentialType</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="nc">PasswordCredentialModel</span><span class="o">.</span><span class="na">TYPE</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">isValid</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">CredentialInput</span> <span class="n">input</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(!</span><span class="n">supportsCredentialType</span><span class="o">(</span><span class="n">input</span><span class="o">.</span><span class="na">getType</span><span class="o">()))</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+
+        <span class="nc">String</span> <span class="n">password</span> <span class="o">=</span> <span class="n">properties</span><span class="o">.</span><span class="na">getProperty</span><span class="o">(</span><span class="n">user</span><span class="o">.</span><span class="na">getUsername</span><span class="o">());</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">password</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+        <span class="k">return</span> <span class="n">password</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="n">input</span><span class="o">.</span><span class="na">getChallengeResponse</span><span class="o">());</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>isConfiguredFor()</code> method is called by the runtime to determine if a specific credential type is configured for the user. This method checks to see that the password is set for the user.</p>
+</div>
+<div class="paragraph">
+<p>The <code>supportsCredentialType()</code> method returns whether validation is supported for a specific credential type. We check to see if the credential type is <code>password</code>.</p>
+</div>
+<div class="paragraph">
+<p>The <code>isValid()</code> method is responsible for validating passwords. The <code>CredentialInput</code> parameter is really just an abstract interface for all credential types. We make sure that we support the credential type and also that it is an instance of <code>UserCredentialModel</code>. When a user logs in through the login page, the plain text of the password input is put into an instance of <code>UserCredentialModel</code>. The <code>isValid()</code> method checks this value against the plain text password stored in the properties file. A return value of <code>true</code> means the password is valid.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_credentialinputupdater_implementation"><a class="anchor" href="#_credentialinputupdater_implementation"></a>CredentialInputUpdater implementation</h5>
+<div class="paragraph">
+<p>As noted before, the only reason we implement the <code>CredentialInputUpdater</code> interface in this example is to forbid modifications of user passwords. The reason we have to do this is because otherwise the runtime would allow the password to be overridden in Keycloak local storage. We&#8217;ll talk more about this later in this chapter.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">updateCredential</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">CredentialInput</span> <span class="n">input</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">input</span><span class="o">.</span><span class="na">getType</span><span class="o">().</span><span class="na">equals</span><span class="o">(</span><span class="nc">PasswordCredentialModel</span><span class="o">.</span><span class="na">TYPE</span><span class="o">))</span> <span class="k">throw</span> <span class="k">new</span> <span class="nc">ReadOnlyException</span><span class="o">(</span><span class="s">"user is read only for this update"</span><span class="o">);</span>
+
+        <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">disableCredentialType</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">String</span> <span class="n">credentialType</span><span class="o">)</span> <span class="o">{</span>
+
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="nf">getDisableableCredentialTypesStream</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="nc">Stream</span><span class="o">.</span><span class="na">empty</span><span class="o">();</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>updateCredential()</code> method just checks to see if the credential type is password.  If it is, a <code>ReadOnlyException</code> is thrown.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_provider_factory_implementation"><a class="anchor" href="#_provider_factory_implementation"></a>Provider factory implementation</h4>
+<div class="paragraph">
+<p>Now that the provider class is complete, we now turn our attention to the provider factory class.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">class</span> <span class="nc">PropertyFileUserStorageProviderFactory</span>
+                 <span class="kd">implements</span> <span class="nc">UserStorageProviderFactory</span><span class="o">&lt;</span><span class="nc">PropertyFileUserStorageProvider</span><span class="o">&gt;</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">PROVIDER_NAME</span> <span class="o">=</span> <span class="s">"readonly-property-file"</span><span class="o">;</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getId</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="no">PROVIDER_NAME</span><span class="o">;</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>First thing to notice is that when implementing the <code>UserStorageProviderFactory</code> class, you must pass in the concrete provider class implementation as a template parameter. Here we specify the provider class we defined before: <code>PropertyFileUserStorageProvider</code>.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+If you do not specify the template parameter, your provider will not function. The runtime does class introspection
+         to determine the <em>capability interfaces</em> that the provider implements.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <code>getId()</code> method identifies the factory in the runtime and will also be the string shown in the admin console when you want to enable a user storage provider for the realm.</p>
+</div>
+<div class="sect4">
+<h5 id="_initialization"><a class="anchor" href="#_initialization"></a>Initialization</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">Logger</span> <span class="n">logger</span> <span class="o">=</span> <span class="nc">Logger</span><span class="o">.</span><span class="na">getLogger</span><span class="o">(</span><span class="nc">PropertyFileUserStorageProviderFactory</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
+    <span class="kd">protected</span> <span class="nc">Properties</span> <span class="n">properties</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Properties</span><span class="o">();</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">init</span><span class="o">(</span><span class="nc">Config</span><span class="o">.</span><span class="na">Scope</span> <span class="n">config</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">InputStream</span> <span class="n">is</span> <span class="o">=</span> <span class="n">getClass</span><span class="o">().</span><span class="na">getClassLoader</span><span class="o">().</span><span class="na">getResourceAsStream</span><span class="o">(</span><span class="s">"/users.properties"</span><span class="o">);</span>
+
+        <span class="k">if</span> <span class="o">(</span><span class="n">is</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">logger</span><span class="o">.</span><span class="na">warn</span><span class="o">(</span><span class="s">"Could not find users.properties in classpath"</span><span class="o">);</span>
+        <span class="o">}</span> <span class="k">else</span> <span class="o">{</span>
+            <span class="k">try</span> <span class="o">{</span>
+                <span class="n">properties</span><span class="o">.</span><span class="na">load</span><span class="o">(</span><span class="n">is</span><span class="o">);</span>
+            <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span>
+                <span class="n">logger</span><span class="o">.</span><span class="na">error</span><span class="o">(</span><span class="s">"Failed to load users.properties file"</span><span class="o">,</span> <span class="n">ex</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">PropertyFileUserStorageProvider</span> <span class="nf">create</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="k">new</span> <span class="nf">PropertyFileUserStorageProvider</span><span class="o">(</span><span class="n">session</span><span class="o">,</span> <span class="n">model</span><span class="o">,</span> <span class="n">properties</span><span class="o">);</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>UserStorageProviderFactory</code> interface has an optional <code>init()</code> method you can implement. When Keycloak boots up, only one instance of each provider factory is created. Also at boot time, the <code>init()</code> method is called on each of these factory instances. There&#8217;s also a <code>postInit()</code> method you can implement as well. After each factory&#8217;s <code>init()</code> method is invoked, their <code>postInit()</code> methods are called.</p>
+</div>
+<div class="paragraph">
+<p>In our <code>init()</code> method implementation, we find the property file containing our user declarations from the classpath. We then load the <code>properties</code> field with the username and password combinations stored there.</p>
+</div>
+<div class="paragraph">
+<p>The <code>Config.Scope</code> parameter is factory configuration that configured through server configuration.</p>
+</div>
+<div class="paragraph">
+<p>For example, by running the server with the following argument:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">kc.[sh|bat] start <span class="nt">--spi-storage--readonly-property-file--path</span><span class="o">=</span>/other-users.properties</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>We can specify the classpath of the user property file instead of hardcoding it. Then you can retrieve the configuration in the <code>PropertyFileUserStorageProviderFactory.init()</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kt">void</span> <span class="nf">init</span><span class="o">(</span><span class="nc">Config</span><span class="o">.</span><span class="na">Scope</span> <span class="n">config</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="n">path</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"path"</span><span class="o">);</span>
+    <span class="nc">InputStream</span> <span class="n">is</span> <span class="o">=</span> <span class="n">getClass</span><span class="o">().</span><span class="na">getClassLoader</span><span class="o">().</span><span class="na">getResourceAsStream</span><span class="o">(</span><span class="n">path</span><span class="o">);</span>
+
+    <span class="o">...</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_create_method"><a class="anchor" href="#_create_method"></a>Create method</h5>
+<div class="paragraph">
+<p>Our last step in creating the provider factory is the <code>create()</code> method.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">PropertyFileUserStorageProvider</span> <span class="nf">create</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="k">new</span> <span class="nf">PropertyFileUserStorageProvider</span><span class="o">(</span><span class="n">session</span><span class="o">,</span> <span class="n">model</span><span class="o">,</span> <span class="n">properties</span><span class="o">);</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>We simply allocate the <code>PropertyFileUserStorageProvider</code> class.  This create method will be called once per transaction.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_packaging_and_deployment_2"><a class="anchor" href="#_packaging_and_deployment_2"></a>Packaging and deployment</h4>
+<div class="paragraph">
+<p>The class files for our provider implementation should be placed in a jar.  You also have to declare the provider factory class within the <code>META-INF/services/org.keycloak.storage.UserStorageProviderFactory</code> file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>org.keycloak.examples.federation.properties.FilePropertiesStorageFactory</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To deploy this jar, copy it to the <code>providers/</code> directory, then run <code>bin/kc.[sh|bat] build</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_enabling_the_provider_in_the_admin_console"><a class="anchor" href="#_enabling_the_provider_in_the_admin_console"></a>Enabling the provider in the Admin Console</h4>
+<div class="paragraph">
+<p>You enable user storage providers per realm within the <strong>User Federation</strong> page in the Admin Console.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/extensions/empty-user-federation-page.png" alt="empty user federation page">
+</div>
+<div class="title">Figure 1. User Federation</div>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Select the provider we just created from the list: <code>readonly-property-file</code>.</p>
+<div class="paragraph">
+<p>The configuration page for our provider displays.</p>
+</div>
+</li>
+<li>
+<p>Click <strong>Save</strong> because we have nothing to configure.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/extensions/storage-provider-created.png" alt="storage provider created">
+</div>
+<div class="title">Figure 2. Configured Provider</div>
+</div>
+</li>
+<li>
+<p>Return to the main <strong>User Federation</strong> page</p>
+<div class="paragraph">
+<p>You now see your provider listed.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/extensions/user-federation-page.png" alt="user federation page">
+</div>
+<div class="title">Figure 3. User Federation</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>You will now be able to log in with a user declared in the <code>users.properties</code> file. This user will only be able to view the account page after logging in.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_techniques"><a class="anchor" href="#_configuration_techniques"></a>Configuration techniques</h3>
+<div class="paragraph">
+<p>Our <code>PropertyFileUserStorageProvider</code> example is a bit contrived. It is hardcoded to a property file that is embedded in the jar of the provider, which is not terribly useful. We might want to make the location of this file configurable per instance of the provider. In other words, we might want to reuse this provider multiple times in multiple different realms and point to completely different user property files. We&#8217;ll also want to perform this configuration within the Admin Console UI.</p>
+</div>
+<div class="paragraph">
+<p>The <code>UserStorageProviderFactory</code> has additional methods you can implement that handle provider configuration. You describe the variables you want to configure per provider and the Admin Console automatically renders a generic input page to gather this configuration. When implemented, callback methods also validate the configuration before it is saved, when a provider is created for the first time, and when it is updated. <code>UserStorageProviderFactory</code> inherits these methods from the <code>org.keycloak.component.ComponentFactory</code> interface.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nc">List</span><span class="o">&lt;</span><span class="nc">ProviderConfigProperty</span><span class="o">&gt;</span> <span class="nf">getConfigProperties</span><span class="o">();</span>
+
+    <span class="k">default</span>
+    <span class="kt">void</span> <span class="nf">validateConfiguration</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span>
+            <span class="kd">throws</span> <span class="nc">ComponentValidationException</span>
+    <span class="o">{</span>
+
+    <span class="o">}</span>
+
+    <span class="k">default</span>
+    <span class="kt">void</span> <span class="nf">onCreate</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+
+    <span class="o">}</span>
+
+    <span class="k">default</span>
+    <span class="kt">void</span> <span class="nf">onUpdate</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>ComponentFactory.getConfigProperties()</code> method returns a list of <code>org.keycloak.provider.ProviderConfigProperty</code> instances. These instances declare metadata that is needed to render and store each configuration variable of the provider.</p>
+</div>
+<div class="sect3">
+<h4 id="_configuration_example"><a class="anchor" href="#_configuration_example"></a>Configuration example</h4>
+<div class="paragraph">
+<p>Let&#8217;s expand our <code>PropertyFileUserStorageProviderFactory</code> example to allow you to point a provider instance to a specific file on disk.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProviderFactory</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">class</span> <span class="nc">PropertyFileUserStorageProviderFactory</span>
+                  <span class="kd">implements</span> <span class="nc">UserStorageProviderFactory</span><span class="o">&lt;</span><span class="nc">PropertyFileUserStorageProvider</span><span class="o">&gt;</span> <span class="o">{</span>
+
+    <span class="kd">protected</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">ProviderConfigProperty</span><span class="o">&gt;</span> <span class="n">configMetadata</span><span class="o">;</span>
+
+    <span class="kd">static</span> <span class="o">{</span>
+        <span class="n">configMetadata</span> <span class="o">=</span> <span class="nc">ProviderConfigurationBuilder</span><span class="o">.</span><span class="na">create</span><span class="o">()</span>
+                <span class="o">.</span><span class="na">property</span><span class="o">().</span><span class="na">name</span><span class="o">(</span><span class="s">"path"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">type</span><span class="o">(</span><span class="nc">ProviderConfigProperty</span><span class="o">.</span><span class="na">STRING_TYPE</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">label</span><span class="o">(</span><span class="s">"Path"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">defaultValue</span><span class="o">(</span><span class="s">"${jboss.server.config.dir}/example-users.properties"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">helpText</span><span class="o">(</span><span class="s">"File path to properties file"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">add</span><span class="o">().</span><span class="na">build</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">ProviderConfigProperty</span><span class="o">&gt;</span> <span class="nf">getConfigProperties</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">configMetadata</span><span class="o">;</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>ProviderConfigurationBuilder</code> class is a great helper class to create a list of configuration properties. Here we specify a variable named <code>path</code> that is a String type. On the Admin Console configuration page for this provider, this configuration variable is labeled as <code>Path</code> and has a default value of <code>${jboss.server.config.dir}/example-users.properties</code>. When you hover over the tooltip of this configuration option, it displays the help text, <code>File path to properties file</code>.</p>
+</div>
+<div class="paragraph">
+<p>The next thing we want to do is to verify that this file exists on disk. We do not want to enable an instance of this provider in the realm unless it points to a valid user property file. To do this, we implement the <code>validateConfiguration()</code> method.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">validateConfiguration</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">config</span><span class="o">)</span>
+                   <span class="kd">throws</span> <span class="nc">ComponentValidationException</span> <span class="o">{</span>
+        <span class="nc">String</span> <span class="n">fp</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="na">getConfig</span><span class="o">().</span><span class="na">getFirst</span><span class="o">(</span><span class="s">"path"</span><span class="o">);</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">fp</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nc">ComponentValidationException</span><span class="o">(</span><span class="s">"user property file does not exist"</span><span class="o">);</span>
+        <span class="n">fp</span> <span class="o">=</span> <span class="nc">EnvUtil</span><span class="o">.</span><span class="na">replace</span><span class="o">(</span><span class="n">fp</span><span class="o">);</span>
+        <span class="nc">File</span> <span class="n">file</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="n">fp</span><span class="o">);</span>
+        <span class="k">if</span> <span class="o">(!</span><span class="n">file</span><span class="o">.</span><span class="na">exists</span><span class="o">())</span> <span class="o">{</span>
+            <span class="k">throw</span> <span class="k">new</span> <span class="nf">ComponentValidationException</span><span class="o">(</span><span class="s">"user property file does not exist"</span><span class="o">);</span>
+        <span class="o">}</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>validateConfiguration()</code> method provides the configuration variable from the <code>ComponentModel</code> to verify if that file exists on disk.
+Notice that the use of the <code>org.keycloak.common.util.EnvUtil.replace()</code> method. With this method any string that includes <code>${}</code> will replace that value with a system property value.
+The <code>${jboss.server.config.dir}</code> string corresponds to the <code>conf/</code> directory of our server and is really useful for this example.</p>
+</div>
+<div class="paragraph">
+<p>Next thing we have to do is remove the old <code>init()</code> method. We do this because user property files are going to be unique per provider instance. We move this logic to the <code>create()</code> method.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">PropertyFileUserStorageProvider</span> <span class="nf">create</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">,</span> <span class="nc">ComponentModel</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">String</span> <span class="n">path</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="na">getConfig</span><span class="o">().</span><span class="na">getFirst</span><span class="o">(</span><span class="s">"path"</span><span class="o">);</span>
+
+        <span class="nc">Properties</span> <span class="n">props</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Properties</span><span class="o">();</span>
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="nc">InputStream</span> <span class="n">is</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileInputStream</span><span class="o">(</span><span class="n">path</span><span class="o">);</span>
+            <span class="n">props</span><span class="o">.</span><span class="na">load</span><span class="o">(</span><span class="n">is</span><span class="o">);</span>
+            <span class="n">is</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">throw</span> <span class="k">new</span> <span class="nf">RuntimeException</span><span class="o">(</span><span class="n">e</span><span class="o">);</span>
+        <span class="o">}</span>
+
+        <span class="k">return</span> <span class="k">new</span> <span class="nf">PropertyFileUserStorageProvider</span><span class="o">(</span><span class="n">session</span><span class="o">,</span> <span class="n">model</span><span class="o">,</span> <span class="n">props</span><span class="o">);</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This logic is, of course, inefficient as every transaction reads the entire user property file from disk, but hopefully this illustrates, in a simple way, how to hook in configuration variables.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuring_the_provider_in_the_admin_console"><a class="anchor" href="#_configuring_the_provider_in_the_admin_console"></a>Configuring the provider in the Admin Console</h4>
+<div class="paragraph">
+<p>Now that the configuration is enabled, you can set the <code>path</code> variable when you configure the provider in the Admin Console.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/extensions/readonly-user-storage-provider-with-config.png" alt="readonly user storage provider with config">
+</div>
+<div class="title">Figure 4. Configured Provider</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_addremove_user_and_query_capability_interfaces"><a class="anchor" href="#_addremove_user_and_query_capability_interfaces"></a>Add/Remove user and query capability interfaces</h3>
+<div class="paragraph">
+<p>One thing we have not done with our example is allow it to add and remove users or change passwords. Users defined in our example are
+also not queryable or viewable in the Admin Console. To add these enhancements, our example provider must implement
+the <code>UserQueryMethodsProvider</code> (or <code>UserQueryProvider</code>) and <code>UserRegistrationProvider</code> interfaces.</p>
+</div>
+<div class="sect3">
+<h4 id="_implementing_userregistrationprovider"><a class="anchor" href="#_implementing_userregistrationprovider"></a>Implementing UserRegistrationProvider</h4>
+<div class="paragraph">
+<p>Use this procedure to implement adding and removing users from the particular store, we first have to be able to save our properties
+file to disk.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">save</span><span class="o">()</span> <span class="o">{</span>
+        <span class="nc">String</span> <span class="n">path</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="na">getConfig</span><span class="o">().</span><span class="na">getFirst</span><span class="o">(</span><span class="s">"path"</span><span class="o">);</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="nc">EnvUtil</span><span class="o">.</span><span class="na">replace</span><span class="o">(</span><span class="n">path</span><span class="o">);</span>
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="nc">FileOutputStream</span> <span class="n">fos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileOutputStream</span><span class="o">(</span><span class="n">path</span><span class="o">);</span>
+            <span class="n">properties</span><span class="o">.</span><span class="na">store</span><span class="o">(</span><span class="n">fos</span><span class="o">,</span> <span class="s">""</span><span class="o">);</span>
+            <span class="n">fos</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">throw</span> <span class="k">new</span> <span class="nf">RuntimeException</span><span class="o">(</span><span class="n">e</span><span class="o">);</span>
+        <span class="o">}</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then, the implementation of the <code>addUser()</code> and <code>removeUser()</code> methods becomes simple.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">UNSET_PASSWORD</span><span class="o">=</span><span class="s">"#$!-UNSET-PASSWORD"</span><span class="o">;</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">UserModel</span> <span class="nf">addUser</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">username</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">synchronized</span> <span class="o">(</span><span class="n">properties</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">properties</span><span class="o">.</span><span class="na">setProperty</span><span class="o">(</span><span class="n">username</span><span class="o">,</span> <span class="no">UNSET_PASSWORD</span><span class="o">);</span>
+            <span class="n">save</span><span class="o">();</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="nf">createAdapter</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">username</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">removeUser</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">synchronized</span> <span class="o">(</span><span class="n">properties</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">if</span> <span class="o">(</span><span class="n">properties</span><span class="o">.</span><span class="na">remove</span><span class="o">(</span><span class="n">user</span><span class="o">.</span><span class="na">getUsername</span><span class="o">())</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+            <span class="n">save</span><span class="o">();</span>
+            <span class="k">return</span> <span class="kc">true</span><span class="o">;</span>
+        <span class="o">}</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Notice that when adding a user we set the password value of the property map to be <code>UNSET_PASSWORD</code>.  We do this as
+we can&#8217;t have null values for a property in the property value. We also have to modify the <code>CredentialInputValidator</code>
+methods to reflect this.</p>
+</div>
+<div class="paragraph">
+<p>The <code>addUser()</code> method will be called if the provider implements the <code>UserRegistrationProvider</code> interface. If your provider has
+a configuration switch to turn off adding a user, returning <code>null</code> from this method will skip the provider and call
+the next one.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">isValid</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">CredentialInput</span> <span class="n">input</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(!</span><span class="n">supportsCredentialType</span><span class="o">(</span><span class="n">input</span><span class="o">.</span><span class="na">getType</span><span class="o">())</span> <span class="o">||</span> <span class="o">!(</span><span class="n">input</span> <span class="k">instanceof</span> <span class="nc">UserCredentialModel</span><span class="o">))</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+
+        <span class="nc">UserCredentialModel</span> <span class="n">cred</span> <span class="o">=</span> <span class="o">(</span><span class="nc">UserCredentialModel</span><span class="o">)</span><span class="n">input</span><span class="o">;</span>
+        <span class="nc">String</span> <span class="n">password</span> <span class="o">=</span> <span class="n">properties</span><span class="o">.</span><span class="na">getProperty</span><span class="o">(</span><span class="n">user</span><span class="o">.</span><span class="na">getUsername</span><span class="o">());</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">password</span> <span class="o">==</span> <span class="kc">null</span> <span class="o">||</span> <span class="no">UNSET_PASSWORD</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="n">password</span><span class="o">))</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+        <span class="k">return</span> <span class="n">password</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="n">cred</span><span class="o">.</span><span class="na">getValue</span><span class="o">());</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Since we can now save our property file, it also makes sense to allow password updates.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">updateCredential</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">CredentialInput</span> <span class="n">input</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(!(</span><span class="n">input</span> <span class="k">instanceof</span> <span class="nc">UserCredentialModel</span><span class="o">))</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+        <span class="k">if</span> <span class="o">(!</span><span class="n">input</span><span class="o">.</span><span class="na">getType</span><span class="o">().</span><span class="na">equals</span><span class="o">(</span><span class="nc">PasswordCredentialModel</span><span class="o">.</span><span class="na">TYPE</span><span class="o">))</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+        <span class="nc">UserCredentialModel</span> <span class="n">cred</span> <span class="o">=</span> <span class="o">(</span><span class="nc">UserCredentialModel</span><span class="o">)</span><span class="n">input</span><span class="o">;</span>
+        <span class="kd">synchronized</span> <span class="o">(</span><span class="n">properties</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">properties</span><span class="o">.</span><span class="na">setProperty</span><span class="o">(</span><span class="n">user</span><span class="o">.</span><span class="na">getUsername</span><span class="o">(),</span> <span class="n">cred</span><span class="o">.</span><span class="na">getValue</span><span class="o">());</span>
+            <span class="n">save</span><span class="o">();</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="kc">true</span><span class="o">;</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>We can now also implement disabling a password.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">disableCredentialType</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">String</span> <span class="n">credentialType</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(!</span><span class="n">credentialType</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="nc">PasswordCredentialModel</span><span class="o">.</span><span class="na">TYPE</span><span class="o">))</span> <span class="k">return</span><span class="o">;</span>
+        <span class="kd">synchronized</span> <span class="o">(</span><span class="n">properties</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">properties</span><span class="o">.</span><span class="na">setProperty</span><span class="o">(</span><span class="n">user</span><span class="o">.</span><span class="na">getUsername</span><span class="o">(),</span> <span class="no">UNSET_PASSWORD</span><span class="o">);</span>
+            <span class="n">save</span><span class="o">();</span>
+        <span class="o">}</span>
+
+    <span class="o">}</span>
+
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">Set</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">disableableTypes</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">HashSet</span><span class="o">&lt;&gt;();</span>
+
+    <span class="kd">static</span> <span class="o">{</span>
+        <span class="n">disableableTypes</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="nc">PasswordCredentialModel</span><span class="o">.</span><span class="na">TYPE</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="nf">getDisableableCredentialTypes</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">)</span> <span class="o">{</span>
+
+        <span class="k">return</span> <span class="n">disableableTypes</span><span class="o">.</span><span class="na">stream</span><span class="o">();</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With these methods implemented, you&#8217;ll now be able to change and disable the password for the user in the Admin Console.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_implementing_userqueryprovider"><a class="anchor" href="#_implementing_userqueryprovider"></a>Implementing UserQueryProvider</h4>
+<div class="paragraph">
+<p><code>UserQueryProvider</code> is combination of <code>UserQueryMethodsProvider</code> and <code>UserCountMethodsProvider</code>. Without implementing <code>UserQueryMethodsProvider</code> the Admin Console would not be able to view and manage users that were loaded
+by our example provider. Let&#8217;s look at implementing this interface.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">getUsersCount</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">properties</span><span class="o">.</span><span class="na">size</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">UserModel</span><span class="o">&gt;</span> <span class="nf">searchForUserStream</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">search</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">firstResult</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">maxResults</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">Predicate</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">predicate</span> <span class="o">=</span> <span class="s">"*"</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="n">search</span><span class="o">)</span> <span class="o">?</span> <span class="n">username</span> <span class="o">-&gt;</span> <span class="kc">true</span> <span class="o">:</span> <span class="n">username</span> <span class="o">-&gt;</span> <span class="n">username</span><span class="o">.</span><span class="na">contains</span><span class="o">(</span><span class="n">search</span><span class="o">);</span>
+        <span class="k">return</span> <span class="n">properties</span><span class="o">.</span><span class="na">keySet</span><span class="o">().</span><span class="na">stream</span><span class="o">()</span>
+                <span class="o">.</span><span class="na">map</span><span class="o">(</span><span class="nc">String</span><span class="o">.</span><span class="na">class</span><span class="o">::</span><span class="n">cast</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">filter</span><span class="o">(</span><span class="n">predicate</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">skip</span><span class="o">(</span><span class="n">firstResult</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">map</span><span class="o">(</span><span class="n">username</span> <span class="o">-&gt;</span> <span class="n">getUserByUsername</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">username</span><span class="o">))</span>
+                <span class="o">.</span><span class="na">limit</span><span class="o">(</span><span class="n">maxResults</span><span class="o">);</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The first declaration of <code>searchForUserStream()</code> takes a <code>String</code> parameter. In this example, the parameter represents a username that you want to search by. This string can be a substring, which explains the choice of  the <code>String.contains()</code>
+method when doing the search. Notice the use of <code>*</code> to indicate to request a list of all users.
+The method iterates over the key set of the property file, delegating to <code>getUserByUsername()</code> to load a user.
+Notice that we are indexing this call based on the <code>firstResult</code> and <code>maxResults</code> parameter. If your external store does not support pagination, you will have to do similar logic.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">UserModel</span><span class="o">&gt;</span> <span class="nf">searchForUserStream</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">Map</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="n">params</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">firstResult</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">maxResults</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// only support searching by username</span>
+        <span class="nc">String</span> <span class="n">usernameSearchString</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"username"</span><span class="o">);</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">usernameSearchString</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+            <span class="k">return</span> <span class="nf">searchForUserStream</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">usernameSearchString</span><span class="o">,</span> <span class="n">firstResult</span><span class="o">,</span> <span class="n">maxResults</span><span class="o">);</span>
+
+        <span class="c1">// if we are not searching by username, return all users</span>
+        <span class="k">return</span> <span class="nf">searchForUserStream</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="s">"*"</span><span class="o">,</span> <span class="n">firstResult</span><span class="o">,</span> <span class="n">maxResults</span><span class="o">);</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>searchForUserStream()</code> method that takes a <code>Map</code> parameter can search for a user based on first, last name, username, and email.
+Only usernames are stored, so the search is based only on usernames except when the <code>Map</code> parameter does not contain the <code>username</code> attribute.
+In this case, all users are returned. In that situation, the <code>searchForUserStream(realm, search, firstResult, maxResults)</code> is used.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">UserModel</span><span class="o">&gt;</span> <span class="nf">getGroupMembersStream</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">GroupModel</span> <span class="n">group</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">firstResult</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">maxResults</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="nc">Stream</span><span class="o">.</span><span class="na">empty</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">UserModel</span><span class="o">&gt;</span> <span class="nf">searchForUserByUserAttributeStream</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">attrName</span><span class="o">,</span> <span class="nc">String</span> <span class="n">attrValue</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="nc">Stream</span><span class="o">.</span><span class="na">empty</span><span class="o">();</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Groups or attributes are not stored, so the other methods return an empty stream.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_augmenting_external_storage"><a class="anchor" href="#_augmenting_external_storage"></a>Augmenting external storage</h3>
+<div class="paragraph">
+<p>The <code>PropertyFileUserStorageProvider</code> example is really limited.  While we will be able to log in with users stored
+in a property file, we won&#8217;t be able to do much else.  If users loaded by this provider need special role or group
+mappings to fully access particular applications there is no way for us to add additional role mappings to these users.
+You also can&#8217;t modify or add additional important attributes like email, first and last name.</p>
+</div>
+<div class="paragraph">
+<p>For these types of situations, Keycloak allows you to augment your external store by storing extra information
+in Keycloak&#8217;s database.  This is called federated user storage and is encapsulated within the
+<code>org.keycloak.storage.federated.UserFederatedStorageProvider</code> class.</p>
+</div>
+<div class="listingblock">
+<div class="title">UserFederatedStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.keycloak.storage.federated</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UserFederatedStorageProvider</span> <span class="kd">extends</span> <span class="nc">Provider</span><span class="o">,</span>
+        <span class="nc">UserAttributeFederatedStorage</span><span class="o">,</span>
+        <span class="nc">UserBrokerLinkFederatedStorage</span><span class="o">,</span>
+        <span class="nc">UserConsentFederatedStorage</span><span class="o">,</span>
+        <span class="nc">UserNotBeforeFederatedStorage</span><span class="o">,</span>
+        <span class="nc">UserGroupMembershipFederatedStorage</span><span class="o">,</span>
+        <span class="nc">UserRequiredActionsFederatedStorage</span><span class="o">,</span>
+        <span class="nc">UserRoleMappingsFederatedStorage</span><span class="o">,</span>
+        <span class="nc">UserFederatedUserCredentialStore</span> <span class="o">{</span>
+    <span class="o">...</span>
+
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>UserFederatedStorageProvider</code> instance is available on the <code>UserStorageUtil.userFederatedStorage(KeycloakSession)</code> method.
+It has all different kinds of methods for storing attributes, group and role mappings, different credential types,
+and required actions.  If your external store&#8217;s datamodel  cannot support the full Keycloak feature
+set, then this service can fill in the gaps.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak comes with a helper class <code>org.keycloak.storage.adapter.AbstractUserAdapterFederatedStorage</code>
+that will delegate every single <code>UserModel</code> method except get/set of username to user federated storage.  Override
+the methods you need to override to delegate to your external storage representations.  It is strongly
+suggested you read the javadoc of this class as it has smaller protected methods you may want to override.  Specifically
+surrounding group membership and role mappings.</p>
+</div>
+<div class="sect3">
+<h4 id="_augmentation_example"><a class="anchor" href="#_augmentation_example"></a>Augmentation example</h4>
+<div class="paragraph">
+<p>In our <code>PropertyFileUserStorageProvider</code> example, we just need a simple change to our provider to use the
+<code>AbstractUserAdapterFederatedStorage</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="kd">protected</span> <span class="nc">UserModel</span> <span class="nf">createAdapter</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">username</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="k">new</span> <span class="nf">AbstractUserAdapterFederatedStorage</span><span class="o">(</span><span class="n">session</span><span class="o">,</span> <span class="n">realm</span><span class="o">,</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nd">@Override</span>
+            <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getUsername</span><span class="o">()</span> <span class="o">{</span>
+                <span class="k">return</span> <span class="n">username</span><span class="o">;</span>
+            <span class="o">}</span>
+
+            <span class="nd">@Override</span>
+            <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setUsername</span><span class="o">(</span><span class="nc">String</span> <span class="n">username</span><span class="o">)</span> <span class="o">{</span>
+                <span class="nc">String</span> <span class="n">pw</span> <span class="o">=</span> <span class="o">(</span><span class="nc">String</span><span class="o">)</span><span class="n">properties</span><span class="o">.</span><span class="na">remove</span><span class="o">(</span><span class="n">username</span><span class="o">);</span>
+                <span class="k">if</span> <span class="o">(</span><span class="n">pw</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="n">properties</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="n">username</span><span class="o">,</span> <span class="n">pw</span><span class="o">);</span>
+                    <span class="n">save</span><span class="o">();</span>
+                <span class="o">}</span>
+            <span class="o">}</span>
+        <span class="o">};</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>We instead define an anonymous class implementation of  <code>AbstractUserAdapterFederatedStorage</code>.  The <code>setUsername()</code>
+method makes changes to the properties file and saves it.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_import_implementation_strategy"><a class="anchor" href="#_import_implementation_strategy"></a>Import implementation strategy</h3>
+<div class="paragraph">
+<p>When implementing a user storage provider, there&#8217;s another strategy you can take. Instead of using user federated storage,
+you can create a user locally in the Keycloak built-in user database and copy attributes from your external
+store into this local copy. There are many advantages to this approach.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Keycloak basically becomes a persistence user cache for your external store. Once the user is imported
+you&#8217;ll no longer hit the external store thus taking load off of it.</p>
+</li>
+<li>
+<p>If you are moving to Keycloak as your official user store and deprecating the old external store, you
+can slowly migrate applications to use Keycloak. When all applications have been migrated, unlink the
+imported user, and retire the old legacy external store.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>There are some obvious disadvantages though to using an import strategy:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Looking up a user for the first time will require multiple updates to Keycloak database. This can
+be a big performance loss under load and put a lot of strain on the Keycloak database. The user federated
+storage approach will only store extra data as needed and may never be used depending on the capabilities of your external store.</p>
+</li>
+<li>
+<p>With the import approach, you have to keep local Keycloak storage and external storage in sync. The User Storage SPI
+has capability interfaces that you can implement to support synchronization, but this can quickly become painful and messy.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To implement the import strategy you simply check to see first if the user has been imported locally. If so return the
+local user, if not create the user locally and import data from the external store. You can also proxy the local user
+so that most changes are automatically synchronized.</p>
+</div>
+<div class="paragraph">
+<p>This will be a bit contrived, but we can extend our <code>PropertyFileUserStorageProvider</code> to take this approach. We
+begin first by modifying the <code>createAdapter()</code> method.</p>
+</div>
+<div class="listingblock">
+<div class="title">PropertyFileUserStorageProvider</div>
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java">    <span class="kd">protected</span> <span class="nc">UserModel</span> <span class="nf">createAdapter</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">String</span> <span class="n">username</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">UserProvider</span> <span class="n">userProvider</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="na">getProvider</span><span class="o">(</span><span class="nc">UserProvider</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
+        <span class="nc">UserModel</span> <span class="n">local</span> <span class="o">=</span> <span class="n">userProvider</span><span class="o">.</span><span class="na">getUserByUsername</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">username</span><span class="o">);</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">local</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">local</span> <span class="o">=</span> <span class="n">userProvider</span><span class="o">.</span><span class="na">addUser</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">username</span><span class="o">);</span>
+            <span class="n">local</span><span class="o">.</span><span class="na">setFederationLink</span><span class="o">(</span><span class="n">model</span><span class="o">.</span><span class="na">getId</span><span class="o">());</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="k">new</span> <span class="nf">UserModelDelegate</span><span class="o">(</span><span class="n">local</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nd">@Override</span>
+            <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setUsername</span><span class="o">(</span><span class="nc">String</span> <span class="n">username</span><span class="o">)</span> <span class="o">{</span>
+                <span class="nc">String</span> <span class="n">pw</span> <span class="o">=</span> <span class="o">(</span><span class="nc">String</span><span class="o">)</span><span class="n">properties</span><span class="o">.</span><span class="na">remove</span><span class="o">(</span><span class="n">username</span><span class="o">);</span>
+                <span class="k">if</span> <span class="o">(</span><span class="n">pw</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="n">properties</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="n">username</span><span class="o">,</span> <span class="n">pw</span><span class="o">);</span>
+                    <span class="n">save</span><span class="o">();</span>
+                <span class="o">}</span>
+                <span class="kd">super</span><span class="o">.</span><span class="na">setUsername</span><span class="o">(</span><span class="n">username</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">};</span>
+    <span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this method we call <code>session.getProvider(UserProvider.class)</code> to obtain a reference to local Keycloak
+user storage. We see if the user is stored locally, if not, we add it locally. Do not set the <code>id</code> of the local user.
+Let Keycloak automatically generate the <code>id</code>.  Also note that we call
+<code>UserModel.setFederationLink()</code> and pass in the ID of the <code>ComponentModel</code> of our provider. This sets a link between
+the provider and the imported user.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When a user storage provider is removed, any user imported by it will also be removed.  This is one of the
+      purposes of calling <code>UserModel.setFederationLink()</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Another thing to note is that if a local user is linked, your storage provider will still be delegated to for methods
+that it implements from the <code>CredentialInputValidator</code> and <code>CredentialInputUpdater</code> interfaces. Returning <code>false</code>
+from a validation or update will just result in Keycloak seeing if it can validate or update using
+local storage.</p>
+</div>
+<div class="paragraph">
+<p>Also notice that we are proxying the local user using the <code>org.keycloak.models.utils.UserModelDelegate</code> class.
+This class is an implementation of <code>UserModel</code>. Every method just delegates to the <code>UserModel</code> it was instantiated with.
+We override the <code>setUsername()</code> method of this delegate class to synchronize automatically with the property file.
+For your providers, you can use this to <em>intercept</em> other methods on the local <code>UserModel</code> to perform synchronization
+with your external store.  For example, get methods could make sure that the local store is in sync. Set methods
+keep the external store in sync with the local one.  One thing to note is that the <code>getId()</code> method should always return
+ the id that was auto generated when you created the user locally.  You should not return a federated id as shown in
+the other non-import examples.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If your provider is implementing the <code>UserRegistrationProvider</code> interface, your <code>removeUser()</code> method does not
+      need to remove the user from local storage.  The runtime will automatically perform this operation.  Also
+      note that <code>removeUser()</code> will be invoked before it is removed from local storage.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_importeduservalidation_interface"><a class="anchor" href="#_importeduservalidation_interface"></a>ImportedUserValidation interface</h4>
+<div class="paragraph">
+<p>If you remember earlier in this chapter, we discussed how querying for a user worked.  Local storage is queried first,
+if the user is found there, then the query ends.  This is a problem for our above implementation as we want
+to proxy the local <code>UserModel</code> so that we can keep usernames in sync.  The User Storage SPI has a callback for whenever
+a linked local user is loaded from the local database.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.keycloak.storage.user</span><span class="o">;</span>
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">ImportedUserValidation</span> <span class="o">{</span>
+    <span class="cm">/**
+     * If this method returns null, then the user in local storage will be removed
+     *
+     * @param realm
+     * @param user
+     * @return null if user no longer valid
+     */</span>
+    <span class="nc">UserModel</span> <span class="nf">validate</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">);</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Whenever a linked local user is loaded, if the user storage provider class implements this interface, then the
+<code>validate()</code> method is called. Here you can proxy the local user passed in as a parameter and return it. That
+new <code>UserModel</code> will be used. You can also optionally do a check to see if the user still exists in the external store.
+If <code>validate()</code> returns <code>null</code>, then the local user will be removed from the database.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_importsynchronization_interface"><a class="anchor" href="#_importsynchronization_interface"></a>ImportSynchronization interface</h4>
+<div class="paragraph">
+<p>With the import strategy you can see that it is possible for the local user copy to get out of sync with
+external storage. For example, maybe a user has been removed from the external store. The User Storage SPI has
+an additional interface you can implement to deal with this, <code>org.keycloak.storage.user.ImportSynchronization</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.keycloak.storage.user</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">ImportSynchronization</span> <span class="o">{</span>
+    <span class="nc">SynchronizationResult</span> <span class="nf">sync</span><span class="o">(</span><span class="nc">KeycloakSessionFactory</span> <span class="n">sessionFactory</span><span class="o">,</span> <span class="nc">String</span> <span class="n">realmId</span><span class="o">,</span> <span class="nc">UserStorageProviderModel</span> <span class="n">model</span><span class="o">);</span>
+    <span class="nc">SynchronizationResult</span> <span class="nf">syncSince</span><span class="o">(</span><span class="nc">Date</span> <span class="n">lastSync</span><span class="o">,</span> <span class="nc">KeycloakSessionFactory</span> <span class="n">sessionFactory</span><span class="o">,</span> <span class="nc">String</span> <span class="n">realmId</span><span class="o">,</span> <span class="nc">UserStorageProviderModel</span> <span class="n">model</span><span class="o">);</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This interface is implemented by the provider factory. Once this interface is implemented by the provider factory, the administration console management page for the provider shows additional options. You can manually force a synchronization by clicking a button. This invokes the <code>ImportSynchronization.sync()</code> method. Also, additional configuration options are displayed that allow you to automatically schedule a synchronization. Automatic synchronizations invoke the <code>syncSince()</code> method.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_user_caches"><a class="anchor" href="#_user_caches"></a>User caches</h3>
+<div class="paragraph">
+<p>When a user object is loaded by ID, username, or email queries it is cached. When a user object is being cached, it iterates through
+the entire <code>UserModel</code> interface and pulls this information to a local in-memory-only cache. In a cluster, this cache
+is still local, but it becomes an invalidation cache. When a user object is modified, it is evicted. This eviction event
+is propagated to the entire cluster so that the other nodes' user cache is also invalidated.</p>
+</div>
+<div class="sect3">
+<h4 id="_managing_the_user_cache"><a class="anchor" href="#_managing_the_user_cache"></a>Managing the user cache</h4>
+<div class="paragraph">
+<p>You can access the user cache by calling <code>KeycloakSession.getProvider(UserCache.class)</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="cm">/**
+ * All these methods effect an entire cluster of Keycloak instances.
+ *
+ * @author &lt;a href="mailto:bill@burkecentral.com"&gt;Bill Burke&lt;/a&gt;
+ * @version $Revision: 1 $
+ */</span>
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UserCache</span> <span class="kd">extends</span> <span class="nc">UserProvider</span> <span class="o">{</span>
+    <span class="cm">/**
+     * Evict user from cache.
+     *
+     * @param user
+     */</span>
+    <span class="kt">void</span> <span class="nf">evict</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">user</span><span class="o">);</span>
+
+    <span class="cm">/**
+     * Evict users of a specific realm
+     *
+     * @param realm
+     */</span>
+    <span class="kt">void</span> <span class="nf">evict</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">);</span>
+
+    <span class="cm">/**
+     * Clear cache entirely.
+     *
+     */</span>
+    <span class="kt">void</span> <span class="nf">clear</span><span class="o">();</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>There are methods for evicting specific users, users contained in a specific realm, or the entire cache.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_onusercache_callback_interface"><a class="anchor" href="#_onusercache_callback_interface"></a>OnUserCache callback interface</h4>
+<div class="paragraph">
+<p>You might want to cache additional information that is specific to your provider implementation. The User Storage SPI
+has a callback whenever a user is cached: <code>org.keycloak.models.cache.OnUserCache</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">interface</span> <span class="nc">OnUserCache</span> <span class="o">{</span>
+    <span class="kt">void</span> <span class="nf">onCache</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">CachedUserModel</span> <span class="n">user</span><span class="o">,</span> <span class="nc">UserModel</span> <span class="n">delegate</span><span class="o">);</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Your provider class should implement this interface if it wants this callback. The <code>UserModel</code> delegate parameter
+is the <code>UserModel</code> instance returned by your provider. The <code>CachedUserModel</code> is an expanded <code>UserModel</code> interface.
+This is the instance that is cached locally in local storage.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">interface</span> <span class="nc">CachedUserModel</span> <span class="kd">extends</span> <span class="nc">UserModel</span> <span class="o">{</span>
+
+    <span class="cm">/**
+     * Invalidates the cache for this user and returns a delegate that represents the actual data provider
+     *
+     * @return
+     */</span>
+    <span class="nc">UserModel</span> <span class="nf">getDelegateForUpdate</span><span class="o">();</span>
+
+    <span class="kt">boolean</span> <span class="nf">isMarkedForEviction</span><span class="o">();</span>
+
+    <span class="cm">/**
+     * Invalidate the cache for this model
+     *
+     */</span>
+    <span class="kt">void</span> <span class="nf">invalidate</span><span class="o">();</span>
+
+    <span class="cm">/**
+     * When was the model was loaded from database.
+     *
+     * @return
+     */</span>
+    <span class="kt">long</span> <span class="nf">getCacheTimestamp</span><span class="o">();</span>
+
+    <span class="cm">/**
+     * Returns a map that contains custom things that are cached along with this model.  You can write to this map.
+     *
+     * @return
+     */</span>
+    <span class="nc">ConcurrentHashMap</span> <span class="nf">getCachedWith</span><span class="o">();</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This <code>CachedUserModel</code> interface allows you to evict the user from the cache and get the provider <code>UserModel</code> instance.
+The <code>getCachedWith()</code> method returns a map that allows you to cache additional information pertaining to the user. For example, credentials are not part of the <code>UserModel</code> interface. If you wanted to cache credentials in memory, you would implement <code>OnUserCache</code> and cache your user&#8217;s credentials using the <code>getCachedWith()</code> method.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cache_policies"><a class="anchor" href="#_cache_policies"></a>Cache policies</h4>
+<div class="paragraph">
+<p>On the administration console management page for your user storage provider, you can specify a unique cache policy.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_leveraging_jakarta_ee"><a class="anchor" href="#_leveraging_jakarta_ee"></a>Leveraging Jakarta EE</h3>
+<div class="paragraph">
+<p>Since version 20, Keycloak relies only on Quarkus. Unlike WildFly, Quarkus is not an Application Server.
+For more detail, see <a href="https://www.keycloak.org/nightly/migration/migrating-to-quarkus#_quarkus_is_not_an_application_server">Migrating to Quarkus distribution</a>.</p>
+</div>
+<div class="paragraph">
+<p>Therefore, the User Storage Providers cannot be packaged within any Jakarta EE component or make it an EJB as was the case when Keycloak ran over WildFly in previous versions.</p>
+</div>
+<div class="paragraph">
+<p>Providers implementations are required to be plain java objects which implement the suitable User Storage SPI interfaces, as was explained in the previous sections. They must be packaged and deployed as stated in the Migration Guide.
+See <a href="https://www.keycloak.org/nightly/migration/migrating-to-quarkus#_migrating_custom_providers">Migrating to Quarkus distribution</a>.</p>
+</div>
+<div class="paragraph">
+<p>You can still implement your custom <code>UserStorageProvider</code> class, which is able to integrate an external database by JPA Entity Manager, as shown in this example:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/keycloak/keycloak-quickstarts/tree/main/extension/user-storage-jpa" class="bare">https://github.com/keycloak/keycloak-quickstarts/tree/main/extension/user-storage-jpa</a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>CDI is not supported.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_rest_management_api"><a class="anchor" href="#_rest_management_api"></a>REST management API</h3>
+<div class="paragraph">
+<p>You can create, remove, and update your user storage provider deployments through the administrator REST API. The User Storage SPI
+is built on top of a generic component interface so you will be using that generic API to manage your providers.</p>
+</div>
+<div class="paragraph">
+<p>The REST Component API lives under your realm admin resource.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>/admin/realms/{realm-name}/components</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>We will only show this REST API interaction with the Java client. Hopefully you can extract how to do this from <code>curl</code> from this API.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">interface</span> <span class="nc">ComponentsResource</span> <span class="o">{</span>
+    <span class="nd">@GET</span>
+    <span class="nd">@Produces</span><span class="o">(</span><span class="nc">MediaType</span><span class="o">.</span><span class="na">APPLICATION_JSON</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">ComponentRepresentation</span><span class="o">&gt;</span> <span class="nf">query</span><span class="o">();</span>
+
+    <span class="nd">@GET</span>
+    <span class="nd">@Produces</span><span class="o">(</span><span class="nc">MediaType</span><span class="o">.</span><span class="na">APPLICATION_JSON</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">ComponentRepresentation</span><span class="o">&gt;</span> <span class="nf">query</span><span class="o">(</span><span class="nd">@QueryParam</span><span class="o">(</span><span class="s">"parent"</span><span class="o">)</span> <span class="nc">String</span> <span class="n">parent</span><span class="o">);</span>
+
+    <span class="nd">@GET</span>
+    <span class="nd">@Produces</span><span class="o">(</span><span class="nc">MediaType</span><span class="o">.</span><span class="na">APPLICATION_JSON</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">ComponentRepresentation</span><span class="o">&gt;</span> <span class="nf">query</span><span class="o">(</span><span class="nd">@QueryParam</span><span class="o">(</span><span class="s">"parent"</span><span class="o">)</span> <span class="nc">String</span> <span class="n">parent</span><span class="o">,</span> <span class="nd">@QueryParam</span><span class="o">(</span><span class="s">"type"</span><span class="o">)</span> <span class="nc">String</span> <span class="n">type</span><span class="o">);</span>
+
+    <span class="nd">@GET</span>
+    <span class="nd">@Produces</span><span class="o">(</span><span class="nc">MediaType</span><span class="o">.</span><span class="na">APPLICATION_JSON</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">ComponentRepresentation</span><span class="o">&gt;</span> <span class="nf">query</span><span class="o">(</span><span class="nd">@QueryParam</span><span class="o">(</span><span class="s">"parent"</span><span class="o">)</span> <span class="nc">String</span> <span class="n">parent</span><span class="o">,</span>
+                                               <span class="nd">@QueryParam</span><span class="o">(</span><span class="s">"type"</span><span class="o">)</span> <span class="nc">String</span> <span class="n">type</span><span class="o">,</span>
+                                               <span class="nd">@QueryParam</span><span class="o">(</span><span class="s">"name"</span><span class="o">)</span> <span class="nc">String</span> <span class="n">name</span><span class="o">);</span>
+
+    <span class="nd">@POST</span>
+    <span class="nd">@Consumes</span><span class="o">(</span><span class="nc">MediaType</span><span class="o">.</span><span class="na">APPLICATION_JSON</span><span class="o">)</span>
+    <span class="nc">Response</span> <span class="nf">add</span><span class="o">(</span><span class="nc">ComponentRepresentation</span> <span class="n">rep</span><span class="o">);</span>
+
+    <span class="nd">@Path</span><span class="o">(</span><span class="s">"{id}"</span><span class="o">)</span>
+    <span class="nc">ComponentResource</span> <span class="nf">component</span><span class="o">(</span><span class="nd">@PathParam</span><span class="o">(</span><span class="s">"id"</span><span class="o">)</span> <span class="nc">String</span> <span class="n">id</span><span class="o">);</span>
+<span class="o">}</span>
+
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">ComponentResource</span> <span class="o">{</span>
+    <span class="nd">@GET</span>
+    <span class="kd">public</span> <span class="nc">ComponentRepresentation</span> <span class="nf">toRepresentation</span><span class="o">();</span>
+
+    <span class="nd">@PUT</span>
+    <span class="nd">@Consumes</span><span class="o">(</span><span class="nc">MediaType</span><span class="o">.</span><span class="na">APPLICATION_JSON</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">update</span><span class="o">(</span><span class="nc">ComponentRepresentation</span> <span class="n">rep</span><span class="o">);</span>
+
+    <span class="nd">@DELETE</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">remove</span><span class="o">();</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To create a user storage provider, you must specify the provider id, a provider type of the string <code>org.keycloak.storage.UserStorageProvider</code>,
+as well as the configuration.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">import</span> <span class="nn">org.keycloak.admin.client.Keycloak</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.keycloak.representations.idm.RealmRepresentation</span><span class="o">;</span>
+<span class="o">...</span>
+
+<span class="nc">Keycloak</span> <span class="n">keycloak</span> <span class="o">=</span> <span class="nc">Keycloak</span><span class="o">.</span><span class="na">getInstance</span><span class="o">(</span>
+    <span class="s">"http://localhost:8080"</span><span class="o">,</span>
+    <span class="s">"master"</span><span class="o">,</span>
+    <span class="s">"admin"</span><span class="o">,</span>
+    <span class="s">"password"</span><span class="o">,</span>
+    <span class="s">"admin-cli"</span><span class="o">);</span>
+<span class="nc">RealmResource</span> <span class="n">realmResource</span> <span class="o">=</span> <span class="n">keycloak</span><span class="o">.</span><span class="na">realm</span><span class="o">(</span><span class="s">"master"</span><span class="o">);</span>
+<span class="nc">RealmRepresentation</span> <span class="n">realm</span> <span class="o">=</span> <span class="n">realmResource</span><span class="o">.</span><span class="na">toRepresentation</span><span class="o">();</span>
+
+<span class="nc">ComponentRepresentation</span> <span class="n">component</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ComponentRepresentation</span><span class="o">();</span>
+<span class="n">component</span><span class="o">.</span><span class="na">setName</span><span class="o">(</span><span class="s">"home"</span><span class="o">);</span>
+<span class="n">component</span><span class="o">.</span><span class="na">setProviderId</span><span class="o">(</span><span class="s">"readonly-property-file"</span><span class="o">);</span>
+<span class="n">component</span><span class="o">.</span><span class="na">setProviderType</span><span class="o">(</span><span class="s">"org.keycloak.storage.UserStorageProvider"</span><span class="o">);</span>
+<span class="n">component</span><span class="o">.</span><span class="na">setParentId</span><span class="o">(</span><span class="n">realm</span><span class="o">.</span><span class="na">getId</span><span class="o">());</span>
+<span class="n">component</span><span class="o">.</span><span class="na">setConfig</span><span class="o">(</span><span class="k">new</span> <span class="nc">MultivaluedHashMap</span><span class="o">());</span>
+<span class="n">component</span><span class="o">.</span><span class="na">getConfig</span><span class="o">().</span><span class="na">putSingle</span><span class="o">(</span><span class="s">"path"</span><span class="o">,</span> <span class="s">"~/users.properties"</span><span class="o">);</span>
+
+<span class="n">realmResource</span><span class="o">.</span><span class="na">components</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">component</span><span class="o">);</span>
+
+<span class="c1">// retrieve a component</span>
+
+<span class="nc">List</span><span class="o">&lt;</span><span class="nc">ComponentRepresentation</span><span class="o">&gt;</span> <span class="n">components</span> <span class="o">=</span> <span class="n">realmResource</span><span class="o">.</span><span class="na">components</span><span class="o">().</span><span class="na">query</span><span class="o">(</span><span class="n">realm</span><span class="o">.</span><span class="na">getId</span><span class="o">(),</span>
+                                                                    <span class="s">"org.keycloak.storage.UserStorageProvider"</span><span class="o">,</span>
+                                                                    <span class="s">"home"</span><span class="o">);</span>
+<span class="n">component</span> <span class="o">=</span> <span class="n">components</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="mi">0</span><span class="o">);</span>
+
+<span class="c1">// Update a component</span>
+
+<span class="n">component</span><span class="o">.</span><span class="na">getConfig</span><span class="o">().</span><span class="na">putSingle</span><span class="o">(</span><span class="s">"path"</span><span class="o">,</span> <span class="s">"~/my-users.properties"</span><span class="o">);</span>
+<span class="n">realmResource</span><span class="o">.</span><span class="na">components</span><span class="o">().</span><span class="na">component</span><span class="o">(</span><span class="n">component</span><span class="o">.</span><span class="na">getId</span><span class="o">()).</span><span class="na">update</span><span class="o">(</span><span class="n">component</span><span class="o">);</span>
+
+<span class="c1">// Remove a component</span>
+
+<span class="n">realmREsource</span><span class="o">.</span><span class="na">components</span><span class="o">().</span><span class="na">component</span><span class="o">(</span><span class="n">component</span><span class="o">.</span><span class="na">getId</span><span class="o">()).</span><span class="na">remove</span><span class="o">();</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_migrating_from_an_earlier_user_federation_spi"><a class="anchor" href="#_migrating_from_an_earlier_user_federation_spi"></a>Migrating from an earlier user federation SPI</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This chapter is only applicable if you have implemented a provider using the earlier (and now removed)
+       User Federation SPI.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In Keycloak version 2.4.0 and earlier there was a User Federation SPI. Red Hat Single Sign-On version 7.0, although unsupported, had
+this earlier SPI available as well. This earlier User Federation SPI has been removed from Keycloak version 2.5.0 and Red Hat Single Sign-On version 7.1.
+However, if you have written a provider with this earlier SPI, this chapter discusses some strategies you can use to port it.</p>
+</div>
+<div class="sect3">
+<h4 id="_import_versus_non_import"><a class="anchor" href="#_import_versus_non_import"></a>Import versus non-import</h4>
+<div class="paragraph">
+<p>The earlier User Federation SPI required you to create a local copy of a user in the Keycloak&#8217;s database
+and import information from your external store to the local copy. However, this is no longer a requirement. You can still
+port your earlier provider as-is, but you should consider whether a non-import strategy might be a better approach.</p>
+</div>
+<div class="paragraph">
+<p>Advantages of the import strategy:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Keycloak basically becomes a persistence user cache for your external store. Once the user is imported
+you&#8217;ll no longer hit the external store, thus taking load off of it.</p>
+</li>
+<li>
+<p>If you are moving to Keycloak as your official user store and deprecating the earlier external store, you
+can slowly migrate applications to use Keycloak. When all applications have been migrated, unlink the
+imported user, and retire the earlier legacy external store.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>There are some obvious disadvantages though to using an import strategy:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Looking up a user for the first time will require multiple updates to Keycloak database. This can
+be a big performance loss under load and put a lot of strain on the Keycloak database. The user federated
+storage approach will only store extra data as needed and might never be used depending on the capabilities of your external store.</p>
+</li>
+<li>
+<p>With the import approach, you have to keep local Keycloak storage and external storage in sync. The User Storage SPI
+has capability interfaces that you can implement to support synchronization, but this can quickly become painful and messy.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_userfederationprovider_versus_userstorageprovider"><a class="anchor" href="#_userfederationprovider_versus_userstorageprovider"></a>UserFederationProvider versus UserStorageProvider</h4>
+<div class="paragraph">
+<p>The first thing to notice is that <code>UserFederationProvider</code> was a complete interface. You implemented every method in this interface. However, <code>UserStorageProvider</code> has instead broken up this interface into multiple capability interfaces that you implement as needed.</p>
+</div>
+<div class="paragraph">
+<p><code>UserFederationProvider.getUserByUsername()</code> and <code>getUserByEmail()</code> have exact equivalents in the new SPI. The difference between the two is how you import. If you are going to continue with an import strategy, you no longer call <code>KeycloakSession.userStorage().addUser()</code> to create the user locally. Instead you call <code>KeycloakSession.userLocalStorage().addUser()</code>.
+The <code>userStorage()</code> method no longer exists.</p>
+</div>
+<div class="paragraph">
+<p>The <code>UserFederationProvider.validateAndProxy()</code> method has been moved to an optional capability interface, <code>ImportedUserValidation</code>.
+You want to implement this interface if you are porting your earlier provider as-is.
+Also note that in the earlier SPI, this method was called every time the user was accessed, even if the local user is in the cache.
+In the later SPI, this method is only called when the local user is loaded from local storage. If the local user is cached,
+then the <code>ImportedUserValidation.validate()</code> method is not called at all.</p>
+</div>
+<div class="paragraph">
+<p>The <code>UserFederationProvider.isValid()</code> method no longer exists in the later SPI.</p>
+</div>
+<div class="paragraph">
+<p>The <code>UserFederationProvider</code> methods <code>synchronizeRegistrations()</code>, <code>registerUser()</code>, and <code>removeUser()</code> have been
+moved to the <code>UserRegistrationProvider</code> capability interface. This new interface is optional to implement so if your
+provider does not support creating and removing users, you don&#8217;t have to implement it. If your earlier provider had switch
+to toggle support for registering new users, this is supported in the new SPI, returning <code>null</code> from
+<code>UserRegistrationProvider.addUser()</code> if the provider doesn&#8217;t support adding users.</p>
+</div>
+<div class="paragraph">
+<p>The earlier <code>UserFederationProvider</code> methods centered around credentials are now encapsulated in the <code>CredentialInputValidator</code>
+and <code>CredentialInputUpdater</code> interfaces, which are also optional to implement depending on if you support validating or
+updating credentials.  Credential management used to exist in <code>UserModel</code> methods. These also have been moved to the
+<code>CredentialInputValidator</code> and <code>CredentialInputUpdater</code> interfaces.
+One thing to note that if you do not implement the <code>CredentialInputUpdater</code> interface, then
+any credentials provided by your provider can be overridden locally in Keycloak storage. So if you want
+your credentials to be read-only, implement the <code>CredentialInputUpdater.updateCredential()</code> method and
+return a <code>ReadOnlyException</code>.</p>
+</div>
+<div class="paragraph">
+<p>The <code>UserFederationProvider</code> query methods such as <code>searchByAttributes()</code> and <code>getGroupMembers()</code> are now encapsulated
+in an optional interface <code>UserQueryProvider</code>. If you do not implement this interface, then users will not be viewable
+in the admin console.  You&#8217;ll still be able to log in though.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_userfederationproviderfactory_versus_userstorageproviderfactory"><a class="anchor" href="#_userfederationproviderfactory_versus_userstorageproviderfactory"></a>UserFederationProviderFactory versus UserStorageProviderFactory</h4>
+<div class="paragraph">
+<p>The synchronization methods in the earlier SPI are now encapsulated within an optional <code>ImportSynchronization</code> interface.
+If you have implemented synchronization logic, then have your new <code>UserStorageProviderFactory</code> implement the
+<code>ImportSynchronization</code> interface.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_upgrading_to_a_new_model"><a class="anchor" href="#_upgrading_to_a_new_model"></a>Upgrading to a new model</h4>
+<div class="paragraph">
+<p>The User Storage SPI instances are stored in a different set of relational tables. Keycloak
+automatically runs a migration script. If any earlier User Federation providers are deployed for a realm, they are converted
+to the later storage model as is, including the <code>id</code> of the data. This migration will only happen if a User Storage provider exists
+with the same provider ID (i.e., "ldap", "kerberos") as the earlier User Federation provider.</p>
+</div>
+<div class="paragraph">
+<p>So, knowing this there are different approaches you can take.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>You can remove the earlier provider in your earlier Keycloak deployment. This will remove the local linked copies
+of all users you imported.  Then, when you upgrade Keycloak, just deploy and configure your new provider for your realm.</p>
+</li>
+<li>
+<p>The second option is to write your new provider making sure it has the same provider ID: <code>UserStorageProviderFactory.getId()</code>.
+Make sure this provider is deployed to the server.  Boot the server, and have
+the built-in migration script convert from the earlier data model to the later data model. In this case all your earlier linked imported
+users will work and be the same.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>If you have decided to get rid of the import strategy and rewrite your User Storage provider, we suggest that you remove the earlier provider
+before upgrading Keycloak. This will remove linked local imported copies of any user you imported.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="stream-based-interfaces"><a class="anchor" href="#stream-based-interfaces"></a>Stream-based interfaces</h3>
+<div class="paragraph">
+<p>Many of the user storage interfaces in Keycloak contain query methods that can return potentially large sets of objects,
+which might lead to significant impacts in terms of memory consumption and processing time. This is especially true when only
+a small subset of the objects' internal state is used in the query method&#8217;s logic.</p>
+</div>
+<div class="paragraph">
+<p>To provide developers with a more efficient alternative to process large data sets in these query methods, a <code>Streams</code>
+sub-interface has been added to user storage interfaces. These <code>Streams</code> sub-interfaces replace the original collection-based
+methods in the super-interfaces with stream-based variants, making the collection-based methods default. The default implementation
+of a collection-based query method invokes its <code>Stream</code> counterpart and collects the result into the proper collection type.</p>
+</div>
+<div class="paragraph">
+<p>The <code>Streams</code> sub-interfaces allow for implementations to focus on the stream-based approach for processing sets of data and
+benefit from the potential memory and performance optimizations of that approach. The interfaces that offer a <code>Streams</code>
+sub-interface to be implemented include a few <em><a href="#provider-capability-interfaces">capability interfaces</a></em>, all interfaces in the <code>org.keycloak.storage.federated</code>
+package and a few others that might be implemented depending on the scope of the custom storage implementation.</p>
+</div>
+<div class="paragraph">
+<p>See this list of the interfaces that offer a <code>Streams</code> sub-interface to developers.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Classes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.credential</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CredentialInputUpdater</code>(*), <code>UserCredentialStore</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.models</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GroupModel</code>, <code>RoleMapperModel</code>, <code>UserCredentialManager</code>, <code>UserModel</code>, <code>UserProvider</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.models.cache</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CachedUserModel</code>, <code>UserCache</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.federated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">All interfaces</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.keycloak.storage.user</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UserQueryProvider</code>(*)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>(*) indicates the interface is a <em><a href="#provider-capability-interfaces">capability interface</a></em></p>
+</div>
+<div class="paragraph">
+<p>Custom user storage implementation that want to benefit from the streams approach should simply implement the <code>Streams</code>
+sub-interfaces instead of the original interfaces. For example, the following code uses the <code>Streams</code> variant of the <code>UserQueryProvider</code>
+interface:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">class</span> <span class="nc">CustomQueryProvider</span> <span class="kd">extends</span> <span class="nc">UserQueryProvider</span><span class="o">.</span><span class="na">Streams</span> <span class="o">{</span>
+<span class="o">...</span>
+    <span class="nd">@Override</span>
+    <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">UserModel</span><span class="o">&gt;</span> <span class="nf">getUsersStream</span><span class="o">(</span><span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">firstResult</span><span class="o">,</span> <span class="nc">Integer</span> <span class="n">maxResults</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// custom logic here</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">UserModel</span><span class="o">&gt;</span> <span class="nf">searchForUserStream</span><span class="o">(</span><span class="nc">String</span> <span class="n">search</span><span class="o">,</span> <span class="nc">RealmModel</span> <span class="n">realm</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// custom logic here</span>
+    <span class="o">}</span>
+<span class="o">...</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/extensions/user-storage-spi.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

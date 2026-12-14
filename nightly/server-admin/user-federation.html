@@ -1,0 +1,1039 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Using external storage - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Using external storage">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Federate users from external storage including LDAP, Active Directory, and SSSD.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/user-federation">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/user-federation">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Using external storage</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/user-federation" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Using external storage</h1>
+                    <span class="text-muted">Federate users from external storage including LDAP, Active Directory, and SSSD.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div id="user-storage-federation" class="paragraph">
+<p>Organizations can have databases containing information, passwords, and other credentials. Typically, you cannot migrate existing data storage to a Keycloak deployment so Keycloak can federate existing external user databases. Keycloak supports LDAP and Active Directory, but you can also code extensions for any custom user database by using the Keycloak User Storage SPI.</p>
+</div>
+<div class="paragraph">
+<p>When a user attempts to log in, Keycloak examines that user&#8217;s storage to find that user. If Keycloak does not find the user, Keycloak iterates over each User Storage provider for the realm until it finds a match. Data from the external data storage then maps into a standard user model the Keycloak runtime consumes. This user model then maps to OIDC token claims and SAML assertion attributes.</p>
+</div>
+<div class="paragraph">
+<p>External user databases rarely have the data necessary to support all the features of Keycloak, so the User Storage Provider can opt to store items locally in Keycloak user data storage. Providers can import users locally and sync periodically with external data storage. This approach depends on the capabilities of the provider and the configuration of the provider.  For example, your external user data storage may not support OTP. The OTP can be handled and stored by Keycloak, depending on the provider.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_adding_a_provider"><a class="anchor" href="#_adding_a_provider"></a>Adding a provider</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To add a storage provider, perform the following procedure:</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>User Federation</strong> in the menu.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/user-federation.png" alt="User federation">
+</div>
+<div class="title">Figure 1. User federation</div>
+</div>
+</li>
+<li>
+<p>Choose to add a <strong>Kerberos</strong> or <strong>LDAP</strong> provider</p>
+<div class="paragraph">
+<p>Keycloak brings you to that provider&#8217;s configuration page.</p>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_dealing_with_provider_failures"><a class="anchor" href="#_dealing_with_provider_failures"></a>Dealing with provider failures</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If a User Storage Provider fails, you may not be able to log in and view users in the Admin Console. Keycloak does not detect failures when using a Storage Provider to look up a user, so it cancels the invocation. If you have a Storage Provider with a high priority that fails during user lookup, the login or user query fails with an exception and will not fail over to the next configured provider.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak searches the local Keycloak user database first to resolve users before any LDAP or custom User Storage Provider. Consider creating an administrator account stored in the local Keycloak user database in case of problems connecting to your LDAP and back ends.</p>
+</div>
+<div class="paragraph">
+<p>Each LDAP and custom User Storage Provider has an <code>enable</code> toggle on its Admin Console page. Disabling the User Storage Provider skips the provider when performing queries, so you can view and log in with user accounts in a different provider with lower priority. If your provider uses an <code>import</code> strategy and is disabled, imported users are still available for lookup in read-only mode.</p>
+</div>
+<div class="paragraph">
+<p>When a Storage Provider lookup fails, Keycloak does not fail over because user databases often have duplicate usernames or duplicate emails between them. Duplicate usernames and emails can cause problems because the user loads from one external data store when the admin expects them to load from another data store.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ldap"><a class="anchor" href="#_ldap"></a>Lightweight Directory Access Protocol (LDAP) and Active Directory</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak includes an LDAP/AD provider. You can federate multiple different LDAP servers in one Keycloak realm and map LDAP user attributes into the Keycloak common user model.</p>
+</div>
+<div class="paragraph">
+<p>By default, Keycloak maps the username, email, first name, and last name of the user account, but you can also configure additional <a href="#_ldap_mappers">mappings</a>. Keycloak&#8217;s LDAP/AD provider supports password validation using LDAP/AD protocols and storage, edit, and synchronization modes.</p>
+</div>
+<div class="sect2">
+<h3 id="_configuring_federated_ldap_storage"><a class="anchor" href="#_configuring_federated_ldap_storage"></a>Configuring federated LDAP storage</h3>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>User Federation</strong> in the menu.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/user-federation.png" alt="User federation">
+</div>
+<div class="title">Figure 2. User federation</div>
+</div>
+</li>
+<li>
+<p>Click <strong>Add LDAP providers</strong>.</p>
+<div class="paragraph">
+<p>Keycloak brings you to the LDAP configuration page.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/user-fed-ldap.png" alt="User federation">
+</div>
+<div class="title">Figure 3. Add LDAP provider</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_storage_mode"><a class="anchor" href="#_storage_mode"></a>Storage mode</h3>
+<div class="paragraph">
+<p>Keycloak imports users from LDAP into the local Keycloak user database. This copy of the user database synchronizes on-demand or through a periodic background task. An exception exists for synchronizing passwords. Keycloak never imports passwords. Password validation always occurs on the LDAP server.</p>
+</div>
+<div class="paragraph">
+<p>The advantage of synchronization is that all Keycloak features work efficiently because any required extra per-user data is stored locally. The disadvantage is that each time Keycloak queries a specific user for the first time, Keycloak performs a corresponding database insert. Also, when imported users are returned as part of a search operation, a corresponding LDAP search is performed for each one to check if the user still exists in LDAP and do some basic validation.</p>
+</div>
+<div class="paragraph">
+<p>You can synchronize the import with your LDAP server. Import synchronization is unnecessary when LDAP mappers always read particular attributes from the LDAP rather than the database.</p>
+</div>
+<div class="paragraph">
+<p>You can use LDAP with Keycloak without importing users into the Keycloak user database. The LDAP server backs up the common user model that the Keycloak runtime uses. If LDAP does not support data that a Keycloak feature requires, that feature will not work. The advantage of this approach is that you do not have the resource usage of importing and synchronizing copies of LDAP users into the Keycloak user database.</p>
+</div>
+<div class="paragraph">
+<p>The <strong>Import Users</strong> switch on the LDAP configuration page controls this storage mode. To import users, toggle this switch to <strong>ON</strong>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If you disable <strong>Import Users</strong>, you cannot save user profile attributes into the Keycloak database. Also, you cannot save metadata except for user profile metadata mapped to the LDAP. This metadata can include role mappings, group mappings, and other metadata based on the LDAP mappers' configuration.</p>
+</div>
+<div class="paragraph">
+<p>When you attempt to change the non-LDAP mapped user data, the user update is not possible. For example, you cannot disable the LDAP mapped user unless the user&#8217;s <code>enabled</code> flag maps to an LDAP attribute.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When working with imported users, Keycloak performs a LDAP search when the user is queried to validate the user and decorate it so that the configured mappers work properly. This means that extra care must be taken when performing unfiltered user searches that may fetch a big number of users as a LDAP search will be issued for every imported user that is found, possibly affecting the performance in a negative way.</p>
+</div>
+<div class="paragraph">
+<p>Operations that fetch a single user (for example during login) are usually cached and should not be impacted by this extra LDAP search that is performed when the user is fetched for the first time.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_edit_mode"><a class="anchor" href="#_edit_mode"></a>Edit mode</h3>
+<div class="paragraph">
+<p>Users and admins can modify user metadata, users through the <a href="https://www.keycloak.org/nightly/server-admin/account-console#account-service">Account Console</a>
+, and administrators through the Admin Console. The <code>Edit Mode</code> configuration on the LDAP configuration page defines the user&#8217;s LDAP update privileges.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">READ_ONLY</dt>
+<dd>
+<p>You cannot change the username, LDAP metadata, or attributes mapped from LDAP, such as email, first name, and last name. Password updates are not supported.
+When <strong>Import Users</strong> is enabled, you can add, update, and remove local profile attributes that neither the LDAP provider nor its mappers manage, subject to <a href="https://www.keycloak.org/nightly/server-admin/managing-users#user-profile">User Profile</a>
+ permissions and validation.
+Email also remains read-only when an LDAP mapper manages its verification status.</p>
+</dd>
+<dt class="hdlist1">WRITABLE</dt>
+<dd>
+<p>You can change the username, email, first name, last name, and other mapped attributes and passwords and synchronize them automatically with the LDAP store.</p>
+</dd>
+<dt class="hdlist1">UNSYNCED</dt>
+<dd>
+<p>Keycloak stores changes to the username, email, first name, last name, and passwords in Keycloak local storage, so the administrator must synchronize this data back to LDAP. In this mode, Keycloak deployments can update user metadata on read-only LDAP servers. This option also applies when importing users from LDAP into the local Keycloak user database.</p>
+</dd>
+</dl>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When Keycloak creates the LDAP provider, Keycloak also creates a set of initial <a href="#_ldap_mappers">LDAP mappers</a>. Keycloak configures these mappers based on a combination of the <strong>Vendor</strong>, <strong>Edit Mode</strong>, and <strong>Import Users</strong> switches. For example, when edit mode is UNSYNCED, Keycloak configures the mappers to read a particular user attribute from the database and not from the LDAP server. However, if you later change the edit mode, the mapper&#8217;s configuration does not change because it is impossible to detect if the configuration changes changed in UNSYNCED mode. Decide the <strong>Edit Mode</strong> when creating the LDAP provider. This note applies to <strong>Import Users</strong> switch also.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_other_configuration_options"><a class="anchor" href="#_other_configuration_options"></a>Other configuration options</h3>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Console Display Name</dt>
+<dd>
+<p>The name of the provider to display in the admin console.</p>
+</dd>
+<dt class="hdlist1">Priority</dt>
+<dd>
+<p>The priority of the provider when looking up users or adding a user.</p>
+</dd>
+<dt class="hdlist1">Sync Registrations</dt>
+<dd>
+<p>Toggle this switch to <strong>ON</strong> if you want new users created by Keycloak added to LDAP.</p>
+</dd>
+<dt class="hdlist1">Allow Kerberos authentication</dt>
+<dd>
+<p>Enable Kerberos/SPNEGO authentication in the realm with user data provisioned from LDAP. For more information, see the <a href="https://www.keycloak.org/nightly/server-admin/authentication#_kerberos">Kerberos section</a>
+.</p>
+</dd>
+<dt class="hdlist1">Remove invalid users during searches</dt>
+<dd>
+<p>Remove users from the local database if they are not available from the user storage when executing searches. If this is true, users no longer available from their corresponding user storage will be deleted from the local database whenever trying to look up users. If false, then users previously imported from the user storage will be kept in the local database, as read-only and disabled, even if that user is no longer available from the user storage. For example, user was deleted directly from LDAP or the <code>Users DN</code> is invalid. Note that this behavior will only happen when the user is not yet cached.</p>
+</dd>
+<dt class="hdlist1">Relative User Creation DN</dt>
+<dd>
+<p>Relative DN from the <code>Users DN</code> where new users will be created. This allows users to be created in a sub-DN of the parent <code>Users DN</code> when using a <code>subtree</code> search scope. For example, if the <code>Users DN</code> is set to <code>ou=people,dc=myorg,dc=com</code> and the <code>Relative User Creation DN</code> is set to <code>ou=engineering</code>, users will be fetched from the <code>Users DN</code> and all sub-DNs, but new users will be stored in <code>ou=engineering,ou=people,dc=myorg,dc=com</code>. In other words, Keycloak concatenates the <code>Relative User Creation DN</code> with the <code>Users DN</code> (a comma is added automatically when concatenating the DNs) and uses this resulting DN to store users</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>A similar property is also available in the group and role mappers, allowing groups and roles to be added to a sub-DN of the base DN that is used to search for the groups/roles.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Other options</dt>
+<dd>
+<p>Hover the mouse pointer over the tooltips in the Admin Console to see more details about these options.</p>
+</dd>
+</dl>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_connecting_to_ldap_over_ssl"><a class="anchor" href="#_connecting_to_ldap_over_ssl"></a>Connecting to LDAP over SSL</h3>
+<div class="paragraph">
+<p>When you configure a secure connection URL to your LDAP store (for example,<code>ldaps://myhost.com:636</code>), Keycloak uses SSL to communicate with the LDAP server. Configure a truststore on the Keycloak server side so that Keycloak can trust the SSL connection to LDAP - see <a href="https://www.keycloak.org/server/keycloak-truststore">Configuring a Truststore</a> guide.</p>
+</div>
+<div class="paragraph">
+<p>The <code>Use Truststore SPI</code> configuration property is deprecated.  It should normally be left as <code>Always</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_connecting_to_multiple_ldap_servers_for_failover"><a class="anchor" href="#_connecting_to_multiple_ldap_servers_for_failover"></a>Connecting to multiple LDAP servers for failover</h3>
+<div class="paragraph">
+<p>You can configure multiple LDAP server URLs for failover by entering them as a <strong>space-separated</strong> list in the <strong>Connection URL</strong> field. For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>ldap://server1:389 ldap://server2:389</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or for SSL connections:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>ldaps://server1:636 ldaps://server2:636</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When multiple URLs are configured, the underlying Java JNDI provider tries each URL in order from left to right. If a connection to the first URL fails, it tries the next URL, and so on until a connection succeeds. This is a sequential failover mechanism, not load balancing — the first reachable server is always used.</p>
+</div>
+<div class="paragraph">
+<p>Failover occurs at connection creation time. If a server becomes unreachable after a connection has been established, the current operation may fail, but subsequent operations create new connections and go through the failover list again.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>All configured LDAP servers must be <strong>replicas of the same directory</strong> (for example, Active Directory domain controllers in the same domain, or replicated OpenLDAP instances). Each LDAP entry must have the same unique identifier (such as <code>entryUUID</code> or <code>objectGUID</code>) across all servers. If the servers are independent instances loaded with the same data, each server generates its own unique identifiers, which will cause synchronization and authentication failures when failover switches to a different server.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>URLs must be separated by <strong>spaces only</strong>. Do not use commas as separators:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ldap://server1,ldap://server2</code> results in a connection error.</p>
+</li>
+<li>
+<p><code>ldap://server1, ldap://server2</code> (comma followed by a space) silently discards the first URL due to the trailing comma, leaving you with no failover and no warning.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <strong>Connection Timeout</strong> setting controls how long Keycloak waits for a TCP connection to each URL before trying the next one. The default is 5000 milliseconds (5 seconds). If a server is unreachable (for example, due to a network partition or a firewall silently dropping packets), the full timeout is spent on each unreachable URL before failover proceeds. Adjust this value based on your network environment to balance between fast failover and tolerance for slow connections.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If a server is cleanly stopped (the port is closed), the connection is refused immediately and failover to the next URL occurs with no noticeable delay.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_synchronizing_ldap_users_to_keycloak"><a class="anchor" href="#_synchronizing_ldap_users_to_keycloak"></a>Synchronizing LDAP users to Keycloak</h3>
+<div class="paragraph">
+<p>If you set the <strong>Import Users</strong> option, the LDAP Provider handles importing LDAP users into the Keycloak local database. The first time a user logs in or is returned as part of a user query (e.g. using the search field in the admin console), the LDAP provider imports the LDAP user into the Keycloak database. During authentication, the LDAP password is validated.</p>
+</div>
+<div class="paragraph">
+<p>By default, Keycloak does not support the username and email attributes with case-sensitive values when storing users to the local database. The value for these attributes will be stored in lower-case in the local database.
+However, if the <strong>Import Users</strong> option is disabled, Keycloak will not lower-case the username and email attributes when querying users from LDAP.
+This behavior allows you to use case-sensitive usernames and emails when <strong>Import Users</strong> is disabled. Note that this behavior applies only to username and email attributes. Other attributes remain case-sensitive.</p>
+</div>
+<div class="paragraph">
+<p>It is recommended to not use case-sensitive usernames and emails when using LDAP with Keycloak, as some features in Keycloak may not work correctly with case-sensitive usernames and emails.</p>
+</div>
+<div class="paragraph">
+<p>If you want to sync all LDAP users into the Keycloak database, configure and enable the <strong>Sync Settings</strong> on the LDAP provider configuration page.</p>
+</div>
+<div class="paragraph">
+<p>Two types of synchronization exist:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Periodic Full sync</dt>
+<dd>
+<p>This type synchronizes all LDAP users into the Keycloak database. The LDAP users already in Keycloak, but different in LDAP, directly update in the Keycloak database.</p>
+</dd>
+<dt class="hdlist1">Periodic Changed users sync</dt>
+<dd>
+<p>When synchronizing, Keycloak creates or updates users created or updated after the last sync only.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>The best way to synchronize is to click <strong>Synchronize all users</strong> when you first create the LDAP provider, then set up periodic synchronization of changed users.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ldap_mappers"><a class="anchor" href="#_ldap_mappers"></a>LDAP mappers</h3>
+<div class="paragraph">
+<p>LDAP mappers are <code>listeners</code> triggered by the LDAP Provider. They provide another extension point to LDAP integration. LDAP mappers are triggered when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Users log in by using LDAP.</p>
+</li>
+<li>
+<p>Users initially register.</p>
+</li>
+<li>
+<p>The Admin Console queries a user.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When you create an LDAP Federation provider, Keycloak automatically provides a set of <code>mappers</code> for this provider. This set is changeable by users, who can also develop mappers or update/delete existing ones.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">User Attribute Mapper</dt>
+<dd>
+<p>This mapper specifies which LDAP attribute maps to the attribute of the Keycloak user. For example, you can configure the <code>mail</code> LDAP attribute to the <code>email</code> attribute in the Keycloak database. For this mapper implementation, a one-to-one mapping always exists.</p>
+</dd>
+<dt class="hdlist1">FullName Mapper</dt>
+<dd>
+<p>This mapper specifies the full name of the user. Keycloak saves the name in an LDAP attribute (usually <code>cn</code>) and maps the name to the <code>firstName</code> and <code>lastname</code> attributes in the Keycloak database. Having <code>cn</code> to contain the full name of the user is common for LDAP deployments.</p>
+</dd>
+</dl>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When you register new users in Keycloak and <code>Sync Registrations</code> is ON for the LDAP provider, the fullName mapper permits falling back to the username. This fallback is  useful when using Microsoft Active Directory (MSAD). The common setup for MSAD is to configure the <code>cn</code> LDAP attribute as fullName and, at the same time, use the <code>cn</code> LDAP attribute as the <code>RDN LDAP Attribute</code> in the LDAP provider configuration. With this setup, Keycloak falls back to the username. For example, if you create Keycloak user "john123" and leave firstName and lastName empty, then the fullname mapper saves "john123" as the value of the <code>cn</code> in LDAP. When you enter "John Doe" for firstName and lastName later, the fullname mapper updates LDAP <code>cn</code> to the "John Doe" value as falling back to the username is unnecessary.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Hardcoded Attribute Mapper</dt>
+<dd>
+<p>This mapper adds a hardcoded attribute value to each Keycloak user linked with LDAP. This mapper can also force values for the <code>enabled</code> or <code>emailVerified</code> user properties.</p>
+</dd>
+<dt class="hdlist1">Role Mapper</dt>
+<dd>
+<p>This mapper configures role mappings from LDAP into Keycloak role mappings. A single role mapper can map LDAP roles (usually groups from a particular branch of the LDAP tree) into roles corresponding to a specified client&#8217;s realm roles or client roles. You can configure more Role mappers for the same LDAP provider. For example, you can specify that role mappings from groups under <code>ou=main,dc=example,dc=org</code> map to realm role mappings, and role mappings from groups under <code>ou=finance,dc=example,dc=org</code> map to client role mappings of client <code>finance</code>.</p>
+</dd>
+<dt class="hdlist1">Hardcoded Role Mapper</dt>
+<dd>
+<p>This mapper grants a specified Keycloak role to each Keycloak user from the LDAP provider.</p>
+</dd>
+<dt class="hdlist1">Group Mapper</dt>
+<dd>
+<p>This mapper maps LDAP groups from a branch of an LDAP tree into groups within Keycloak. This mapper also propagates user-group mappings from LDAP into user-group mappings in Keycloak.</p>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The <code>LOAD_GROUPS_BY_MEMBER_ATTRIBUTE_RECURSIVELY</code> value of the <strong>User Groups Retrieve Strategy</strong> option is available only for Microsoft Active Directory. It uses the <code>LDAP_MATCHING_RULE_IN_CHAIN</code> extension to resolve nested group memberships. Active Directory evaluates the <code>member</code> and <code>memberOf</code> attributes of the user and group objects when processing these queries, so the LDAP bind account configured for the provider must have permission to read these attributes on both the user and the group objects (e.g. <code>Read all properties</code> on the relevant user and group `OU`s). If the bind account lacks this permission, Active Directory does not return an error, but the group memberships, including the members of nested groups, might not be retrieved or displayed in Keycloak.</p>
+</div>
+<div class="paragraph">
+<p>The same applies to the <code>LOAD_ROLES_BY_MEMBER_ATTRIBUTE_RECURSIVELY</code> strategy of the Role Mapper.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</dd>
+</dl>
+</div>
+<div id="_msad_mapper" class="dlist">
+<dl>
+<dt class="hdlist1">MSAD User Account Mapper</dt>
+<dd>
+<p>This mapper is specific to Microsoft Active Directory (MSAD). It can integrate the MSAD user account state into the Keycloak account state, such as enabled account or  expired password. This mapper uses the <code>userAccountControl</code>, and <code>pwdLastSet</code> LDAP attributes, specific to MSAD and are not the LDAP standard. For example, if the value of <code>pwdLastSet</code> is <code>0</code>, the Keycloak user must update their password. The result is an UPDATE_PASSWORD required action added to the user. If the value of  <code>userAccountControl</code> is <code>514</code> (disabled account), the Keycloak user is disabled.</p>
+</dd>
+<dt class="hdlist1">Certificate Mapper</dt>
+<dd>
+<p>This mapper maps X.509 certificates. Keycloak uses it in conjunction with X.509 authentication and <code>Full certificate in PEM format</code> as an identity source. This mapper behaves similarly to the <code>User Attribute Mapper</code>, but Keycloak can filter for an LDAP attribute storing a PEM or DER format certificate. Enable <code>Always Read Value From LDAP</code> with this mapper.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>User Attribute mappers that map basic Keycloak user attributes, such as username, firstname, lastname, and email, to corresponding LDAP attributes. You can extend these and provide your own additional attribute mappings. The Admin Console provides tooltips to help with configuring the corresponding mappers.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ldap_password_hashing"><a class="anchor" href="#_ldap_password_hashing"></a>Password hashing</h3>
+<div class="paragraph">
+<p>When Keycloak updates a password, Keycloak sends the password in plain-text format. This action is different from updating the password in the built-in Keycloak database, where Keycloak hashes and salts the password before sending it to the database. For LDAP, Keycloak relies on the LDAP server to hash and salt the password.</p>
+</div>
+<div class="paragraph">
+<p>By default, LDAP servers such as MSAD, RHDS, or FreeIPA hash and salt passwords. Other LDAP servers such as OpenLDAP store the passwords in plain-text unless you use the <em>LDAPv3 Password Modify Extended Operation</em> as described in <a href="https://datatracker.ietf.org/doc/html/rfc5280#section-4.2.1.3">RFC 3062</a>. Enable the LDAPv3 Password Modify Extended Operation in the LDAP configuration page. See the documentation of your LDAP server for more details. <a href="https://directory.apache.org/apacheds/advanced-ug/4.1.1.4-ss-password-hash.html">Configure ApacheDS to hash and salt passwords automatically</a> by enabling the passwordHashing interceptor.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+Always verify that user passwords are properly hashed and not stored as plaintext by inspecting a changed
+directory entry using <code>ldapsearch</code> and base64 decode the <code>userPassword</code> attribute value.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ldap_password_policy"><a class="anchor" href="#_ldap_password_policy"></a>Enabling password change after reset</h3>
+<div class="paragraph">
+<p>You can force users to change their password after an administrator resets their password. This feature is useful for
+security reasons because it prevents users from using the temporary password set by the administrator for a long time.</p>
+</div>
+<div class="paragraph">
+<p>For that, enable the <code>Enable LDAP password policy</code> setting so that a <code>UPDATE_PASSWORD</code> required action will be added to
+the user whenever the LDAP server indicates that the user must update their password.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak is usually configured to connect to the LDAP server using an administrator account even when users are
+updating their password. In this case, some LDAP servers, if not configured properly, will always force a password change
+after the user changes their password because the LDAP server will see that the password was changed by an administrator
+account and not by the user itself.</p>
+</div>
+<div class="paragraph">
+<p>When enabling this feature, make sure your LDAP server is configured to not force users to change their password a
+second time after the user changes their password. Not doing so might cause a password change loop where the user is
+forced to change their password every time they log in.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>This capability is based on <a href="https://datatracker.ietf.org/doc/html/draft-behera-ldap-password-policy-11">Password Policy for LDAP Directories (IETF draft-behera-ldap-password-policy)</a>.
+For Microsoft Active Directory, use the <a href="#_msad_mapper">MSAD User Account Mapper</a> instead.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ldap_connection_pool"><a class="anchor" href="#_ldap_connection_pool"></a>Configuring the connection pool</h3>
+<div class="paragraph">
+<p>For more efficiency when managing LDAP connections and to improve performance when handling multiple connections, you can
+enable connection pooling. By doing that, when a connection is closed, it will be returned to the pool for future use therefore
+reducing the cost of creating new connections all the time.</p>
+</div>
+<div class="paragraph">
+<p>The LDAP connection pool configuration is configured using the following system properties:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.pool.authentication</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of space-separated authentication types of connections that may be pooled. Valid types are "none", "simple", and "DIGEST-MD5"</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.pool.initsize</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The string representation of an integer that represents the number of connections per connection identity to create when initially creating a connection for the identity</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.pool.maxsize</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The string representation of an integer that represents the maximum number of connections per connection identity that can be maintained concurrently. Note setting this value too low may cause contention in obtaining LDAP connections. See also <code>com.sun.jndi.ldap.connect.timeout</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.pool.prefsize</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The string representation of an integer that represents the preferred number of connections per connection identity that should be maintained concurrently</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.pool.timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The string representation of an integer that represents the number of milliseconds that an idle connection may remain in the pool without being closed and removed from the pool</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.pool.protocol</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of space-separated protocol types of connections that may be pooled. Valid types are "plain" and "ssl"</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.pool.debug</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A string that indicates the level of debug output to produce. Valid values are "fine" (trace connection creation and removal) and "all" (all debugging information)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.sun.jndi.ldap.connect.timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The string representation of an integer that represents how long in milliseconds obtaining a connection should take. This is also applicable to wait times due to connection pool contention. Effectively defaults to 5000.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>By default, connection pooling is enabled for both <code>plain</code> and <code>ssl</code> protocols.</p>
+</div>
+<div class="paragraph">
+<p>For more details, see the <a href="https://docs.oracle.com/javase/jndi/tutorial/ldap/connect/config.html">Java LDAP Connection Pooling Configuration</a> documentation.</p>
+</div>
+<div class="paragraph">
+<p>To set any of these properties, you can set the <code>JAVA_OPTS_APPEND</code> environment variable:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nb">export </span><span class="nv">JAVA_OPTS_APPEND</span><span class="o">=</span><span class="nt">-Dcom</span>.sun.jndi.ldap.connect.pool.initsize<span class="o">=</span>10 <span class="nt">-Dcom</span>.sun.jndi.ldap.connect.pool.maxsize<span class="o">=</span>50</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ldap_troubleshooting"><a class="anchor" href="#_ldap_troubleshooting"></a>Troubleshooting</h3>
+<div class="paragraph">
+<p>It is useful to increase the logging level to TRACE for the category <code>org.keycloak.storage.ldap</code>. With this setting, many logging messages are sent
+to the server log in the <code>TRACE</code> level, including the logging for all queries to the LDAP server and the parameters, which were
+used to send the queries. When you are creating any LDAP question on user forum or JIRA, consider attaching the server log with
+enabled TRACE logging. If it is too big, the good alternative is to include just the snippet from server log with the messages, which were
+added to the log during the operation, which causes the issues to you.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>When you create an LDAP provider, a message appears in the server log in the INFO level starting with:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>Creating new LDAP Store for the LDAP storage provider: ...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It shows the configuration of your LDAP provider. Before you are asking the questions or reporting bugs, it will be nice to include this
+message to show your LDAP configuration. Eventually feel free to replace some config changes, which you do not want to include, with some
+placeholder values. One example is <code>bindDn=some-placeholder</code> . For <code>connectionUrl</code>, feel free to replace it as well, but it is generally
+useful to include at least the protocol, which was used (<code>ldap</code> vs <code>ldaps</code>)`. Similarly it can be useful to include the details for
+configuration of your LDAP mappers, which are displayed with the message like this at the DEBUG level:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>Mapper for provider: XXX, Mapper name: YYY, Provider: ZZZ ...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Note those messages are displayed just with the enabled DEBUG logging.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>For tracking the performance or connection pooling issues, consider setting the value of property <code>com.sun.jndi.ldap.connect.pool.debug</code> to <code>all</code>. This change adds many additional messages to the server log with the included logging for the LDAP connection
+pooling. As a result, you can track the issues related to connection pooling or performance. For more details, see <a href="#_ldap_connection_pool">Configuring the connection pool</a>.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+After changing the configuration of connection pooling, you may need to restart the Keycloak server to enforce re-initialization
+of the LDAP provider connection.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>If no more messages appear for connection pooling even after server restart, it can indicate that connection pooling does not work
+with your LDAP server.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>For the case of reporting LDAP issue, you may consider to attach some part of your LDAP tree with the target data, which causes issues
+in your environment. For example if login of some user takes lot of time, you can consider attach his LDAP entry showing count of <code>member</code> attributes
+of various "group" entries. In this case, it might be useful to add if those group entries are mapped to some Group LDAP mapper (or Role LDAP Mapper)
+in Keycloak and so on.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sssd"><a class="anchor" href="#_sssd"></a>SSSD and FreeIPA Identity Management integration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak includes the <a href="https://fedoraproject.org/wiki/Features/SSSD">System Security Services Daemon (SSSD)</a> plugin. SSSD is part of the Fedora and Red Hat Enterprise Linux (RHEL), and it provides access to multiple identities and authentication providers. SSSD also provides benefits such as failover and offline support. For more information, see <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/system-level_authentication_guide/sssd">Configuring SSSD</a>.</p>
+</div>
+<div class="paragraph">
+<p>SSSD integrates with the FreeIPA identity management (IdM) server, providing authentication and access control. With this integration, Keycloak can authenticate against privileged access management (PAM) services and retrieve user data from SSSD. For more information about using Red Hat Identity Management in Linux environments, see <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/linux_domain_identity_authentication_and_policy_guide/index">the Red Hat Enterprise Linux Identity Management documentation</a>.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/keycloak-sssd-freeipa-integration-overview.png" alt="keycloak sssd freeipa integration overview">
+</div>
+</div>
+<div class="paragraph">
+<p>Keycloak and SSSD communicate through read-only D-Bus interfaces. For this reason, the way to provision and update users is to use the FreeIPA/IdM administration interface. By default, the interface imports the username, email, first name, and last name.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Keycloak registers groups and roles automatically but does not synchronize them. The groups are imported from SSSD the first time the user is accessed and then they are managed entirely inside Keycloak. Any changes made by the administrator in Keycloak do not synchronize with SSSD or vice-versa.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_freeipaidm_server"><a class="anchor" href="#_freeipaidm_server"></a>FreeIPA/IdM server</h3>
+<div class="paragraph">
+<p>The <a href="https://quay.io/repository/freeipa/freeipa-server?tab=tags/">FreeIPA Container image</a> is available at <a href="https://quay.io/">Quay.io</a>. To set up the FreeIPA server, see the <a href="https://www.freeipa.org/page/Quick_Start_Guide">FreeIPA documentation</a>.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Run your FreeIPA server using this command:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"> docker run <span class="nt">--name</span> freeipa-server-container <span class="nt">-it</span> <span class="se">\</span>
+ <span class="nt">-h</span> server.freeipa.local <span class="nt">-e</span> <span class="nv">PASSWORD</span><span class="o">=</span>YOUR_PASSWORD <span class="se">\</span>
+ <span class="nt">-v</span> /sys/fs/cgroup:/sys/fs/cgroup:ro <span class="se">\</span>
+ <span class="nt">-v</span> /var/lib/ipa-data:/data:Z freeipa/freeipa-server</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The parameter <code>-h</code> with <code>server.freeipa.local</code> represents the FreeIPA/IdM server hostname.
+Change <code>YOUR_PASSWORD</code> to a password of your own.</p>
+</div>
+</li>
+<li>
+<p>After the container starts, change the <code>/etc/hosts</code> file to include:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">x.x.x.x     server.freeipa.local</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you do not make this change, you must set up a DNS server.</p>
+</div>
+</li>
+<li>
+<p>Use the following command to enroll your Linux server in the IPA domain so that the SSSD federation provider starts and runs on Keycloak:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"> ipa-client-install <span class="nt">--mkhomedir</span> <span class="nt">-p</span> admin <span class="nt">-w</span> password</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Run the following command on the client to verify the installation is working:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"> kinit admin</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Enter your password.</p>
+</li>
+<li>
+<p>Add users to the IPA server using this command:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">$ </span>ipa user-add &lt;username&gt; <span class="nt">--first</span><span class="o">=</span>&lt;first name&gt; <span class="nt">--last</span><span class="o">=</span>&lt;surname&gt; <span class="nt">--email</span><span class="o">=</span>&lt;email address&gt; <span class="nt">--phone</span><span class="o">=</span>&lt;telephoneNumber&gt; <span class="nt">--street</span><span class="o">=</span>&lt;street&gt; <span class="nt">--city</span><span class="o">=</span>&lt;city&gt; <span class="nt">--state</span><span class="o">=</span>&lt;state&gt; <span class="nt">--postalcode</span><span class="o">=</span>&lt;postal code&gt; <span class="nt">--password</span></code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Force set the user&#8217;s password using kinit.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"> kinit &lt;username&gt;</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Enter the following to restore normal IPA operation:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">kdestroy <span class="nt">-A</span>
+kinit admin</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_sssd_and_d_bus"><a class="anchor" href="#_sssd_and_d_bus"></a>SSSD and D-Bus</h3>
+<div class="paragraph">
+<p>The federation provider obtains the data from SSSD using D-BUS. It authenticates the data using PAM.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Install the sssd-dbus RPM.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">$ </span><span class="nb">sudo </span>yum <span class="nb">install </span>sssd-dbus</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Run the following provisioning script:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">$ </span>bin/federation-sssd-setup.sh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The script can also be used as a guide to configure SSSD and PAM for Keycloak. It makes the following changes to <code>/etc/sssd/sssd.conf</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">  <span class="o">[</span>domain/your-hostname.local]
+  ...
+  ldap_user_extra_attrs <span class="o">=</span> mail:mail, sn:sn, givenname:givenname, telephoneNumber:telephoneNumber
+  ...
+  <span class="o">[</span>sssd]
+  services <span class="o">=</span> nss, <span class="nb">sudo</span>, pam, ssh, ifp
+  ...
+  <span class="o">[</span>ifp]
+  allowed_uids <span class="o">=</span> root, yourOSUsername
+  user_attributes <span class="o">=</span> +mail, +telephoneNumber, +givenname, +sn</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>ifp</code> service is added to SSSD and configured to allow the OS user to interrogate the IPA server through this interface.</p>
+</div>
+<div class="paragraph">
+<p>The script also creates a new PAM service <code>/etc/pam.d/keycloak</code> to authenticate users via SSSD:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">auth    required   pam_sss.so
+account required   pam_sss.so</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Run <code>dbus-send</code> to ensure the setup is successful.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">dbus-send <span class="nt">--print-reply</span> <span class="nt">--system</span> <span class="nt">--dest</span><span class="o">=</span>org.freedesktop.sssd.infopipe /org/freedesktop/sssd/infopipe org.freedesktop.sssd.infopipe.GetUserAttr string:&lt;username&gt; array:string:mail,givenname,sn,telephoneNumber
+
+dbus-send <span class="nt">--print-reply</span> <span class="nt">--system</span> <span class="nt">--dest</span><span class="o">=</span>org.freedesktop.sssd.infopipe /org/freedesktop/sssd/infopipe org.freedesktop.sssd.infopipe.GetUserGroups string:&lt;username&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If the setup is successful, each command displays the user&#8217;s attributes and groups respectively. If there is a timeout or an error, the federation provider running on Keycloak cannot retrieve any data. This error usually happens because the server is not enrolled in the FreeIPA IdM server, or does not have permission to access the SSSD service.</p>
+</div>
+<div class="paragraph">
+<p>If you do not have permission to access the SSSD service, ensure that the user running the Keycloak server is in the <code>/etc/sssd/sssd.conf</code> file in the following section:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="o">[</span>ifp]
+allowed_uids <span class="o">=</span> root, yourOSUsername</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>And the <code>ipaapi</code> system user is created inside the host. This user is necessary for the <code>ifp</code> service. Check the user is created in the system.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nb">grep </span>ipaapi /etc/passwd
+ipaapi:x:992:988:IPA Framework User:/:/sbin/nologin</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_enabling_the_sssd_federation_provider"><a class="anchor" href="#_enabling_the_sssd_federation_provider"></a>Enabling the SSSD federation provider</h3>
+<div class="paragraph">
+<p>Keycloak uses <a href="https://github.com/hypfvieh/dbus-java">DBus-Java</a> project to communicate at a low level with D-Bus and <a href="https://github.com/java-native-access/jna">JNA</a> to authenticate via Operating System Pluggable Authentication Modules (PAM).</p>
+</div>
+<div class="paragraph">
+<p>Although now Keycloak contains all the needed libraries to run the <code>SSSD</code> provider, JDK version 21 or later is needed. Therefore the <code>SSSD</code> provider will only be displayed when the host configuration is correct and JDK 21 or later is used to run Keycloak.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuring_a_federated_sssd_store"><a class="anchor" href="#_configuring_a_federated_sssd_store"></a>Configuring a federated SSSD store</h3>
+<div class="paragraph">
+<p>After the installation, configure a federated SSSD store.</p>
+</div>
+<div class="olist arabic">
+<div class="title">Procedure</div>
+<ol class="arabic">
+<li>
+<p>Click <strong>User Federation</strong> in the menu.</p>
+</li>
+<li>
+<p>If everything is setup successfully the <strong>Add Sssd providers</strong> button will be displayed in the page. Click on it.</p>
+</li>
+<li>
+<p>Assign a name to the new provider.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>You can now authenticate against Keycloak using a FreeIPA/IdM user and credentials.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_custom_providers"><a class="anchor" href="#_custom_providers"></a>Custom providers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak does have a Service Provider Interface (SPI) for User Storage Federation to develop custom providers. You can find documentation on developing customer providers in the <a href="https://www.keycloak.org/guides#extensions">Extensions Guide</a>
+.</p>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/user-federation.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

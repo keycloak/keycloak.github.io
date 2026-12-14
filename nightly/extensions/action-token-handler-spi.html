@@ -1,0 +1,388 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Action Token Handler SPI - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Action Token Handler SPI">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Implement custom action token handlers for password reset, email validation, and custom workflows.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/extensions/action-token-handler-spi">
+<meta property="og:url" content="https://www.keycloak.org/nightly/extensions/action-token-handler-spi">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Extensions">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#extensions">Extensions</a></li>
+                        <li class="breadcrumb-item active">Action Token Handler SPI</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/extensions/action-token-handler-spi" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Action Token Handler SPI</h1>
+                    <span class="text-muted">Implement custom action token handlers for password reset, email validation, and custom workflows.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div class="sect1">
+<h2 id="_action_token_handler_spi"><a class="anchor" href="#_action_token_handler_spi"></a>Action Token Handler SPI</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This is an internal SPI. While it was stable in the previous releases, any new release of Keycloak can change it without prior notice.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>An action token is a special instance of JSON Web Token (JWT) that permits its bearer to perform some actions, e.g. to
+reset a password or validate e-mail address. They are usually sent to users in form of a link that points to an endpoint
+processing action tokens for a particular realm.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak offers four basic token types allowing the bearer to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Reset credentials</p>
+</li>
+<li>
+<p>Confirm e-mail address</p>
+</li>
+<li>
+<p>Execute required action(s)</p>
+</li>
+<li>
+<p>Confirm linking of an account with account in external identity provider</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>In addition to that, it is possible to implement any functionality that initiates or modifies authentication session
+using action token handler SPI, details of which are described in the text below.</p>
+</div>
+<div class="sect2">
+<h3 id="action-token-anatomy"><a class="anchor" href="#action-token-anatomy"></a>Anatomy of action token</h3>
+<div class="paragraph">
+<p>Action token is a standard Json Web Token signed with active realm key where the payload contains several fields:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>typ</code> - Identification of the action (e.g. <code>verify-email</code>)</p>
+</li>
+<li>
+<p><code>iat</code> and <code>exp</code> - Times of token validity</p>
+</li>
+<li>
+<p><code>sub</code> - ID of the user</p>
+</li>
+<li>
+<p><code>azp</code> - Client name</p>
+</li>
+<li>
+<p><code>iss</code> - Issuer - URL of the issuing realm</p>
+</li>
+<li>
+<p><code>aud</code> - Audience - list containing URL of the issuing realm</p>
+</li>
+<li>
+<p><code>asid</code> - ID of the authentication session (<em>optional</em>)</p>
+</li>
+<li>
+<p><code>nonce</code> - Random nonce to guarantee uniqueness of use if the operation can only be executed once (<em>optional</em>)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>In addition, an action token can contain any number of custom fields serializable into JSON.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_action_token_processing"><a class="anchor" href="#_action_token_processing"></a>Action token processing</h3>
+<div class="paragraph">
+<p>When an action token is passed to a Keycloak endpoint
+<code><em>KEYCLOAK_ROOT</em>/realms/master/login-actions/action-token</code> via <code>key</code> parameter, it is validated and a proper action
+token handler is executed. <strong>The processing always takes place in a context of an authentication session</strong>, either a fresh
+one or the action token service joins an existing authentication session (details are described below). The action token
+handler can perform actions prescribed by the token (often it alters the authentication session) and results into an HTTP
+response (e.g. it can continue in authentication or display an information/error page). These steps are detailed below.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Basic action token validation.</strong> Signature and time validity is checked, and action token handler is determined based
+on <code>typ</code> field.</p>
+</li>
+<li>
+<p><a id="determining-auth-sess"></a><strong>Determining authentication session.</strong> If the action token URL was opened in browser with
+existing authentication session, and the token contains authentication session ID matching the authentication session
+from the browser, action token validation and handling will attach this ongoing authentication session. Otherwise,
+action token handler creates a fresh authentication session that replaces any other authentication session present at
+that time in the browser.</p>
+</li>
+<li>
+<p><strong>Token validations specific for token type.</strong> Action token endpoint logic validates that the user (<code>sub</code> field) and
+client (<code>azp</code>) from the token exist, are valid and not disabled. Then it validates all custom validations defined in the
+action token handler. Furthermore, token handler can request this token be single-use. Already used tokens would then be
+rejected by action token endpoint logic.</p>
+</li>
+<li>
+<p><strong>Performing the action.</strong> After all these validations, action token handler code is called that performs the actual
+action according to parameters in the token.</p>
+</li>
+<li>
+<p><strong>Invalidation of single-Use tokens.</strong> If the token is set to single-use, once the authentication flow finishes, the
+action token is invalidated.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_implement_your_own_action_token_and_its_handler"><a class="anchor" href="#_implement_your_own_action_token_and_its_handler"></a>Implement your own action token and its handler</h3>
+<div class="sect3">
+<h4 id="_how_to_create_an_action_token"><a class="anchor" href="#_how_to_create_an_action_token"></a>How to create an action token</h4>
+<div class="paragraph">
+<p>As action token is just a signed JWT with few mandatory fields (see <a href="#action-token-anatomy">Anatomy of action token</a>
+above), it can be serialized and signed as such using Keycloak&#8217;s <code>JWSBuilder</code> class. This way has been already
+implemented in <code>serialize(session, realm, uriInfo)</code> method of <code>org.keycloak.authentication.actiontoken.DefaultActionToken</code>
+and can be leveraged by implementers by using that class for tokens instead of plain <code>JsonWebToken</code>.</p>
+</div>
+<div class="paragraph">
+<p>The following example shows the implementation of a simple action token. Note that the class must have a private constructor without any arguments.
+This is necessary to deserialize the token class from JWT.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">import</span> <span class="nn">org.keycloak.authentication.actiontoken.DefaultActionToken</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">DemoActionToken</span> <span class="kd">extends</span> <span class="nc">DefaultActionToken</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">TOKEN_TYPE</span> <span class="o">=</span> <span class="s">"my-demo-token"</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">DemoActionToken</span><span class="o">(</span><span class="nc">String</span> <span class="n">userId</span><span class="o">,</span> <span class="kt">int</span> <span class="n">absoluteExpirationInSecs</span><span class="o">,</span> <span class="nc">String</span> <span class="n">compoundAuthenticationSessionId</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">userId</span><span class="o">,</span> <span class="no">TOKEN_TYPE</span><span class="o">,</span> <span class="n">absoluteExpirationInSecs</span><span class="o">,</span> <span class="kc">null</span><span class="o">,</span> <span class="n">compoundAuthenticationSessionId</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">private</span> <span class="nf">DemoActionToken</span><span class="o">()</span> <span class="o">{</span>
+        <span class="c1">// Required to deserialize from JWT</span>
+        <span class="kd">super</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If the action token you are implementing contains any custom fields that should be serializabled to JSON fields, you
+should consider implementing a descendant of <code>org.keycloak.representations.JsonWebToken</code> class that would implement
+<code>org.keycloak.models.ActionTokenKeyModel</code> interface. In that case, you can take advantage of the existing
+<code>org.keycloak.authentication.actiontoken.DefaultActionToken</code> class as it already satisfies both these conditions,
+and either use it directly or implement its child, the fields of which can be annotated with appropriate Jackson
+annotations, e.g. <code>com.fasterxml.jackson.annotation.JsonProperty</code> to serialize them to JSON.</p>
+</div>
+<div class="paragraph">
+<p>The following example extends the <code>DemoActionToken</code> from the previous example with the field <code>demo-id</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">import</span> <span class="nn">com.fasterxml.jackson.annotation.JsonProperty</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.keycloak.authentication.actiontoken.DefaultActionToken</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">DemoActionToken</span> <span class="kd">extends</span> <span class="nc">DefaultActionToken</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">TOKEN_TYPE</span> <span class="o">=</span> <span class="s">"my-demo-token"</span><span class="o">;</span>
+
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">JSON_FIELD_DEMO_ID</span> <span class="o">=</span> <span class="s">"demo-id"</span><span class="o">;</span>
+
+    <span class="nd">@JsonProperty</span><span class="o">(</span><span class="n">value</span> <span class="o">=</span> <span class="no">JSON_FIELD_DEMO_ID</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">demoId</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">DemoActionToken</span><span class="o">(</span><span class="nc">String</span> <span class="n">userId</span><span class="o">,</span> <span class="kt">int</span> <span class="n">absoluteExpirationInSecs</span><span class="o">,</span> <span class="nc">String</span> <span class="n">compoundAuthenticationSessionId</span><span class="o">,</span> <span class="nc">String</span> <span class="n">demoId</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">userId</span><span class="o">,</span> <span class="no">TOKEN_TYPE</span><span class="o">,</span> <span class="n">absoluteExpirationInSecs</span><span class="o">,</span> <span class="kc">null</span><span class="o">,</span> <span class="n">compoundAuthenticationSessionId</span><span class="o">);</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">demoId</span> <span class="o">=</span>  <span class="n">demoId</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">private</span> <span class="nf">DemoActionToken</span><span class="o">()</span> <span class="o">{</span>
+        <span class="c1">// you must have this private constructor for deserializer</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getDemoId</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">demoId</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_packaging_classes_and_deployment"><a class="anchor" href="#_packaging_classes_and_deployment"></a>Packaging classes and deployment</h4>
+<div class="paragraph">
+<p>To plug your own action token and its handler, you need to implement few interfaces on server side:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>org.keycloak.authentication.actiontoken.ActionTokenHandler</code> - actual handler of action token for a particular
+action (i.e. for a given value of <code>typ</code> token field).</p>
+<div class="paragraph">
+<p>The central method in that interface is <code>handleToken(token, context)</code> which defines actual operation executed upon
+receiving the action token. Usually it is some alteration of authentication session notes but generally it can be
+arbitrary. This method is only called if all verifiers (including those defined in <code>getVerifiers(context)</code>) have
+succeeded, and it is guaranteed that the <code>token</code> would be of the class returned by <code>getTokenClass()</code> method.</p>
+</div>
+<div class="paragraph">
+<p>To be able to determine whether the action token was issued for the current authentication session as described in
+<a href="#determining-auth-sess">Item 2 above</a>, method for extracting authentication session ID has to be declared in
+<code>getAuthenticationSessionIdFromToken(token, context)</code> method. The implementation in <code>DefaultActionToken</code> returns the
+value of <code>asid</code> field from the token if it is defined. Note that you can override that method to return current
+authentication session ID regardless of the token - that way you can create tokens that would step into the ongoing
+authentication flow before any authentication flow would be started.</p>
+</div>
+<div class="paragraph">
+<p>If the authentication session from the token does not match the current one, the action token handler would be asked to
+start a fresh one by calling <code>startFreshAuthenticationSession(token, context)</code>. It can throw a <code>VerificationException</code>
+(or better its more descriptive variant <code>ExplainedTokenVerificationException</code>) to signal that would be forbidden.</p>
+</div>
+<div class="paragraph">
+<p>The token handler also determines via method <code>canUseTokenRepeatedly(token, context)</code> whether the token would be
+invalidated after it is used and authentication completes. Note that if you would have a flow utilizing multiple action
+token, only the last token would be invalidated. In that case, you should use
+<code>org.keycloak.models.SingleUseObjectProvider</code> in action token handler to invalidate the used tokens manually.</p>
+</div>
+<div class="paragraph">
+<p>Default implementation of most of the <code>ActionTokenHandler</code> methods is the
+<code>org.keycloak.authentication.actiontoken.AbstractActionTokenHandler</code> abstract class in <code>keycloak-services</code> module. The
+only method that needs to be implemented is <code>handleToken(token, context)</code> that performs the actual action.</p>
+</div>
+</li>
+<li>
+<p><code>org.keycloak.authentication.actiontoken.ActionTokenHandlerFactory</code> - factory that instantiates action token
+handler. Implementations have to override <code>getId()</code> to return value that must match precisely the value of <code>typ</code>
+field in the action token.</p>
+<div class="paragraph">
+<p>Note that you have to register the custom <code>ActionTokenHandlerFactory</code> implementation as explained in the
+<a href="https://www.keycloak.org/nightly/extensions/providers">Service Provider Interfaces (SPI)</a>
+ section of this guide.</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/extensions/action-token-handler-spi.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

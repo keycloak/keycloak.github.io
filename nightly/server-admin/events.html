@@ -1,0 +1,654 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Configuring auditing to track events - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Configuring auditing to track events">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Configure user event and admin event logging for auditing.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/events">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/events">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Configuring auditing to track events</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/events" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Configuring auditing to track events</h1>
+                    <span class="text-muted">Configure user event and admin event logging for auditing.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak includes a suite of auditing capabilities. You can record every login and administrator action and review those actions in the Admin Console. Keycloak also includes a Listener SPI that listens for events and can trigger actions. Examples of built-in listeners include log files and sending emails if an event occurs.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="auditing-user-events"><a class="anchor" href="#auditing-user-events"></a>Auditing user events</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can record and view every event that affects users. Keycloak triggers login events for actions such as successful user login, a user entering an incorrect password, or a user account updating. By default, Keycloak does not store or display events in the Admin Console. Only the error events are logged to the Admin Console and the server&#8217;s log file.</p>
+</div>
+<div class="paragraph">
+<div class="title">Procedure</div>
+<p>Use this procedure to start auditing user events.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Click <strong>Realm settings</strong> in the menu.</p>
+</li>
+<li>
+<p>Click the <strong>Events</strong> tab.</p>
+</li>
+<li>
+<p>Click the <strong>User events settings</strong> tab.</p>
+</li>
+<li>
+<p>Toggle <strong>Save events</strong> to <strong>ON</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/user-events-settings.png" alt="User events settings">
+</div>
+<div class="title">Figure 1. User events settings</div>
+</div>
+</li>
+<li>
+<p>Specify the length of time to store events in the <strong>Expiration</strong> field.</p>
+</li>
+<li>
+<p>Click <strong>Add saved types</strong> to see other events you can save.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/add-event-types.png" alt="Add types">
+</div>
+<div class="title">Figure 2. Add types</div>
+</div>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Click <strong>Clear user events</strong> when you want to delete all saved events.</p>
+</div>
+<div class="paragraph">
+<div class="title">Procedure</div>
+<p>You can now view events.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Click the <strong>Events</strong> tab in the menu.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/user-events.png" alt="Login Events">
+</div>
+<div class="title">Figure 3. User events</div>
+</div>
+</li>
+<li>
+<p>To filter events, click <strong>Search user event</strong>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/search-user-event.png" alt="Search user event">
+</div>
+<div class="title">Figure 4. Search user event</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="sect2">
+<h3 id="event-types"><a class="anchor" href="#event-types"></a>Event types</h3>
+<div class="paragraph">
+<p><strong>Login events:</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Event</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Login</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A user logs in.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Register</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A user registers.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Logout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A user logs out.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Code to Token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An application, or client, exchanges a code for a token.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Refresh Token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An application, or client, refreshes a token.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Brute force protection:</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Event</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User disabled by permanent lockout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Brute force protection disabled the user account permanently due to too many login failures.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User disabled by temporary lockout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Brute force protection disabled the user account temporarily due to too many login failures.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Identity Brokering:</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Event</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Federated identity link override</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An existing Federated identity link was overridden</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Federated identity link override error</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Error occurred when trying to override an existing Federated identity link</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>OAuth:</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Event</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OAuth2 extension grant</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OAuth2 grant was executed</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OAuth2 extension grant error</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Error occurred during OAuth2 grant execution</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Account events:</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Event</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Social Link</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A user account links to a social media provider.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remove Social Link</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The link from a social media account to a user account severs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Update Email</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An email address for an account changes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Update Profile</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A profile for an account changes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Send Password Reset</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak sends a password reset email.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Update Password (deprecated)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The password for an account changes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Update Credential</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The password or (time-based) one-time Password (OTP/TOTP) settings for an account changes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Update TOTP (deprecated)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Time-based One-time Password (TOTP) settings for an account changes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remove TOTP (deprecated)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak removes TOTP from an account.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remove Credential</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak removes a credential from an account.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Send Verify Email</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak sends an email verification email.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Verify Email</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak verifies the email address for an account.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Each event has a corresponding error event.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="event-listener"><a class="anchor" href="#event-listener"></a>Event listener</h3>
+<div class="paragraph">
+<p>Event listeners listen for events and perform actions based on that event. Keycloak includes two built-in listeners, the Logging Event Listener and Email Event Listener.</p>
+</div>
+<div class="sect3">
+<h4 id="_the_logging_event_listener"><a class="anchor" href="#_the_logging_event_listener"></a>The logging event listener</h4>
+<div class="paragraph">
+<p>When the Logging Event Listener is enabled, this listener writes to a log file when an error event occurs.</p>
+</div>
+<div class="paragraph">
+<p>An example log message from a Logging Event Listener:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>11:36:09,965 WARN  [org.keycloak.events] (default task-51) type=LOGIN_ERROR, realmId=master,
+                    clientId=myapp,
+                    userId=19aeb848-96fc-44f6-b0a3-59a17570d374, ipAddress=127.0.0.1,
+                    error=invalid_user_credentials, auth_method=openid-connect, auth_type=code,
+                    redirect_uri=http://localhost:8180/myapp,
+                    code_id=b669da14-cdbb-41d0-b055-0810a0334607, username=admin</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can use the Logging Event Listener to protect against hacker bot attacks:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Parse the log file for the <code>LOGIN_ERROR</code> event.</p>
+</li>
+<li>
+<p>Extract the IP Address of the failed login event.</p>
+</li>
+<li>
+<p>Send the IP address to an intrusion prevention software framework tool.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The Logging Event Listener logs events to the <code>org.keycloak.events</code> log category. Keycloak does not include debug log events in server logs, by default.</p>
+</div>
+<div class="paragraph">
+<p>To include debug log events in server logs:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Change the log level for the <code>org.keycloak.events</code> category</p>
+</li>
+<li>
+<p>Change the log level used by the Logging Event listener.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>To change the log level used by the Logging Event listener, add the following:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] start <span class="nt">--spi-events-listener--jboss-logging--success-level</span><span class="o">=</span>info <span class="nt">--spi-events-listener--jboss-logging--error-level</span><span class="o">=</span>error</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The valid values for log levels are <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code>, and <code>fatal</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_the_email_event_listener"><a class="anchor" href="#_the_email_event_listener"></a>The Email Event Listener</h4>
+<div class="paragraph">
+<p>The Email Event Listener sends a message to the user&#8217;s email address when an event occurs and supports the following events:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Login Error.</p>
+</li>
+<li>
+<p>Update Password.</p>
+</li>
+<li>
+<p>Update Time-based One-time Password (TOTP).</p>
+</li>
+<li>
+<p>Remove One-time Password (OTP).</p>
+</li>
+<li>
+<p>Update Credential.</p>
+</li>
+<li>
+<p>Remove Credential.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Below are the optional events you can configure:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>User disabled by permanent lockout.</p>
+</li>
+<li>
+<p>User disabled by temporary lockout.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The following conditions need to be met for an email to be sent:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>User has an email address.</p>
+</li>
+<li>
+<p>User&#8217;s email address is marked as verified.</p>
+</li>
+</ul>
+</div>
+<div class="ulist">
+<div class="title">Prerequisites</div>
+<ul>
+<li>
+<p>Realm&#8217;s email settings configured.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<div class="title">Procedure</div>
+<p>To enable the Email Listener:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Click <strong>Realm settings</strong> in the menu.</p>
+</li>
+<li>
+<p>Click the <strong>Events</strong> tab.</p>
+</li>
+<li>
+<p>Click the <strong>Event listeners</strong> field.</p>
+</li>
+<li>
+<p>Select <code>email</code>.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/event-listeners.png" alt="Event listeners">
+</div>
+<div class="title">Figure 5. Event listeners</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>You can exclude events by using the <code>--spi-events-listener--email--exclude-events</code> argument. For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">kc.[sh|bat] <span class="nt">--spi-events-listener--email--exclude-events</span><span class="o">=</span>UPDATE_CREDENTIAL,REMOVE_CREDENTIAL</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To enable optional events, use the following command:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">kc.[sh|bat] <span class="nt">--spi-events-listener--email--include-events</span><span class="o">=</span>USER_DISABLED_BY_TEMPORARY_LOCKOUT_ERROR,USER_DISABLED_BY_PERMANENT_LOCKOUT</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auditing_admin_events"><a class="anchor" href="#_auditing_admin_events"></a>Auditing admin events</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can record all actions that are performed by an administrator in the Admin Console. The Admin Console performs administrative actions by invoking the Keycloak REST interface and Keycloak audits these REST invocations. You can view the resulting events in the Admin Console.</p>
+</div>
+<div class="paragraph">
+<div class="title">Procedure</div>
+<p>Use this procedure to start auditing admin actions.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Click <strong>Realm settings</strong> in the menu.</p>
+</li>
+<li>
+<p>Click the <strong>Events</strong> tab.</p>
+</li>
+<li>
+<p>Click the <strong>Admin events settings</strong> tab.</p>
+</li>
+<li>
+<p>Toggle <strong>Save events</strong> to <strong>ON</strong>.</p>
+<div class="paragraph">
+<p>Keycloak displays the <strong>Include representation</strong> switch.</p>
+</div>
+</li>
+<li>
+<p>Toggle <strong>Include representation</strong> to <strong>ON</strong>.</p>
+<div class="paragraph">
+<p>The <code>Include Representation</code> switch includes JSON documents sent through the admin REST API so you can view the administrators actions.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/admin-events-settings.png" alt="Admin events settings">
+</div>
+<div class="title">Figure 6. Admin events settings</div>
+</div>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>To clear the database of stored actions, click <strong>Clear admin events</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<div class="title">Procedure</div>
+<p>You can now view admin events.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Click <strong>Events</strong> in the menu.</p>
+</li>
+<li>
+<p>Click the <strong>Admin events</strong> tab.</p>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/admin-events.png" alt="Admin events">
+</div>
+<div class="title">Figure 7. Admin events</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>When the <code>Include Representation</code> switch is ON, it can lead to storing a lot of information in the database. You can set a maximum length of the representation by using the <code>--spi-events-store--jpa--max-field-length</code> argument. This setting is useful if you want to adhere to the underlying storage limitation. For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">kc.[sh|bat] <span class="nt">--spi-events-store--jpa--max-field-length</span><span class="o">=</span>2500</code></pre>
+</div>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/events.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

@@ -244,10 +244,10 @@ The only supported exceptions are explicitly documented in this guide, such as t
 <div class="olist loweralpha">
 <ol class="loweralpha" type="a">
 <li>
-<p><strong>Zipped JDBC driver and Companion Jars</strong> version 23.26.2.0.0 from the <a href="https://www.oracle.com/database/technologies/appdev/jdbc-downloads.html">Oracle driver download page</a>.</p>
+<p><strong>Zipped JDBC driver and Companion Jars</strong> version 23.26.3.0.0 from the <a href="https://www.oracle.com/database/technologies/appdev/jdbc-downloads.html">Oracle driver download page</a>.</p>
 </li>
 <li>
-<p>Maven Central via <code><a href="https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc17/23.26.2.0.0/ojdbc17-23.26.2.0.0.jar">ojdbc17</a></code> and <code><a href="https://repo1.maven.org/maven2/com/oracle/database/nls/orai18n/23.26.2.0.0/orai18n-23.26.2.0.0.jar">orai18n</a></code>.</p>
+<p>Maven Central via <code><a href="https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc17/23.26.3.0.0/ojdbc17-23.26.3.0.0.jar">ojdbc17</a></code> and <code><a href="https://repo1.maven.org/maven2/com/oracle/database/nls/orai18n/23.26.3.0.0/orai18n-23.26.3.0.0.jar">orai18n</a></code>.</p>
 </li>
 <li>
 <p>Installation media recommended by the database vendor for the specific database in use.</p>
@@ -266,8 +266,8 @@ The only supported exceptions are explicitly documented in this guide, such as t
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="dockerfile"><span class="k">FROM</span><span class="s"> quay.io/keycloak/keycloak:latest</span>
-<span class="k">ADD</span><span class="s"> --chown=keycloak:keycloak --chmod=644 https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc17/23.26.2.0.0/ojdbc17-23.26.2.0.0.jar /opt/keycloak/providers/ojdbc17.jar</span>
-<span class="k">ADD</span><span class="s"> --chown=keycloak:keycloak --chmod=644 https://repo1.maven.org/maven2/com/oracle/database/nls/orai18n/23.26.2.0.0/orai18n-23.26.2.0.0.jar /opt/keycloak/providers/orai18n.jar</span>
+<span class="k">ADD</span><span class="s"> --chown=keycloak:keycloak --chmod=644 https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc17/23.26.3.0.0/ojdbc17-23.26.3.0.0.jar /opt/keycloak/providers/ojdbc17.jar</span>
+<span class="k">ADD</span><span class="s"> --chown=keycloak:keycloak --chmod=644 https://repo1.maven.org/maven2/com/oracle/database/nls/orai18n/23.26.3.0.0/orai18n-23.26.3.0.0.jar /opt/keycloak/providers/orai18n.jar</span>
 <span class="c"># Setting the build parameter for the database:</span>
 <span class="k">ENV</span><span class="s"> KC_DB=oracle</span>
 <span class="c"># Add all other build parameters needed, for example enable health and metrics:</span>
@@ -808,15 +808,16 @@ You then need to disable it by setting the parameter <code>sql_generate_invisibl
 </div>
 </div>
 <div class="sect2">
-<h3 id="mysql-mariadb-transaction-isolation-level-in-stateless-mode"><a class="anchor" href="#mysql-mariadb-transaction-isolation-level-in-stateless-mode"></a>Transaction isolation level in stateless mode</h3>
+<h3 id="mysql-mariadb-transaction-isolation-level"><a class="anchor" href="#mysql-mariadb-transaction-isolation-level"></a>Transaction isolation level</h3>
 <div class="paragraph">
-<p>When the <code>stateless</code> feature is enabled, Keycloak automatically sets the transaction isolation level to <code>READ COMMITTED</code> for MySQL and MariaDB.
-The default <code>REPEATABLE READ</code> isolation level acquires gap locks on upsert statements, which causes deadlocks under concurrent logins.
-<code>READ COMMITTED</code> is the default isolation level used by PostgreSQL, Oracle, and Microsoft SQL Server.</p>
+<p>Keycloak sets the transaction isolation level to <code>READ COMMITTED</code> for all databases via JDBC.
+MySQL and MariaDB default to <code>REPEATABLE READ</code>, which acquires gap locks on upsert statements and can cause deadlocks.
+MariaDB additionally enables <code>innodb_snapshot_isolation</code> by default starting with 11.6.2, which under <code>REPEATABLE READ</code> can fail concurrent attribute updates with error 1020 ("Record has changed since last read").
+<code>READ COMMITTED</code> avoids both issues and matches the isolation level used by PostgreSQL, Oracle, and Microsoft SQL Server.</p>
 </div>
 <div class="paragraph">
 <p>This requires that binary logging is not configured with <code>binlog_format = STATEMENT</code>.
-MySQL 8.0 and later default to <code>binlog_format = ROW</code>, and MariaDB 10.6 and later defaults to <code>binlog_format = MIXED</code>, both of which are compatible.</p>
+MySQL 8.0 and later default to <code>binlog_format = ROW</code>, and MariaDB 10.6 and later default to <code>binlog_format = MIXED</code>, both of which are compatible.</p>
 </div>
 <div class="paragraph">
 <p>To verify your current setting, run:</p>
@@ -879,10 +880,10 @@ This ensures that read operations wait for all pending replication events to be 
 <h2 id="_preparing_for_ms_sql_server"><a class="anchor" href="#_preparing_for_ms_sql_server"></a>Preparing for MS SQL server</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>On MS SQL Server, the default transaction isolation level is <code>READ_COMMITTED</code>, which can lead to deadlocks during high load. Therefore, the recommended isolation level for Keycloak is <code>READ_COMMITTED_SNAPSHOT</code>. This isolation level is used by default on Azure SQL.</p>
+<p>On MS SQL Server, the default transaction isolation level is <code>READ_COMMITTED</code>, which can lead to deadlocks during high load. Therefore, Keycloak requires the <code>READ_COMMITTED_SNAPSHOT</code> isolation level and refuses to start without it. This isolation level is used by default on Azure SQL.</p>
 </div>
 <div class="paragraph">
-<p>However, on MS SQL Server, the database isolation level needs to be modified by executing the following command on your database:</p>
+<p>On MS SQL Server, the database isolation level needs to be modified by executing the following command on your database:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1436,7 +1437,8 @@ Keycloak logging a warning on startup.</p>
 <p>Keycloak allows you to specify additional datasources in case you need to access another database from your extensions. This is useful when using the main Keycloak datasource is not a viable option for storing custom data, like users.</p>
 </div>
 <div class="paragraph">
-<p>You can find more details on how to connect to your own users database in the <a href="https://www.keycloak.org/docs/latest/server_development/#_user-storage-spi">User Storage SPI</a> documentation.</p>
+<p>You can find more details on how to connect to your own users database in the <a href="https://www.keycloak.org/nightly/extensions/user-storage-spi">User Storage SPI</a>
+ documentation.</p>
 </div>
 <div class="paragraph">
 <p>Defining multiple datasources works like defining a single datasource, with one important change - you have to specify a name for each datasource as part of the config option name.</p>

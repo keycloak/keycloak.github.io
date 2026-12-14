@@ -1,0 +1,2577 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Managing access to realm resources - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Managing access to realm resources">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Configure administrator access, fine-grained permissions, and realm management roles.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/server-admin/realm-access">
+<meta property="og:url" content="https://www.keycloak.org/nightly/server-admin/realm-access">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Server Administration">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#server-admin">Server Administration</a></li>
+                        <li class="breadcrumb-item active">Managing access to realm resources</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/server-admin/realm-access" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Managing access to realm resources</h1>
+                    <span class="text-muted">Configure administrator access, fine-grained permissions, and realm management roles.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div id="preamble">
+<div class="sectionbody">
+<div id="_admin_permissions" class="paragraph">
+<p>Each realm created on the Keycloak has a dedicated Admin Console from which that realm can be managed.
+The <code>master</code> realm is a special realm that allows admins to manage more than one realm on the system.
+You can also
+define fine-grained access to users in different realms to manage the server.
+This chapter goes over all the scenarios for this.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_master_realm_access_control"><a class="anchor" href="#_master_realm_access_control"></a>Master realm access control</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>master</code> realm in Keycloak is a special realm and treated differently than other realms.
+Users in the Keycloak <code>master</code> realm can be granted permission to manage zero or more realms that are deployed on the Keycloak server.
+When a realm is created, Keycloak automatically creates various roles that grant permissions to access that new realm.
+Access to The Admin Console and Admin REST endpoints can be controlled by mapping these roles to users in the <code>master</code> realm.
+It&#8217;s possible to create multiple superusers,  as well as users that can only manage specific realms.</p>
+</div>
+<div class="sect2">
+<h3 id="_global_roles"><a class="anchor" href="#_global_roles"></a>Global roles</h3>
+<div class="paragraph">
+<p>There are two realm-level roles in the <code>master</code> realm.
+These are:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>admin</p>
+</li>
+<li>
+<p>create-realm</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Users with the <code>admin</code> role are superusers and have full access to manage any realm on the server.  Users with the <code>create-realm</code> role
+are allowed to create new realms.  They will be granted full access to any new realm they create.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Admins with the <code>create-realm</code> role who do not have the <code>admin</code> role will also need the realm-specific <code>query-realms</code> role to be able to create and list realms in the Admin Console.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_realm_specific_roles"><a class="anchor" href="#_realm_specific_roles"></a>Realm specific roles</h3>
+<div class="paragraph">
+<p>Admin users within the <code>master</code> realm can be granted management privileges to one or more other realms in the system.
+Each realm in Keycloak is represented by a client in the <code>master</code> realm.
+The name of the client is <code>&lt;realm name&gt;-realm</code>.  These clients each have client-level roles defined which define varying
+level of access to manage an individual realm.</p>
+</div>
+<div class="paragraph">
+<p>The roles available are:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>create-client</p>
+</li>
+<li>
+<p>impersonation</p>
+</li>
+<li>
+<p>manage-authorization</p>
+</li>
+<li>
+<p>manage-clients</p>
+</li>
+<li>
+<p>manage-events</p>
+</li>
+<li>
+<p>manage-identity-providers</p>
+</li>
+<li>
+<p>manage-organizations</p>
+</li>
+<li>
+<p>manage-realm</p>
+</li>
+<li>
+<p>manage-users</p>
+</li>
+<li>
+<p>query-clients</p>
+</li>
+<li>
+<p>query-groups</p>
+</li>
+<li>
+<p>query-organizations</p>
+</li>
+<li>
+<p>query-realms</p>
+</li>
+<li>
+<p>query-users</p>
+</li>
+<li>
+<p>view-authorization</p>
+</li>
+<li>
+<p>view-clients</p>
+</li>
+<li>
+<p>view-events</p>
+</li>
+<li>
+<p>view-identity-providers</p>
+</li>
+<li>
+<p>view-organizations</p>
+</li>
+<li>
+<p>view-realm</p>
+</li>
+<li>
+<p>view-users</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Assign the roles you want to your users and they will only be able to use that specific part of the administration console.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Admins with the <code>manage-users</code> role will only be able to assign admin roles to users that they themselves have.  So, if an admin has the <code>manage-users</code> role but doesn&#8217;t have the <code>manage-realm</code> role, they will not be able to assign this role.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_granting_admin_roles_to_users"><a class="anchor" href="#_granting_admin_roles_to_users"></a>Granting admin roles to users</h3>
+<div class="paragraph">
+<p>When granting admin roles to users in a realm, you must explicitly assign these roles to the user, either by a direct
+role mapping (including roles granted via identity provider mappers) or by assigning the user to a group that has the appropriate role mappings.
+This is true even for users in the <code>master</code> realm.</p>
+</div>
+<div class="paragraph">
+<p>Even though you are able to create client protocol mappers for a client to map admin roles to tokens, the admin roles
+will be ignored when the user authenticates and will not be included in the token.  This is because admin roles are only
+used for authorization to access the Admin Console and Admin REST endpoints, and are not intended to be used for
+application access control.</p>
+</div>
+<div class="paragraph">
+<p>Effectively, access to the Admin API is only granted to users with admin roles explicitly assigned through direct role
+mappings or group memberships, and not to users with admin roles mapped only through client protocol mappers.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_multi_realm_administration_considerations"><a class="anchor" href="#_multi_realm_administration_considerations"></a>Multi-realm administration considerations</h3>
+<div class="paragraph">
+<p>The <code>admin</code> role in the <code>master</code> realm is a composite role. For every realm in the deployment, it includes
+the full set of admin roles from that realm&#8217;s <code>&lt;realm name&gt;-realm</code> client. For example, with 100 realms,
+the <code>admin</code> composite contains over 2,000 role mappings (approximately 21 roles per realm). This has
+implications for token size and performance.</p>
+</div>
+<div class="sect3">
+<h4 id="_token_size"><a class="anchor" href="#_token_size"></a>Token size</h4>
+<div class="paragraph">
+<p>When using full (non-lightweight) access tokens, all admin roles from the <code>admin</code> composite are included
+in the token. With hundreds of realms, the token can exceed HTTP header size limits enforced by load
+balancers or reverse proxies.</p>
+</div>
+<div class="paragraph">
+<p>To mitigate this, use lightweight access tokens. The <code>security-admin-console</code> and <code>admin-cli</code> clients use
+lightweight access tokens by default since Keycloak 26. Lightweight tokens do not carry roles over
+the wire — the server resolves them from the user session when needed.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cache_sizing"><a class="anchor" href="#_cache_sizing"></a>Cache sizing</h4>
+<div class="paragraph">
+<p>Deployments with many realms should ensure that the <code>realms</code>, <code>users</code>, and <code>authorization</code> local caches are
+properly sized. Undersized caches lead to frequent evictions and cache misses, resulting in additional
+database round-trips that degrade performance. See the <a href="https://www.keycloak.org/nightly/server/caching">server caching guide</a>
+for guidance on tuning cache sizes.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_role_policies_and_fine_grained_admin_permissions"><a class="anchor" href="#_role_policies_and_fine_grained_admin_permissions"></a>Role policies and fine-grained admin permissions</h4>
+<div class="paragraph">
+<p>When using <a href="https://www.keycloak.org/nightly/server-admin/realm-access#fine_grained_permissions">fine-grained admin permissions</a>
+, the effective admin roles considered
+by role policies are the intersection of the roles present in the token and the roles the user actually has. Because
+the token reflects the authenticating client&#8217;s scope and protocol mapper configuration, the same user can have
+different effective roles depending on which client they authenticate with.</p>
+</div>
+<div class="paragraph">
+<p>The <strong>Fetch Roles</strong> setting on role policies controls whether this intersection is applied. When <strong>Fetch Roles</strong> is
+disabled (the default), only roles that are both assigned to the user and present in the token are considered.
+When <strong>Fetch Roles</strong> is enabled, roles are resolved directly from the user&#8217;s role assignments, bypassing the token
+and any client scope filtering.</p>
+</div>
+<div class="paragraph">
+<p>For deployments where multiple clients authenticate administrators with different levels of access, keep
+<strong>Fetch Roles</strong> disabled on role policies so that client scope constrains which admin roles are considered
+for authorization decisions. This ensures that a client with a restricted scope cannot be used to exercise
+permissions beyond what its scope allows, even if the authenticating user holds broader role assignments.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="per_realm_admin_permissions"><a class="anchor" href="#per_realm_admin_permissions"></a>Dedicated realm admin consoles</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each realm has a dedicated Admin Console that can be accessed by going to the url <code>/admin/{realm-name}/console</code>.
+Users within that realm can be granted realm management permissions by assigning specific user role mappings.</p>
+</div>
+<div class="paragraph">
+<p>Each realm has a built-in client called <code>realm-management</code>.  You can view this client by going to the
+<code>Clients</code> left menu item of your realm.  This client defines client-level roles that specify permissions that can be granted to manage the realm.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>create-client</p>
+</li>
+<li>
+<p>impersonation</p>
+</li>
+<li>
+<p>manage-authorization</p>
+</li>
+<li>
+<p>manage-clients</p>
+</li>
+<li>
+<p>manage-events</p>
+</li>
+<li>
+<p>manage-identity-providers</p>
+</li>
+<li>
+<p>manage-organizations</p>
+</li>
+<li>
+<p>manage-realm</p>
+</li>
+<li>
+<p>manage-users</p>
+</li>
+<li>
+<p>query-clients</p>
+</li>
+<li>
+<p>query-groups</p>
+</li>
+<li>
+<p>query-organizations</p>
+</li>
+<li>
+<p>query-realms</p>
+</li>
+<li>
+<p>query-users</p>
+</li>
+<li>
+<p>realm-admin</p>
+</li>
+<li>
+<p>view-authorization</p>
+</li>
+<li>
+<p>view-clients</p>
+</li>
+<li>
+<p>view-events</p>
+</li>
+<li>
+<p>view-identity-providers</p>
+</li>
+<li>
+<p>view-organizations</p>
+</li>
+<li>
+<p>view-realm</p>
+</li>
+<li>
+<p>view-users</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Assign the roles you want to your users and they will only be able to use that specific part of the administration console.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="fine_grained_permissions"><a class="anchor" href="#fine_grained_permissions"></a>Delegating realm administration using permissions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can delegate realm management to other administrators, the realm administrators, using the fine-grained admin permissions
+feature.
+Different from the Role-Based Access Control (RBAC) Mechanism provided through the
+<a href="#_master_realm_access_control">Global and Realm specific roles</a>, this feature provides a more fine-grained control over
+how realm resources can be accessed and managed based on a well-defined set of operations that can be performed on them.</p>
+</div>
+<div class="paragraph">
+<p>By relying on a Policy-Based Access Control, realm administrators can define permissions to realm resources such as users,
+groups, and clients, using different policy types, or access control methods, so that a realm administrator is limited to
+access a subset of realm resources and their operations.</p>
+</div>
+<div class="paragraph">
+<p>The feature provides an alternative to the aforementioned RBAC mechanism, but it does
+not replace it. You are still able to grant administrative roles like <code>view-users</code> or <code>manage-clients</code> to delegate access
+to realm administrators but doing so will skip the mechanisms provided by this feature.</p>
+</div>
+<div class="paragraph">
+<p>Enforcing access to realm resources only applies when managing resources through the administration console or the Admin API.</p>
+</div>
+<div class="sect2">
+<h3 id="_understanding_different_types_realm_admins_"><a class="anchor" href="#_understanding_different_types_realm_admins_"></a>Understanding the different types of realm administrators</h3>
+<div class="paragraph">
+<p>There are three different types of realm administrators when managing a realm:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Server administrators</strong>: These are users (or service accounts) that have been granted with the <code>admin</code> role in the master realm.</p>
+</li>
+<li>
+<p><strong>Realm administrators</strong>: These are users (or service accounts) that have been granted with the <code>realm-admin</code> role in a specific realm.</p>
+</li>
+<li>
+<p><strong>Delegated realm administrators</strong>: These are users (or service accounts) other than the types above but granted access to manage
+a realm through the fine-grained admin permissions feature.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Both server and realm administrators can manage a realm with full access to all their resources and
+administrative operations. The main difference between them is that server administrators can manage any realm in the server, while realm administrators can only manage
+the realm they have been granted access to.</p>
+</div>
+<div class="paragraph">
+<p>Delegated realm administrators, on the other hand, can have limited access to a realm based on the permissions defined through this feature.
+They can only access the resources and operations they have been granted access to.</p>
+</div>
+<div class="paragraph">
+<p>Be aware that both server and realm administrators are not affected by the permissions you define when managing access to realm resources through this feature.
+Always make sure to review the users granted with the <code>admin</code> or <code>realm-admin</code> roles to avoid any potential privilege escalation.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_understanding_realm_resource_types"><a class="anchor" href="#_understanding_realm_resource_types"></a>Understanding the Realm Resource Types</h3>
+<div class="paragraph">
+<p>In a realm, you can manage different types of resources such as users, groups, clients, client scopes, roles, and so on.
+As a realm administrator, you are constantly managing these resources when managing identities and how they authenticate
+and are authorized to access a realm and applications.</p>
+</div>
+<div class="paragraph">
+<p>This feature provides the necessary mechanisms to enforce access controls when managing realm resources, limited to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Users</p>
+</li>
+<li>
+<p>Groups</p>
+</li>
+<li>
+<p>Clients</p>
+</li>
+<li>
+<p>Roles</p>
+</li>
+<li>
+<p>Organizations</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>You can manage permissions for all resources of a given resource type, such as all users in a realm, or
+for a specific realm resource, such as a specific user or set of users in the realm.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_understanding_the_scopes_of_access"><a class="anchor" href="#_understanding_the_scopes_of_access"></a>Understanding the scopes of access</h3>
+<div class="paragraph">
+<p>Each realm resource supports a well-defined set of management operations, or scopes, that can be performed on them,
+such as <code>view</code>, <code>manage</code>, and resource-specific operations such as <code>view-members</code>, if you take groups as an example.</p>
+</div>
+<div class="paragraph">
+<p>When managing permissions, you are selecting a set of one or more scopes from a resource type to allow realm administrators
+to perform specific operations on a resource type. For instance, granting a <code>view</code> scope will give access to realm administrators
+to list, search, and view a realm resource. On the other hand, the <code>manage</code> scope will allow administrators to perform updates
+and deletes on them.</p>
+</div>
+<div class="paragraph">
+<p>The scopes are completely independent of each other. If you give access to <code>manage</code> a realm resource, that does not mean the
+<code>view</code> scope is granted automatically. No transitive dependency exists between scopes. Although this might impact the
+overall user experience when managing permissions because you need to select individual scopes,
+the benefit is that you can more easily identify the permissions that enforce access to a specific scope.</p>
+</div>
+<div class="paragraph">
+<p>Certain scopes from a resource type have a relationship (not a transitive dependency) to scopes in another resource type.
+This relationship is mainly true when you manage a resource type that represents a group of realm resources, such as realm groups
+and their members.</p>
+</div>
+<div class="sect3">
+<h4 id="_users_resource_type"><a class="anchor" href="#_users_resource_type"></a>Users Resource Type</h4>
+<div class="paragraph">
+<p>The <strong>Users</strong> realm resource type represents the users in a realm. You can manage permissions for users based on the following
+set of scopes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 50%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><strong>Scope</strong></th>
+<th class="tableblock halign-left valign-top"><strong>Description</strong></th>
+<th class="tableblock halign-left valign-top"><strong>Also granted by</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can view users. This scope should be set whenever you want to make users available from queries.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>view-members</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can manage and create users.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>manage-members</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage-group-membership</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can assign or unassign users to/from groups.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>manage-membership-of-members</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>map-roles</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can assign or unassign roles to/from users.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>impersonate</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can impersonate other users.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>impersonate-members</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>reset-password</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can reset user passwords. If no permission with <code>reset-password</code> is found, it falls back to check <code>manage</code> scope.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The user resource type has a strong relationship with some of the permissions you can set to groups. Most of the time,
+users are members of groups and granting access to <code>view-members</code> or <code>manage-members</code> of a group should also allow
+a realm administrator to <code>view</code> and <code>manage</code> members of that group. Note that <code>manage</code> for users includes creating new users.</p>
+</div>
+<div class="paragraph">
+<p>To assign or unassign a specific user to or from a group, both sides of the relationship are required: <code>manage-group-membership</code>
+on the user and <code>manage-membership</code> on the target group.
+The <code>manage-membership-of-members</code> scope can be used to grant or deny <code>manage-group-membership</code> based on the groups that
+the target user currently belongs to.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>This feature does not support enforcing access to federated resources.
+Partial evaluation decorates database queries, so a resource must be represented in Keycloak&#8217;s own
+database for the filtering to take it into account. Users from external storage providers (such as LDAP)
+with import disabled are never represented in the database and are therefore never visible in search
+results when access is controlled through fine-grained permissions.</p>
+</div>
+<div class="paragraph">
+<p>Enabling user import on the federation provider is not enough on its own. Group membership has to be
+imported as well. If a group&#8217;s LDAP mapper is configured with mode <code>LDAP_ONLY</code> or <code>READ_ONLY</code>, the
+membership itself is kept only in LDAP and is never written to the database, even for imported users. As
+a result, a federated user can still be invisible in a search that is scoped by group-based permissions,
+even though the user record itself was imported. Set the group&#8217;s LDAP mapper mode to <code>IMPORT</code> so that
+memberships are persisted locally and can be taken into account by partial evaluation. The mapper must
+already be in <code>IMPORT</code> mode when the user is first created locally (for example, on first login), since
+switching an existing mapper to <code>IMPORT</code> later, or running a group sync, does not backfill memberships for
+users already imported.</p>
+</div>
+<div class="paragraph">
+<p>To include federated users in search results regardless of their import or group mapper configuration,
+grant the administrator the <code>view-users</code> role instead of relying on fine-grained permissions.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_groups_resource_type"><a class="anchor" href="#_groups_resource_type"></a>Groups Resource Type</h4>
+<div class="paragraph">
+<p>The <strong>Groups</strong> realm resource type represents the groups in a realm. You can manage permissions for groups based on the following
+set of management operations:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 70%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><strong>Operation</strong></th>
+<th class="tableblock halign-left valign-top"><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can view groups. This scope should be set whenever you want
+                              to make groups available from queries.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can manage groups.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view-members</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can view group members.
+                              This operation applies to any child group in the group hierarchy.
+                              This can be prevented by explicitly denying permission for specific subgroups.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage-members</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can manage group members. Together with <code>manage-membership</code> and <code>view</code> on the group, also allows creating new users as members of the group.
+                              This operation applies to any child group in the group hierarchy.
+                              This can be prevented by explicitly denying permission for specific subgroups.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>impersonate-members</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can impersonate group members.
+                              This operation applies to any child group in the group hierarchy.
+                              This can be prevented by explicitly denying permission for specific subgroups.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage-membership</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can add or remove members from groups.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage-membership-of-members</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can grant or deny <code>manage-group-membership</code> for members of a group.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>To create a new user directly as a member of a group, the delegated administrator needs <code>manage-members</code>, <code>manage-membership</code>, and <code>view</code> scopes on the target group. The <code>view</code> scope is required because the group must be resolvable from queries during user creation.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_group_hierarchy_and_permission_inheritance"><a class="anchor" href="#_group_hierarchy_and_permission_inheritance"></a>Group hierarchy and permission inheritance</h5>
+<div class="paragraph">
+<p>The <code>view-members</code>, <code>manage-members</code>, and <code>impersonate-members</code> scopes cascade through the group hierarchy. When you grant or deny one of these scopes on a group, the permission applies to all descendant groups unless a more specific permission exists on a descendant.</p>
+</div>
+<div class="paragraph">
+<p><strong>Deny cascading:</strong> A deny on a parent group prevents access to members of the parent and all its descendant groups (children, grandchildren, and so on).</p>
+</div>
+<div class="paragraph">
+<p><strong>Allow carve-outs:</strong> You can override a parent deny by granting an explicit allow for the same scope on a specific child group. The allow applies only to direct members of that child group. It does not cascade further to the child&#8217;s own descendants. Members of deeper descendant groups remain denied unless they also have an explicit allow.</p>
+</div>
+<div class="paragraph">
+<p>A direct <code>view</code> permission on a specific user does not override a group membership deny that uses a member scope. Denies on the member scopes (<code>view-members</code>, <code>manage-members</code>, and <code>impersonate-members</code>)
+take precedence over user-level permissions. The only way to restore access to a user in a denied group subtree is to grant an explicit allow for a member scope (such as <code>view-members</code>)
+on the specific group the user belongs to.</p>
+</div>
+<div class="paragraph">
+<p>Only the member scopes protect a group&#8217;s members. A group permission that denies only a <code>view</code> or <code>manage</code> scope,
+does not block a user-level operation on a member of that group. In that case the user remains accessible through the
+corresponding user-level permission, and the group the administrator cannot access is simply filtered out from the user&#8217;s
+group memberships.
+For example, an administrator with <code>view</code> on all users can still view a user who also belongs to a group they cannot access.
+Only the groups the administrator is allowed to see are returned for that user.
+Denying <code>view-members</code> (or <code>manage-members</code>) on that group is what protects its members and denies access to the user.</p>
+</div>
+<div class="paragraph">
+<p>For example, given a hierarchy <code>Department &gt; Team A &gt; Subteam X</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Denying <code>view-members</code> on <code>Department</code> denies access to members of <code>Department</code>, <code>Team A</code>, and <code>Subteam X</code>.</p>
+</li>
+<li>
+<p>Adding an explicit allow for <code>view-members</code> on <code>Team A</code> restores access to direct members of <code>Team A</code> only. Members of <code>Subteam X</code> remain denied.</p>
+</li>
+<li>
+<p>To also restore access to <code>Subteam X</code> members, you must add a separate allow for <code>view-members</code> on <code>Subteam X</code>.</p>
+</li>
+<li>
+<p>Granting a direct <code>view</code> permission on a specific user in <code>Team A</code> does not restore access if the group deny is in effect.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_extending-group-permissions-to-subgroups"><a class="anchor" href="#_extending-group-permissions-to-subgroups"></a>Extending group permissions to subgroups</h5>
+<div class="paragraph">
+<p>By default, a permission for specific groups applies only to the groups selected in the permission.
+To also apply it to all the subgroups of the selected groups, including subgroups created later, enable <strong>Extend to children</strong> on the permission.
+When using the Admin REST API, set the <code>extendChildren</code> key of the <code>config</code> property of the permission to <code>true</code>.
+This option is only available for permissions of the <strong>Groups</strong> resource type that apply to specific groups.</p>
+</div>
+<div class="paragraph">
+<p>This is useful for delegating the administration of a group hierarchy.
+For example, an administrator granted <code>view</code> and <code>manage</code> on <code>Department</code> with <strong>Extend to children</strong> enabled can create subgroups under <code>Department</code> and manage them without any further permission.</p>
+</div>
+<div class="paragraph">
+<p>The following rules decide which permission applies to a subgroup for a given scope:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>If the subgroup has a permission of its own for the scope, only that permission is evaluated, regardless of the administrators it targets.</p>
+</li>
+<li>
+<p>Otherwise, for the <code>view</code>, <code>manage</code>, and <code>manage-membership</code> scopes, the closest ancestor with an extended permission for the scope decides.</p>
+</li>
+<li>
+<p>For the member scopes (<code>view-members</code>, <code>manage-members</code>, <code>impersonate-members</code>, <code>delegate-members</code>, and <code>manage-membership-of-members</code>), every ancestor with an extended permission for the scope is evaluated, so a deny from any of them takes precedence.
+Once a member scope is inherited from an extended ancestor, the permissions of the other ancestors for that scope are also evaluated, even without <strong>Extend to children</strong>.
+This is consistent with how member scopes protect the users of a group and of its subgroups when evaluating the users themselves.</p>
+</li>
+<li>
+<p>A permission inherited from an ancestor only decides the scopes that are not decided by a more specific group, even if the permission has more scopes.</p>
+</li>
+<li>
+<p>A permission inherited from an ancestor takes precedence over a permission for all groups, as a permission for a specific group does.</p>
+</li>
+<li>
+<p>For the <code>view</code>, <code>manage</code>, and <code>manage-membership</code> scopes, a permission without <strong>Extend to children</strong> only applies to its own groups and does not stop the inheritance.
+As a result, an administrator can be granted access to a subgroup while being denied access to its parent group.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For example, given a hierarchy <code>Department &gt; Team A &gt; Subteam X</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Granting <code>view</code> on <code>Department</code> with <strong>Extend to children</strong> enabled grants <code>view</code> on <code>Department</code>, <code>Team A</code>, and <code>Subteam X</code>.</p>
+</li>
+<li>
+<p>Adding a permission that denies <code>view</code> on <code>Team A</code>, without <strong>Extend to children</strong>, denies <code>view</code> on <code>Team A</code> only.
+<code>Subteam X</code> still inherits from <code>Department</code>.</p>
+</li>
+<li>
+<p>Adding the same deny on <code>Team A</code> with <strong>Extend to children</strong> enabled also denies <code>view</code> on <code>Subteam X</code>.</p>
+</li>
+<li>
+<p>Granting <code>view-members</code> on <code>Department</code> with <strong>Extend to children</strong> enabled and denying <code>view-members</code> on <code>Team A</code>, without <strong>Extend to children</strong>, denies <code>view-members</code> on <code>Team A</code> and <code>Subteam X</code>.
+The members of <code>Subteam X</code> are neither viewable nor included in user search results.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When <strong>Extend to children</strong> is enabled on a permission with the <code>view-members</code> scope, members of the subgroups are also included in user search and count results.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+A permission without any policy, which can only be created with the Admin REST API, is ignored when searching groups and users.
+It is still a permission of its own for its groups in direct checks, so it denies its scopes on these groups instead of the inherited permissions.
+For member scopes, the members of these groups might then be included in user search results while being denied when accessed directly.
+To avoid this, associate at least one policy with every permission.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_search_visibility_for_group_member_permissions"><a class="anchor" href="#_search_visibility_for_group_member_permissions"></a>Search visibility for group member permissions</h5>
+<div class="paragraph">
+<p>When <code>view-members</code> is granted on a parent group, members of child groups are accessible via direct user lookup (for example, <code>GET /admin/realms/{realm}/users/{userId}</code>) but may not appear in user search or count results. The search mechanism uses a partial evaluation that matches users against the specific groups referenced in the permission, not against their descendants.</p>
+</div>
+<div class="paragraph">
+<p>To ensure that members of child groups appear in search and count results, grant <code>view-members</code> on each child group explicitly, or enable <strong>Extend to children</strong> on the permission.</p>
+</div>
+<div class="paragraph">
+<p>When a delegated administrator has <code>view</code> permission on a group but not on its ancestor groups, the Admin REST API returns the full group hierarchy so the administrator can understand where the group belongs. Ancestor groups without <code>view</code> permission are returned as stripped representations containing only <code>id</code>, <code>name</code>, <code>path</code>, <code>parentId</code>, and <code>description</code>. Sensitive fields such as <code>attributes</code>, <code>realmRoles</code>, <code>clientRoles</code>, and <code>access</code> are omitted from these ancestors.</p>
+</div>
+<div class="paragraph">
+<p>The <code>subGroupCount</code> field on stripped ancestors reflects the number of visible children included in the response rather than the total child count. In the admin console, non-viewable ancestor groups appear greyed out and are not clickable.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When a delegated administrator has <code>view</code> permission only on groups that are not at the top level of the hierarchy, the admin console Groups page initially appears empty because only top-level groups are loaded on the initial page load. The administrator must use the search field to find their permitted groups. The search results then display the full hierarchy with stripped ancestors as described above.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_clients_resource_type"><a class="anchor" href="#_clients_resource_type"></a>Clients Resource Type</h4>
+<div class="paragraph">
+<p>The <strong>Clients</strong> realm resource type represents the clients in a realm. You can manage permissions for clients based on the following
+set of management operations:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 70%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><strong>Operation</strong></th>
+<th class="tableblock halign-left valign-top"><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can view clients. This scope should be set whenever you want
+                              to make clients available from queries.
+                              When granted on a specific client instance, the administrator can also view the client scopes currently assigned to that client.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can manage clients.
+                              When granted on a specific client instance, the administrator can assign any existing realm client scope to that client, remove assigned scopes, and change their type (default ↔ optional).
+                              This does not grant permission to edit shared client scope definitions. Grant <code>view</code> as well to manage assignments through the Admin Console.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>map-roles</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can assign any role defined by a client to a user.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>map-roles-composite</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can assign any role defined by a client as a composite to
+                              another role.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>map-roles-client-scope</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Define if a realm administrator can assign any role defined by a client to a client scope.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <strong>map-roles</strong> operation does not grant the ability to manage users or assign roles arbitrarily. The administrator must also
+have user role mapping permissions on the user.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+By default, the <strong>manage</strong> scope on the Clients resource type does not grant permission to create, update, or delete protocol
+mappers on clients or client scopes. Protocol mapper management requires permission to manage the realm itself.
+However, when updating a client or client scope, a delegated administrator is still allowed to proceed even if the request body contains
+<code>protocolMappers</code>, as long as no mapper was added, modified, or deleted compared to the existing ones.
+If a realm administrator wants delegated administrators with permissions to manage clients (or client scopes) to be able to create, update, or delete protocol mappers of individual clients (or client scopes), they can configure the allowed protocol mapper types via the <strong>Allowed protocol mapper types for client administrators</strong> option in <strong>Realm settings</strong>. If this option is not configured (which is the default), delegated client administrators cannot manage any protocol mappers.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+The <strong>Allowed protocol mapper types for client administrators</strong> option should be used with care. Allowing client administrators
+to create, update, or delete protocol mappers of the clients they manage is a powerful permission, which can be abused if a client
+administrator is a bad actor. Realm administrators should configure this option only if they trust the client administrators of the realm.
+If client administrators cannot be fully trusted, then it is highly recommended that the realm administrator manages the protocol mappers
+of individual clients instead of using this option.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_roles_resource_type"><a class="anchor" href="#_roles_resource_type"></a>Roles Resource Type</h4>
+<div class="paragraph">
+<p>The <strong>Roles</strong> realm resource type represents the roles in a realm. You can manage permissions for roles based on the following set of management operations:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 70%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><strong>Operation</strong></th>
+<th class="tableblock halign-left valign-top"><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>map-role</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can assign a role (or multiple roles) to a user.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>map-role-composite</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can assign a role (or multiple roles) as a composite to another role.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>map-role-client-scope</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can apply a role (or multiple roles) to a client scope.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <strong>map-roles</strong> operation does not grant the ability to manage users or assign roles arbitrarily. The administrator must also
+have user role mapping permissions on the user.</p>
+</div>
+<div class="paragraph">
+<p>An administrator granted the <strong>map-role</strong> operation on a role can also view that role, including its attributes and composites,
+so that it can be selected when assigning roles to users and groups. There is no separate <strong>view</strong> operation for roles.</p>
+</div>
+<div class="paragraph">
+<p>If there is a client resource type permission for the <strong>map-roles</strong>, <strong>map-roles-composite</strong>, or <strong>map-roles-client-scope</strong> scopes,
+it will take precedence over any role resource type permission if the role is a client role.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_organizations_resource_type"><a class="anchor" href="#_organizations_resource_type"></a>Organizations Resource Type</h4>
+<div class="paragraph">
+<p>The <strong>Organizations</strong> realm resource type represents the organizations in a realm. You can manage permissions for organizations based on the following
+set of management operations:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 70%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><strong>Operation</strong></th>
+<th class="tableblock halign-left valign-top"><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can view organizations. This scope should be set whenever you want
+                              to make organizations available from queries.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if a realm administrator can manage organizations, including updating and deleting them.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Creating new organizations requires <code>manage</code> permission on all organizations (the resource type level), not just on a specific organization.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_enabling_admin_permissions_to_a_realm"><a class="anchor" href="#_enabling_admin_permissions_to_a_realm"></a>Enabling admin permissions to a realm</h3>
+<div class="paragraph">
+<p>To enable fine-grained admin permissions in a realm, follow these steps:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Log in to the Admin Console.</p>
+</li>
+<li>
+<p>Click <strong>Realm settings</strong>.</p>
+</li>
+<li>
+<p>Enable <strong>Admin Permissions</strong> and click <strong>Save</strong>.</p>
+</li>
+</ul>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-enable.png" alt="Fine grain enable">
+</div>
+</div>
+<div class="paragraph">
+<p>Once enabled, a <strong>Permissions</strong> section appears in the left-side menu of the administration console.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-permissions-tab.png" alt="Fine grain permissions tab">
+</div>
+</div>
+<div class="paragraph">
+<p>From this section, you can manage the permissions for realm resources.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_managing-permissions"><a class="anchor" href="#_managing-permissions"></a>Managing Permissions</h3>
+<div class="paragraph">
+<p>The <strong>Permissions</strong> tab provides an overview of all active permissions within a realm. From here, administrators can create,
+update, delete, or search for permissions. You can also pre-evaluate the permissions you have created to check
+if they are enforcing access to realm resources as expected.
+For more details, see <a href="#_evaluating-permissions">Evaluating Permissions</a>.</p>
+</div>
+<div class="paragraph">
+<p>To create a permission, click on the <code>Create permission</code> button and select the resource type you want to protect.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/select-resource-type.png" alt="Selecting a resource type to protect">
+</div>
+</div>
+<div class="paragraph">
+<p>Once you select the resource type, you can now define how access should be enforced for a set of one or more resources of the selected type:</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/create-permission.png" alt="Creating a permission">
+</div>
+</div>
+<div class="paragraph">
+<p>When managing a permission you can define the following settings:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Name</strong>: A unique name for the permission. The name should also not conflict with any policy name</p>
+</li>
+<li>
+<p><strong>Description</strong>: An optional description to better describe what the permission is about</p>
+</li>
+<li>
+<p><strong>Authorization scopes</strong>: A set of one or more scopes representing the operations you want to protect for the selected resource type.
+An administrator must have explicit permission assigned for each operation to perform the corresponding action. For example,
+assigning only <strong>manage</strong> without <strong>view</strong> will prevent the user from being visible.</p>
+</li>
+<li>
+<p><strong>Enforce access to</strong>: Defines if the permission should enforce access to all resources of the selected type or to specific resources in a realm.</p>
+</li>
+<li>
+<p><strong>Policies</strong>: Defines a set of one or more policies that should be evaluated to grant or deny access to the selected resource(s).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>After creating the permission, it will automatically take effect when enforcing access to (all) resources and scopes you selected.
+Keep that fact in mind when creating and updating permissions in production.</p>
+</div>
+<div class="sect3">
+<h4 id="_defining_permissions_for_viewing_realm_resources"><a class="anchor" href="#_defining_permissions_for_viewing_realm_resources"></a>Defining permissions for viewing realm resources</h4>
+<div class="paragraph">
+<p>This feature relies on a partial evaluation mechanism to partially evaluate the permissions that a realm administrator has
+when listing and viewing realm resources. This mechanism will pre-fetch all the permissions set for view-related scopes where the realm administrator
+is referenced either directly or indirectly.</p>
+</div>
+<div class="paragraph">
+<p>Permissions that grant access to <code>view</code> a realm resource of a certain type must use one of the following policies to
+make them available from queries:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>User</code></p>
+</li>
+<li>
+<p><code>Group</code></p>
+</li>
+<li>
+<p><code>Role</code></p>
+</li>
+<li>
+<p><code>Aggregated</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When using an <code>Aggregated</code> policy, underlying policies that support partial evaluation (<code>User</code>, <code>Group</code>, <code>Role</code>, or nested <code>Aggregated</code>)
+are evaluated during partial evaluation. Underlying policies of other types (such as <code>Time</code> or <code>JavaScript</code>) are skipped
+because they cannot be pre-evaluated at the database level. If an aggregated policy contains only unsupported policy types,
+the entire aggregated policy is excluded from partial evaluation.</p>
+</div>
+<div class="paragraph">
+<p>When an aggregated policy contains a mix of supported and unsupported policy types, only the supported policies contribute to the
+decision. Unsupported policies do not count as grants but are still considered in the total policy count, which means <code>Unanimous</code>
+and <code>Consensus</code> decision strategies become more conservative. For best results, use only <code>User</code>, <code>Group</code>, <code>Role</code>, or nested
+<code>Aggregated</code> policies as the underlying policies of an aggregated policy used in view-related permissions.</p>
+</div>
+<div class="paragraph">
+<p>By using any of the policies above, Keycloak can pre-calculate the set of resources that a realm administration can view
+by looking for a direct (if using a user policy) or indirect (if using a role or group policy) reference to the realm administrator.
+Therefore, the partial evaluation mechanism involves decorating queries with access controls that will run at the database level. This capability is mainly important to
+properly allow paginating resources as well as avoid an additional overhead on the server-side when evaluating permissions for each
+realm resource returned by queries.</p>
+</div>
+<div class="paragraph">
+<p>Partial evaluation and filtering occurs only if the feature is enabled to a realm, and if the user is not granted
+with view-related administrative roles like <code>view-users</code> or <code>view-clients</code>. For instance, it will not happen for administrators granted
+with the <code>admin</code> role at the master realm (server administrators), or realm administrators granted with the <code>realm-admin</code> role in a realm other than the master realm.</p>
+</div>
+<div class="paragraph">
+<p>When querying resources, the partial evaluation mechanism works as follows:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Resolve all the permissions for a certain resource type that reference the realm administrator</p>
+</li>
+<li>
+<p>Pre-evaluate each permission to check if the realm administrator does or does not have access to the resources associated with the permission</p>
+</li>
+<li>
+<p>Decorate database queries based on the resources granted or denied</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>As a result, the result set of a query will hold only the realm resources where realm administrators have access to any of the view-related scopes.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_searching_permissions"><a class="anchor" href="#_searching_permissions"></a>Searching Permissions</h4>
+<div class="paragraph">
+<p>The Admin Console provides several ways to search for permissions, supporting the following capabilities:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Search for permissions that contain a specific string in their <strong>Name</strong></p>
+</li>
+<li>
+<p>Search for permissions of a specific resource type, such as <strong>Users</strong></p>
+</li>
+<li>
+<p>Search for permissions of a specific resource type that apply to a particular resource (such as <strong>Users</strong> resource type for user <code>myadmin</code>).</p>
+</li>
+<li>
+<p>Search for permissions of a specific resource type with a given scope (such as <strong>Users</strong> resource type permissions with the <strong>manage</strong> scope).</p>
+</li>
+<li>
+<p>Search for permissions of a specific resource type that apply to a particular resource and have a specific scope (such as <strong>Users</strong> resource
+type permissions with the <strong>manage</strong> scope for user <code>myadmin</code>).</p>
+</li>
+</ul>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-search.png" alt="Fine grained permissions search">
+</div>
+<div class="title">Figure 1. Fine grained permissions search</div>
+</div>
+<div class="paragraph">
+<p>These capabilities allow realm administrators to perform queries on their universe of permissions and identify which ones
+are enforcing access to a set of one or more realm resources and their scopes. Combined with the evaluation tool on the
+<strong>Evaluation</strong> tab, they provide a key management tool for managing permissions in a realm. See <a href="#_evaluating-permissions">Evaluating Permissions</a>
+for more details.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_managing_policies"><a class="anchor" href="#_managing_policies"></a>Managing Policies</h3>
+<div class="paragraph">
+<p>The <strong>Policies</strong> tab allows administrators to define conditions using different access control methods to determine whether
+a permission should be granted to an administrator attempting to perform operations on a realm resource. When managing permissions,
+you must associate at least a single policy to grant or deny access to a realm resource.</p>
+</div>
+<div class="paragraph">
+<p>Policies are basically conditions that will evaluate to either a <code>GRANT</code> or a <code>DENY</code>. Their outcome will decide whether
+a permission should be granted or denied.</p>
+</div>
+<div class="paragraph">
+<p>A permission is only granted if all its associated policies evaluate to a <code>GRANT</code>. Otherwise, the permission is denied
+and a realm administrator will not be able to access the protected resource.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak provides a set of built-in policies that you can choose from:</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/select-policy-type.png" alt="Selecting a policy type">
+</div>
+</div>
+<div class="paragraph">
+<p>Once you have a well-defined and stable permission model for your realm, less need exists to create policies. You can instead reuse existing policies to create more permissions.</p>
+</div>
+<div class="paragraph">
+<p>For more details about each policy type, see <a href="https://www.keycloak.org/nightly/authorization-services/policies">Managing policies</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_evaluating-permissions"><a class="anchor" href="#_evaluating-permissions"></a>Evaluating Permissions</h3>
+<div class="paragraph">
+<p>The <strong>Evaluation</strong> tab provides a testing environment where administrators can verify that permissions are enforcing access
+as expected. The administrator can see what permissions are involved when enforcing access to a particular resource and what the outcome is.</p>
+</div>
+<div class="paragraph">
+<p>You need to provide a set of fields in order to run an evaluation:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>User</code>, the realm administrator or the subject trying to access a resource</p>
+</li>
+<li>
+<p><code>Resource Type</code>, the resource type you want to evaluate</p>
+</li>
+<li>
+<p><code>Resource Selector</code>, depending on the selected <code>Resource Type</code> you will be prompted to select a specific realm resource like a user, group, or client.</p>
+</li>
+<li>
+<p><code>Authorization scope</code>, the scope or the operation you want to evaluate. If not provided, the evaluation will happen for all the scopes of the selected resource type.</p>
+</li>
+</ul>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-evaluation.png" alt="Fine grained permissions evaluation tab">
+</div>
+<div class="title">Figure 2. Fine grained permissions evaluation tab</div>
+</div>
+<div class="paragraph">
+<p>By clicking the <code>Evaluate</code> button, the server will evaluate all the permissions associated with the selected resource and scopes
+just like if the selected <code>User</code> were trying to access the resource when using the administration console or the Admin API.</p>
+</div>
+<div class="paragraph">
+<p>For instance, in the example above you can see that the user <code>myadmin</code> can <strong>manage</strong> user <code>user-1</code> because a <code>Allow managing all realm users</code> permission
+voted to a <code>PERMIT</code>, therefore granting access to the <code>manage</code> scope. However, all the other scopes were denied.</p>
+</div>
+<div class="paragraph">
+<p>Combined with the searching capabilities from the <strong>Permissions</strong> tab, you can perform troubleshooting to identify any permission that
+is not behaving as expected.</p>
+</div>
+<div class="paragraph">
+<p>When evaluating permissions, the following rules apply:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The outcome from resource-specific permissions have precedence over broader permissions that give access to all resources of a certain type</p>
+</li>
+<li>
+<p>If no permissions exist for a specific resource, access will be granted based on the permission that grants access to all resources of a certain type</p>
+</li>
+<li>
+<p>The outcome from different permissions that enforce access to a specific resource will only grant access if they all permit access to the resource</p>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_resolving-conflicting-permissions"><a class="anchor" href="#_resolving-conflicting-permissions"></a>Resolving conflicting permissions</h4>
+<div class="paragraph">
+<p>Permissions can have multiple policies associated with them. As the authorization model evolves, it is common for some policies within a permission or
+even different permissions related to a specific resource to conflict.</p>
+</div>
+<div class="paragraph">
+<p>The evaluation outcome will be "denied" whenever any permission is evaluated to "DENY." If there are multiple permissions related to the same resource,
+all of them must grant access in order for the outcome to be "granted."</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Fine-grained admin permissions allow you to set up permissions for individual resources or for the resource type itself (such as all users,
+all groups, and so on.). If a permission or permissions related to a specific resource exist, the "all-resource" permission is <strong>NOT</strong> taken into account
+during evaluation. If no specific permission exists, the fallback is to the "all-resource" permission. This approach helps address scenarios like
+allowing members of the <code>realm-admins</code> group to manage members of realm groups, but preventing them from managing members of the <code>realm-admins</code> group
+themselves.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_realm_access_control"><a class="anchor" href="#_realm_access_control"></a>Accessing a Realm administration console as a Realm Administrator</h3>
+<div class="paragraph">
+<p>Realm administrators can access a dedicated realm-specific administration console that allows them to manage resources within their assigned realm.
+This console is separate from the main Keycloak Admin Console, which is typically used by realm administrators.</p>
+</div>
+<div class="paragraph">
+<p>For more details on dedicated realm administration consoles and available roles, refer to: <a href="#per_realm_admin_permissions">Dedicated admin consoles</a>.</p>
+</div>
+<div class="paragraph">
+<p>To access the administration console, a realm administrator must have at least one of the following roles assigned, depending on the resources they
+need to administer:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>query-users</strong> – Required to query realm users.</p>
+</li>
+<li>
+<p><strong>query-groups</strong> – Required to query realm groups.</p>
+</li>
+<li>
+<p><strong>query-clients</strong> – Required to query realm clients.</p>
+</li>
+<li>
+<p><strong>query-organizations</strong> – Required to query realm organizations.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>By granting any of these roles to a realm user, they will be able to access the administration console, but only for the
+areas that correspond to roles granted. For instance, if you assign the <code>query-users</code> role, the realm administrator
+will only have access to the <code>Users</code> section in the administration console. If an administrator is responsible for
+multiple resource types (such as both users and groups), they must have all the corresponding "query-*" roles assigned.</p>
+</div>
+<div class="paragraph">
+<p>These roles enable basic access to query resources but do not grant permission to view or modify them. To grant or deny access
+to realm resources you need to set up the permissions for any of the operations available from each resource type.
+For more details, see <a href="#_managing-permissions">Managing Permissions</a>.</p>
+</div>
+<div class="sect3">
+<h4 id="_roles_and_permission_relationship"><a class="anchor" href="#_roles_and_permission_relationship"></a>Roles and Permission relationship</h4>
+<div class="paragraph">
+<p>Fine grained permissions are used to grant additional permissions. You cannot override the default behavior of the built-in admin roles.
+If a realm administrator is assigned one or more admin roles, it prevents the permissions from being evaluated. This means that
+if a respective admin role is assigned to a realm administrator, permission evaluation will be bypassed, and access will be granted.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 70%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><strong>Admin Role</strong></th>
+<th class="tableblock halign-left valign-top"><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>query-users</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can see the <strong>Users</strong> section in administration console and can search for users in the realm.
+                             It does not grant the ability to <strong>view</strong> users.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>query-groups</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can see the <strong>Groups</strong> section in administration console and can search for groups in the realm.
+                             It does not grant the ability to <strong>view</strong> groups.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>query-clients</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can see the <strong>Clients</strong> section in administration console and can search for clients in the realm.
+                             It does not grant the ability to <strong>view</strong> clients.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>query-organizations</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can see the <strong>Organizations</strong> section in administration console and can search for organizations in the realm.
+                             It does not grant the ability to <strong>view</strong> organizations.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view-users</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can <strong>view</strong> all users and groups in the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage-users</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can <strong>view</strong>, <strong>map-roles</strong>, <strong>manage-group-membership</strong> and <strong>manage</strong> all users in the realm,
+                             as well as <strong>view</strong>, <strong>manage-membership</strong>, <strong>manage-membership-of-members</strong> and <strong>manage</strong> groups in the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>impersonation</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can <strong>impersonate</strong> all users in the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view-clients</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can <strong>view</strong> all clients in the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage-clients</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can <strong>view</strong> and <strong>manage</strong> all clients and client scopes in the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>view-organizations</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can <strong>view</strong> all organizations in the realm.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>manage-organizations</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A realm administrator can <strong>view</strong> and <strong>manage</strong> all organizations in the realm.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>When this feature is enabled in a realm, only server and realm administrators with the corresponding admin roles can grant these roles
+to other realm administrators. Delegated realm administrators cannot assign administrative roles to other realm administrators.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_understanding_some_common_use_cases"><a class="anchor" href="#_understanding_some_common_use_cases"></a>Understanding some common use cases</h3>
+<div class="paragraph">
+<p>Consider a situation where an administrator wants to allow a group of administrators to manage all users in the realm except those that
+belong to the administrators group. This example includes a <code>test</code> realm and a <code>test-admins</code> group.</p>
+</div>
+<div class="sect3">
+<h4 id="_allowing_to_manage_users_by_group_of_administrators"><a class="anchor" href="#_allowing_to_manage_users_by_group_of_administrators"></a>Allowing to manage users by group of administrators</h4>
+<div class="paragraph">
+<p>Create user permission permission, allowing to view and manage all users in the realm for members of the <code>test-admins</code> group:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Navigate to the <strong>Permissions</strong> tab in the administration console.</p>
+</li>
+<li>
+<p>Click <strong>Create permission</strong> and choose <strong>Users</strong> resource type.</p>
+</li>
+<li>
+<p>Fill in the name, such as <code>Allow managing test-admins</code>.</p>
+</li>
+<li>
+<p>Choose <strong>view</strong> and <strong>manage</strong> authorization scopes, keep checked <strong>All Users</strong>.</p>
+</li>
+<li>
+<p>Create a condition, which needs to be met to get an access by clicking <strong>Create new policy</strong>.</p>
+</li>
+<li>
+<p>Fill in the name <code>Allow test-admins</code>, select <strong>Group</strong> as <strong>Policy type</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Add groups</strong> button and select <code>test-admins</code> group, click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong> on <strong>Create permission</strong> page.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_allowing_to_manage_users_by_group_of_admins_but_not_group_members"><a class="anchor" href="#_allowing_to_manage_users_by_group_of_admins_but_not_group_members"></a>Allowing to manage users by group of admins but not group members</h4>
+<div class="paragraph">
+<p>Let&#8217;s exlude the members of the group itself, so that <code>test-admins</code> cannot manage other admins.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Create new permission by clicking <strong>Create permission</strong>.</p>
+</li>
+<li>
+<p>This time choose <strong>Groups</strong> resource type.</p>
+</li>
+<li>
+<p>Fill in the name, such as <code>Disallow managing test-admins</code>.</p>
+</li>
+<li>
+<p>Choose <strong>manage-members</strong> authorization scope.</p>
+</li>
+<li>
+<p>Select <strong>Specific Groups</strong> and choose <code>test-admins</code> group.</p>
+</li>
+<li>
+<p><strong>Create new policy</strong> of type <strong>Group</strong>.</p>
+</li>
+<li>
+<p>Fill the name <code>Disallow test-admins</code> and select <code>test-admins</code> group.</p>
+</li>
+<li>
+<p>Switch to <strong>Negative Logic</strong> for the policy, <strong>Save</strong> the policy</p>
+</li>
+<li>
+<p><strong>Save</strong> the permission</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_allowing_to_impersonate_users_for_members_of_a_group_with_a_specific_role_assigned"><a class="anchor" href="#_allowing_to_impersonate_users_for_members_of_a_group_with_a_specific_role_assigned"></a>Allowing to impersonate users for members of a group with a specific role assigned</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Create a "User Permission" for specific users (or all users) you want to allow impersonation.</p>
+</li>
+<li>
+<p>Create a "Group Policy" allowing access to members of <code>test-admins</code>.</p>
+</li>
+<li>
+<p>Create a "Role Policy" allowing access to users assigned the <code>impersonation-admin</code> role.</p>
+</li>
+<li>
+<p>Assign both policies to the permission.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_preventing_specific_users_from_being_impersonated"><a class="anchor" href="#_preventing_specific_users_from_being_impersonated"></a>Preventing specific users from being impersonated</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Create a <strong>User Permission</strong> for the specific users you want to prevent from being impersonated.</p>
+</li>
+<li>
+<p>Create any policy that evaluates to deny (such as a user policy with no users selected).</p>
+</li>
+<li>
+<p>Assign the policy to the permission to effectively block impersonation for the selected users.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_allowing_to_view_users_but_not_managing_them_for_admins_with_a_defined_role_assigned"><a class="anchor" href="#_allowing_to_view_users_but_not_managing_them_for_admins_with_a_defined_role_assigned"></a>Allowing to view users but not managing them for admins with a defined role assigned</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Create a "User Permission" with the <strong>view</strong> scope for all users.</p>
+</li>
+<li>
+<p>Create a "Role Policy" allowing access to users with specific role assigned.</p>
+</li>
+<li>
+<p>Do <em>not</em> assign the <code>manage</code> scope to prevent modification of user details.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_allowing_to_manage_users_and_role_assignment_for_members_of_a_group"><a class="anchor" href="#_allowing_to_manage_users_and_role_assignment_for_members_of_a_group"></a>Allowing to manage users and role assignment for members of a group</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Create a "User Permission" with the <strong>manage</strong>, <strong>map-roles</strong> scopes for all users.</p>
+</li>
+<li>
+<p>Create a "Group Policy" allowing access to members of <code>test-admins</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_allowing_to_view_and_manage_members_of_a_group_but_not_members_of_its_subgroups"><a class="anchor" href="#_allowing_to_view_and_manage_members_of_a_group_but_not_members_of_its_subgroups"></a>Allowing to view and manage members of a group but not members of its subgroups</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Create a "Group Permission" with the <strong>view-members</strong> and <strong>manage-members</strong> scopes for specific group <code>mygroup</code>.</p>
+</li>
+<li>
+<p>Assign a "Group Policy" targeting <code>test-admins</code> to it.</p>
+</li>
+<li>
+<p>Create another "Group Permission" with the <strong>view-members</strong> and <strong>manage-members</strong> scopes for specific group, select all subgroups of the <code>mygroup</code>.</p>
+</li>
+<li>
+<p>Create negative "Group Policy" for <code>test-admins</code> and assign it to the "subgroups" permission.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_allowing_to_impersonate_members_of_a_specific_group"><a class="anchor" href="#_allowing_to_impersonate_members_of_a_specific_group"></a>Allowing to impersonate members of a specific group</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Create a "Group Permission" with the <strong>impersonate-members</strong> for specific group <code>mygroup</code>.</p>
+</li>
+<li>
+<p>Assign a "Group Policy" targeting <code>mygroup-helpdesk</code> to it.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_managing-permissions-rest-api"><a class="anchor" href="#_managing-permissions-rest-api"></a>Managing permissions using the Admin REST API</h3>
+<div class="paragraph">
+<p>In addition to the Admin Console, you can manage fine-grained admin permissions programmatically using the Admin REST API.</p>
+</div>
+<div class="paragraph">
+<p>All permission and policy management is performed through the authorization endpoints of the <code>admin-permissions</code> client that is automatically created when you enable admin permissions for a realm.</p>
+</div>
+<div class="sect3">
+<h4 id="_enabling_admin_permissions_for_a_realm"><a class="anchor" href="#_enabling_admin_permissions_for_a_realm"></a>Enabling admin permissions for a realm</h4>
+<div class="paragraph">
+<p>To enable admin permissions via the Admin REST API, update the realm representation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">PUT /admin/realms/<span class="o">{</span>realm<span class="o">}</span>
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"adminPermissionsEnabled"</span>: <span class="nb">true</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_discovering_the_admin_permissions_client"><a class="anchor" href="#_discovering_the_admin_permissions_client"></a>Discovering the admin-permissions client</h4>
+<div class="paragraph">
+<p>Once admin permissions are enabled, a special <code>admin-permissions</code> client is created in the realm.
+You need this client&#8217;s internal UUID to manage permissions and policies via the REST API.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">GET /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients?clientId<span class="o">=</span>admin-permissions</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The response contains the client representation with the <code>id</code> field you will use in subsequent requests.
+All permission and policy endpoints are under:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>/admin/realms/{realm}/clients/{admin-permissions-client-uuid}/authz/resource-server</pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_creating_policies"><a class="anchor" href="#_creating_policies"></a>Creating policies</h4>
+<div class="paragraph">
+<p>Before creating permissions, you must create one or more policies that define <em>who</em> should be granted or denied access.
+Policies are created under the <code>policy</code> sub-resource, with the policy type as a path segment.</p>
+</div>
+<div class="sect4">
+<h5 id="_user_policy"><a class="anchor" href="#_user_policy"></a>User policy</h5>
+<div class="paragraph">
+<p>A user policy grants or denies access based on specific users.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">POST /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/policy/user
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"name"</span>: <span class="s2">"my-user-policy"</span>,
+  <span class="s2">"logic"</span>: <span class="s2">"POSITIVE"</span>,
+  <span class="s2">"users"</span>: <span class="o">[</span><span class="s2">"{user-uuid}"</span><span class="o">]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_group_policy"><a class="anchor" href="#_group_policy"></a>Group policy</h5>
+<div class="paragraph">
+<p>A group policy grants or denies access based on group membership.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">POST /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/policy/group
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"name"</span>: <span class="s2">"my-group-policy"</span>,
+  <span class="s2">"logic"</span>: <span class="s2">"POSITIVE"</span>,
+  <span class="s2">"groups"</span>: <span class="o">[{</span><span class="s2">"id"</span>: <span class="s2">"{group-uuid}"</span><span class="o">}]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_role_policy"><a class="anchor" href="#_role_policy"></a>Role policy</h5>
+<div class="paragraph">
+<p>A role policy grants or denies access based on role assignment.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">POST /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/policy/role
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"name"</span>: <span class="s2">"my-role-policy"</span>,
+  <span class="s2">"logic"</span>: <span class="s2">"POSITIVE"</span>,
+  <span class="s2">"roles"</span>: <span class="o">[{</span><span class="s2">"id"</span>: <span class="s2">"{role-uuid}"</span><span class="o">}]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For all policy types, set <code>logic</code> to <code>NEGATIVE</code> to invert the condition (deny when the condition is met).</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_creating_permissions"><a class="anchor" href="#_creating_permissions"></a>Creating permissions</h4>
+<div class="paragraph">
+<p>Permissions are scope-based and are created under the <code>permission/scope</code> sub-resource.
+A permission ties together a resource type, one or more scopes (operations), and one or more policies.</p>
+</div>
+<div class="sect4">
+<h5 id="_permission_for_all_resources_of_a_type"><a class="anchor" href="#_permission_for_all_resources_of_a_type"></a>Permission for all resources of a type</h5>
+<div class="paragraph">
+<p>To grant access to all resources of a given type (for example, all groups):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">POST /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/permission/scope
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"name"</span>: <span class="s2">"manage-all-groups"</span>,
+  <span class="s2">"resourceType"</span>: <span class="s2">"Groups"</span>,
+  <span class="s2">"scopes"</span>: <span class="o">[</span><span class="s2">"manage"</span>, <span class="s2">"view"</span><span class="o">]</span>,
+  <span class="s2">"policies"</span>: <span class="o">[</span><span class="s2">"my-group-policy"</span><span class="o">]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_permission_for_specific_resources"><a class="anchor" href="#_permission_for_specific_resources"></a>Permission for specific resources</h5>
+<div class="paragraph">
+<p>To grant access to specific resources, provide the resource identifiers in the <code>resources</code> field.
+For users, groups, and clients, use the entity&#8217;s UUID. For roles, use the role UUID.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">POST /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/permission/scope
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"name"</span>: <span class="s2">"manage-engineering-group"</span>,
+  <span class="s2">"resourceType"</span>: <span class="s2">"Groups"</span>,
+  <span class="s2">"scopes"</span>: <span class="o">[</span><span class="s2">"manage"</span>, <span class="s2">"view"</span>, <span class="s2">"manage-members"</span>, <span class="s2">"view-members"</span><span class="o">]</span>,
+  <span class="s2">"resources"</span>: <span class="o">[</span><span class="s2">"{group-uuid}"</span><span class="o">]</span>,
+  <span class="s2">"policies"</span>: <span class="o">[</span><span class="s2">"my-group-policy"</span><span class="o">]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>resourceType</code> field must be one of: <code>Users</code>, <code>Groups</code>, <code>Clients</code>, <code>Roles</code>, or <code>Organizations</code>.
+The <code>scopes</code> must be valid for the chosen resource type — see <a href="#_understanding_realm_resource_types">Understanding the Realm Resource Types</a> for the available scopes.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_listing_updating_and_deleting_permissions"><a class="anchor" href="#_listing_updating_and_deleting_permissions"></a>Listing, updating, and deleting permissions</h4>
+<div class="paragraph">
+<p>To list all scope permissions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">GET /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/permission/scope</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To search for a permission by name:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">GET /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/permission/scope/search?name<span class="o">={</span>name<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To update a permission:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">PUT /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/permission/scope/<span class="o">{</span>permission-id<span class="o">}</span>
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"id"</span>: <span class="s2">"{permission-id}"</span>,
+  <span class="s2">"name"</span>: <span class="s2">"updated-name"</span>,
+  <span class="s2">"resourceType"</span>: <span class="s2">"Groups"</span>,
+  <span class="s2">"scopes"</span>: <span class="o">[</span><span class="s2">"view"</span><span class="o">]</span>,
+  <span class="s2">"policies"</span>: <span class="o">[</span><span class="s2">"my-group-policy"</span><span class="o">]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To delete a permission:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">DELETE /admin/realms/<span class="o">{</span>realm<span class="o">}</span>/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/permission/scope/<span class="o">{</span>permission-id<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The same CRUD operations are available for policies under the corresponding policy type path
+(for example, <code>/authz/resource-server/policy/user/{policy-id}</code>).</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_allowing_a_group_of_administrators_to_manage_specific_groups"><a class="anchor" href="#_example_allowing_a_group_of_administrators_to_manage_specific_groups"></a>Example: Allowing a group of administrators to manage specific groups</h4>
+<div class="paragraph">
+<p>The following example creates a policy and permission that allows members of an <code>admins</code> group to view and manage
+a specific group and its members.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Enable admin permissions for the realm:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">PUT /admin/realms/myrealm
+Content-Type: application/json
+
+<span class="o">{</span><span class="s2">"adminPermissionsEnabled"</span>: <span class="nb">true</span><span class="o">}</span></code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Discover the <code>admin-permissions</code> client UUID:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">GET /admin/realms/myrealm/clients?clientId<span class="o">=</span>admin-permissions</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Create a group policy referencing the <code>admins</code> group:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">POST /admin/realms/myrealm/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/policy/group
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"name"</span>: <span class="s2">"admins-policy"</span>,
+  <span class="s2">"logic"</span>: <span class="s2">"POSITIVE"</span>,
+  <span class="s2">"groups"</span>: <span class="o">[{</span><span class="s2">"id"</span>: <span class="s2">"{admins-group-uuid}"</span><span class="o">}]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Create a permission granting view and manage access to a target group:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">POST /admin/realms/myrealm/clients/<span class="o">{</span>client-uuid<span class="o">}</span>/authz/resource-server/permission/scope
+Content-Type: application/json
+
+<span class="o">{</span>
+  <span class="s2">"name"</span>: <span class="s2">"manage-target-group"</span>,
+  <span class="s2">"resourceType"</span>: <span class="s2">"Groups"</span>,
+  <span class="s2">"scopes"</span>: <span class="o">[</span><span class="s2">"view"</span>, <span class="s2">"manage"</span>, <span class="s2">"view-members"</span>, <span class="s2">"manage-members"</span>, <span class="s2">"manage-membership"</span><span class="o">]</span>,
+  <span class="s2">"resources"</span>: <span class="o">[</span><span class="s2">"{target-group-uuid}"</span><span class="o">]</span>,
+  <span class="s2">"policies"</span>: <span class="o">[</span><span class="s2">"admins-policy"</span><span class="o">]</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_performance_considerations"><a class="anchor" href="#_performance_considerations"></a>Performance considerations</h3>
+<div class="paragraph">
+<p>When enabling the feature to a realm, there is an additional overhead when realm administrators are managing any of the
+supported resource types. This is mainly true when performing these operations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Listing and searching</p>
+</li>
+<li>
+<p>Updating or deleting</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The feature introduces additional checks whenever you are listing or managing realm resources in order to enforce access
+based on the permissions you have defined. This is mainly true when querying realm resources due to the additional overhead
+to partially evaluate the permissions for a realm administrator to filter and paginate the results.</p>
+</div>
+<div class="paragraph">
+<p>Fewer permissions referencing a realm administrator user and most of the resources they can access is better. For instance,
+if you want to delegate access to a realm administrator to manage users, it is better to have those users as members of a group. By doing that,
+you are improving not only the performance when evaluating permissions but also creating a permission model that is easier to manage.</p>
+</div>
+<div class="paragraph">
+<p>The main impact of access enforcement is when querying realm resources. If a realm administrator is, for instance, referenced
+in thousands of permissions through a user, role, or group policy, the partial evaluation mechanism that happens when querying
+realm resources will query all those permissions from the database. A more concise and optimized model will help to fetch fewer
+permissions but the enough to grant or deny access to realm resources.</p>
+</div>
+<div class="paragraph">
+<p>For instance, granting access to a realm administrator to view and manage users in a realm is better done with a group permission
+than create individual permissions for each individual user in a realm. As well as make sure the policies associated with a
+permission referencing a realm administrator either by a direct reference (user policy),
+or indirect (role or group policy) reference, do not span multiple (thousands of) permissions, regardless of the resource type.</p>
+</div>
+<div class="paragraph">
+<p>As an example, suppose you have three users in a realm, and you want to allow <code>bob</code>, a realm administrator, to <code>view</code> and <code>manage</code> them.
+A non-optimal permission model would create three different permissions, for each user, where a user policy grants access to <code>bob</code>. Instead,
+you can have a single group permission, or even a single user permission, that groups those three users while still granting access to <code>bob</code>
+using the same user policy.</p>
+</div>
+<div class="paragraph">
+<p>The same is true if you want to give access to more realm administrators to those three users. Instead of creating individual policies,
+you can consider using a group or role policy instead. The permission model is use-case-specific, but these recommendations are important
+to provide not only better manageability but also improve the overall performance of the server when managing realm resources.</p>
+</div>
+<div class="paragraph">
+<p>In terms of server configuration, depending on the size of your realm and the number of permissions and policies you have, you might consider
+changing the cache configuration to increase the size of the following caches:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>realms</code></p>
+</li>
+<li>
+<p><code>users</code></p>
+</li>
+<li>
+<p><code>authorization</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Consider looking at the server metrics for these caches to find the best value when sizing your deployment.</p>
+</div>
+<div class="paragraph">
+<p>When filtering resources, the partial evaluation mechanism will eventually rely on <code>IN</code> clauses in SQL statements
+to filter the results. Depending on your database, you might have limitations on the number of parameters for the <code>IN</code> clause.
+That is the case for old versions of the Oracle database, which has a hard limit to 1000 parameters. To avoid such problems,
+keep in mind the considerations above about the number of permissions that grants or deny access to a single realm administrator.</p>
+</div>
+<div class="sect3">
+<h4 id="_tuning_the_in_clause_bind_parameter_threshold"><a class="anchor" href="#_tuning_the_in_clause_bind_parameter_threshold"></a>Tuning the IN clause bind parameter threshold</h4>
+<div class="paragraph">
+<p>Some JDBC drivers impose limits on the number of bind parameters in a single prepared statement.
+For example, the PostgreSQL JDBC driver (pgjdbc) enforces a hard limit of 65,535 parameters defined by the wire protocol.
+When the cumulative number of bind parameters across all <code>IN</code> clauses in a query reaches a configured threshold,
+Keycloak renders subsequent resource IDs as SQL literals instead of bind parameters.
+The threshold is configurable and defaults to <code>32,000</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] start <span class="nt">--spi-authorization--authorization--jpa-in-parameters-limit-threshold</span><span class="o">=</span>2000</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Lower the value if your database has a stricter per-statement bind parameter limit.</p>
+</div>
+<div class="paragraph">
+<p>This fallback should be treated as a safety net for edge cases, not a normal operating mode.
+If you are consistently hitting this threshold, revisit your permission model to reduce the number of
+individually granted or denied resources per realm administrator.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This setting addresses per-statement bind parameter limits only.
+Oracle&#8217;s <code>ORA-01795</code> limit of 1,000 expressions per <code>IN</code> list applies to both bind parameters and literal values,
+so this threshold does not help with Oracle.
+For Oracle deployments, reduce the number of individually granted or denied resources per realm administrator
+as described above.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_admin_api_audience"><a class="anchor" href="#_admin_api_audience"></a>Accessing the Admin REST API with your own clients</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Having an admin role is not enough on its own to call the Admin REST API. In addition to the
+permission models described in the previous sections, the Admin REST API requires the
+access token to be issued specifically for it. This requirement is satisfied by the built-in
+<code>kc-admin-api</code> client scope, which adds the realm&#8217;s Admin REST API base URL as an audience
+(<code>aud</code>) to the token and includes <code>kc-admin-api</code> in the token&#8217;s <code>scope</code>.</p>
+</div>
+<div class="paragraph">
+<p>The built-in <code>admin-cli</code> and <code>security-admin-console</code> clients already have the <code>kc-admin-api</code>
+client scope assigned as a <strong>Default</strong> client scope, so tools such as the Admin CLI (<code>kcadm</code>)
+and the Admin Console work without any additional configuration.</p>
+</div>
+<div class="paragraph">
+<p>If you use your own client or service account to obtain tokens for the Admin REST API, assign
+the <code>kc-admin-api</code> client scope to that client.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The Admin REST API audience is derived from the configured frontend URL. Make sure the server
+runs with a stable frontend URL (hostname) configuration so that the audience is consistent
+across nodes and requests.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>You can disable this audience check server-wide, but doing so removes an important layer of
+defense against token misuse and is strongly discouraged. See the
+<a href="https://www.keycloak.org/docs/latest/upgrading/">Upgrading Guide</a> for details.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="fine-grained-admin-permissions-v1"><a class="anchor" href="#fine-grained-admin-permissions-v1"></a>Fine grained admin permissions V1</h2>
+<div class="sectionbody">
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Preview feature fine-grained admin permissions V1 has been replaced by a new
+<a href="#fine_grained_permissions">supported version</a>. Version 1 of the feature is still available, but it has been deprecated
+and will be removed in future release. To enable it, start the server with <code>--features=admin-fine-grained-authz:v1</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Sometimes roles like <code>manage-realm</code> or <code>manage-users</code> are too coarse grain and you want to create
+restricted admin accounts that have more fine grain permissions.  Keycloak allows you to define
+and assign restricted access policies for managing a realm.  Things like:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Managing one specific client</p>
+</li>
+<li>
+<p>Managing users that belong to a specific group</p>
+</li>
+<li>
+<p>Managing membership of a group</p>
+</li>
+<li>
+<p>Limited user management.</p>
+</li>
+<li>
+<p>Fine grain impersonation control</p>
+</li>
+<li>
+<p>Being able to assign a specific restricted set of roles to users.</p>
+</li>
+<li>
+<p>Being able to assign a specific restricted set of roles to a composite role.</p>
+</li>
+<li>
+<p>Being able to assign a specific restricted set of roles to a client&#8217;s scope.</p>
+</li>
+<li>
+<p>New general policies for viewing and managing users, groups, roles, and clients.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>There are some important things to note about fine grain admin permissions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Fine grain admin permissions were implemented on top of <a href="https://www.keycloak.org/nightly/authorization-services/overview">Authorization Services</a>.  It is highly recommended that you read up on those features before diving into fine grain permissions.</p>
+</li>
+<li>
+<p>Fine grain permissions are only available within <a href="#per_realm_admin_permissions">dedicated admin consoles</a> and admins defined within those realms.  You cannot define cross-realm fine grain permissions.</p>
+</li>
+<li>
+<p>Fine grain permissions are used to grant additional permissions.  You cannot override the
+default behavior of the built-in admin roles.</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="_managing_one_specific_client"><a class="anchor" href="#_managing_one_specific_client"></a>Managing one specific client</h3>
+<div class="paragraph">
+<p>Let&#8217;s look first at allowing
+an admin to manage one client and one client only.  In our example, we have a realm
+called <code>test</code> and a client called <code>sales-application</code>.  In the realm <code>test</code> we will give a
+user in that realm permission to only manage that application.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+You cannot do cross realm fine grain permissions.  Admins in the <code>master</code> realm are limited to the predefined admin roles defined in previous chapters.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_permission_setup"><a class="anchor" href="#_permission_setup"></a>Permission setup</h4>
+<div class="paragraph">
+<p>The first thing we must do is login to the Admin Console so we can set up permissions for that client.  We navigate to the management section
+of the client, we want to define fine-grain permissions for.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-client.png" alt="Fine grain client">
+</div>
+<div class="title">Figure 3. Client management</div>
+</div>
+<div class="paragraph">
+<p>You should see a tab menu item called <code>Permissions</code>.  Click on that tab.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-client-permissions-tab-off.png" alt="Fine grain client permissions tab">
+</div>
+<div class="title">Figure 4. Client permissions tab</div>
+</div>
+<div class="paragraph">
+<p>By default, each client is not enabled to do fine grain permissions.  So turn the <code>Permissions Enabled</code> switch to on
+to initialize permissions.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+If you turn the <code>Permissions Enabled</code> switch to off, it will delete any and all permissions you have defined for this client.
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-client-permissions-tab-on.png" alt="Fine grain permission tab">
+</div>
+<div class="title">Figure 5. Client permissions tab</div>
+</div>
+<div class="paragraph">
+<p>When you switch <code>Permissions Enabled</code> to on, it initializes various permission objects behind the scenes
+using <a href="https://www.keycloak.org/nightly/authorization-services/overview">Authorization Services</a>.  For this example, we&#8217;re
+interested in the <code>manage</code> permission for the client.  Clicking on that will redirect you
+to the permission that handles the <code>manage</code> permission for the client.  All authorization
+objects are contained in the <code>realm-management</code> client&#8217;s <code>Authorization</code> tab.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-client-manage-permissions.png" alt="Fine grain client manage permission">
+</div>
+<div class="title">Figure 6. Client manage permission</div>
+</div>
+<div class="paragraph">
+<p>When first initialized the <code>manage</code> permission does not have any policies associated with it.
+You will need to create one by going to the policy tab.  To get there fast, click on
+the <code>Client details</code> link shown in the above image. Then click on the policies tab.</p>
+</div>
+<div class="paragraph">
+<p>On this page, look for the <code>Create client policy</code> button, which you can use to define many policies.  You can define a policy that is associated with a role or a group or even define
+rules in JavaScript.  For this simple example, we are going to create a <code>User Policy</code>.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-client-user-policy.png" alt="Fine grain client user policy">
+</div>
+<div class="title">Figure 7. User policy</div>
+</div>
+<div class="paragraph">
+<p>This policy will match a hard-coded user in the user database.  In this case, it is the <code>sales-admin</code> user.  We must then go back to the
+<code>sales-application</code> client&#8217;s <code>manage</code> permission page and assign the policy to the permission object.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-client-assign-user-policy.png" alt="Fine grain client assign user policy">
+</div>
+<div class="title">Figure 8. Assign user policy</div>
+</div>
+<div class="paragraph">
+<p>The <code>sales-admin</code> user now has permission to manage the <code>sales-application</code> client.</p>
+</div>
+<div class="paragraph">
+<p>There is one more thing we have to do.  Go to <code>Users</code>, select the <code>sales-admin</code> user, then go to the <code>Role Mappings</code> tab and assign the <code>query-clients</code> role to the user.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-assign-query-clients.png" alt="Fine grain assign query clients">
+</div>
+<div class="title">Figure 9. Assign query-clients</div>
+</div>
+<div class="paragraph">
+<p>Why do you have to do this?  This role tells the Admin Console
+what menu items to render when the <code>sales-admin</code> visits the Admin Console.  The <code>query-clients</code>
+role tells the Admin Console that it should render client menus for the <code>sales-admin</code> user.</p>
+</div>
+<div class="paragraph">
+<p>IMPORTANT If you do not set the <code>query-clients</code> role, restricted admins like <code>sales-admin</code> will not see any menu options when they log into the Admin Console</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_testing_it_out"><a class="anchor" href="#_testing_it_out"></a>Testing it out</h4>
+<div class="paragraph">
+<p>Next, we log out of the master realm and re-login to the <a href="#per_realm_admin_permissions">dedicated admin console</a> for the <code>test</code> realm
+using the <code>sales-admin</code> as a username.  This is located under <code>/admin/test/console</code>.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-sales-admin-login.png" alt="Fine grain sales admin login">
+</div>
+<div class="title">Figure 10. Sales admin login</div>
+</div>
+<div class="paragraph">
+<p>This admin is now able to manage this one client.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_restrict_user_role_mapping"><a class="anchor" href="#_restrict_user_role_mapping"></a>Restrict user role mapping</h3>
+<div class="paragraph">
+<p>Another thing you might want to do is to restrict the set of roles an admin is allowed
+to assign to a user.  Continuing our last example, let&#8217;s expand the permission set of the 'sales-admin'
+user so that he can also control which users are allowed to access this application.  Through fine grain permissions, we can
+enable it so that the <code>sales-admin</code> can only assign roles that grant specific access to
+the <code>sales-application</code>.  We can also restrict it so that the admin can only map roles
+and not perform any other types of user administration.</p>
+</div>
+<div class="paragraph">
+<p>The <code>sales-application</code> has defined three different client roles.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-sales-application-roles.png" alt="Fine grain sales application roles">
+</div>
+<div class="title">Figure 11. Sales application roles</div>
+</div>
+<div class="paragraph">
+<p>We want the <code>sales-admin</code> user to be able to map these roles to any user in the system.  The
+first step to do this is to allow the role to be mapped by the admin.  If we click on the
+<code>viewLeads</code> role, you&#8217;ll see that there is a <code>Permissions</code> tab for this role.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-view-leads-role-tab.png" alt="Fine grain view leads role">
+</div>
+<div class="title">Figure 12. View leads role permission tab</div>
+</div>
+<div class="paragraph">
+<p>If we click on that tab and turn the <code>Permissions Enabled</code> on, you&#8217;ll see that there
+are a number of actions we can apply policies to.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-view-leads-permissions.png" alt="Fine grain view leads permissions">
+</div>
+<div class="title">Figure 13. View leads permissions</div>
+</div>
+<div class="paragraph">
+<p>The one we are interested in is <code>map-role</code>.  Click on this permission and add the same
+User Policy that was created in the earlier example.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-map-roles-permission.png" alt="Fine grain map roles permission">
+</div>
+<div class="title">Figure 14. Map-roles permission</div>
+</div>
+<div class="paragraph">
+<p>What we&#8217;ve done is say that the <code>sales-admin</code> can map the <code>viewLeads</code> role.  What we have
+not done is specify which users the admin is allowed to map this role too.  To do that
+we must go to the <code>Users</code> section of the admin console for this realm.  Clicking on the
+<code>Users</code> left menu item brings us to the users interface of the realm.  You should see a
+<code>Permissions</code> tab.  Click on that and enable it.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-users-permissions.png" alt="Fine grain user permissions">
+</div>
+<div class="title">Figure 15. Users permissions</div>
+</div>
+<div class="paragraph">
+<p>The permission we are interested in is <code>map-roles</code>.  This is a restrictive policy
+in that it only allows admins the ability to map roles to a user.  If we click on the
+<code>map-roles</code> permission and again add the User Policy we created for this, our <code>sales-admin</code>
+will be able to map roles to any user.</p>
+</div>
+<div class="paragraph">
+<p>The last thing we have to do is add the <code>view-users</code> role to the <code>sales-admin</code>.  This will
+allow the admin to view users in the realm he wants to add the <code>sales-application</code> roles to.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-add-view-users.png" alt="Fine grain add view users">
+</div>
+<div class="title">Figure 16. Add view-users</div>
+</div>
+<div class="sect3">
+<h4 id="_testing_it_out_2"><a class="anchor" href="#_testing_it_out_2"></a>Testing it out</h4>
+<div class="paragraph">
+<p>Next, we log out of the master realm and re-login to the <a href="#per_realm_admin_permissions">dedicated admin console</a> for the <code>test</code> realm
+using the <code>sales-admin</code> as a username.  This is located under <code>/admin/test/console</code>.</p>
+</div>
+<div class="paragraph">
+<p>You will see that now the <code>sales-admin</code> can view users in the system.  If you select one of the
+users you&#8217;ll see that each user detail page is read only, except for the <code>Role Mappings</code> tab.
+Going to this tab you&#8217;ll find that there are no <code>Available</code> roles for the admin to
+map to the user except when we browse the <code>sales-application</code> roles.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-add-view-leads.png" alt="Fine grain add view leads">
+</div>
+<div class="title">Figure 17. Assign viewLeads</div>
+</div>
+<div class="paragraph">
+<p>We&#8217;ve only specified that the <code>sales-admin</code> can map the <code>viewLeads</code> role.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_per_client_map_roles_shortcut"><a class="anchor" href="#_per_client_map_roles_shortcut"></a>Per client map-roles shortcut</h4>
+<div class="paragraph">
+<p>It would be tedious if we had to do this for every client role that the <code>sales-application</code> published.
+to make things easier, there&#8217;s a way to specify that an admin can map any role defined
+by a client.  If we log back into the admin console to our master realm admin and go back
+  to the <code>sales-application</code> permissions page, you&#8217;ll see the <code>map-roles</code> permission.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/guides/nightly/fine-grain-client-permissions-tab-on.png" alt="Fine grain client permissions">
+</div>
+<div class="title">Figure 18. Client map-roles permission</div>
+</div>
+<div class="paragraph">
+<p>If you grant access to this particular permission to an admin, that admin will be able
+map any role defined by the client.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_full_list_of_permissions"><a class="anchor" href="#_full_list_of_permissions"></a>Full list of permissions</h3>
+<div class="paragraph">
+<p>You can do a lot more with fine grain permissions beyond managing a specific client or the specific roles of a client.
+This chapter defines the whole list of permission types that can be described for
+a realm.</p>
+</div>
+<div class="sect3">
+<h4 id="_role"><a class="anchor" href="#_role"></a>Role</h4>
+<div class="paragraph">
+<p>When going to the <code>Permissions</code> tab for a specific role, you will see these
+permission types listed.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">map-role</dt>
+<dd>
+<p>Policies that decide if an admin can map this role to a user.  These policies
+only specify that the role can be mapped to a user, not that the admin is allowed
+to perform user role mapping tasks.  The admin will also have to have manage or
+role mapping permissions.  See <a href="#_users-permissions">Users Permissions</a> for more information.</p>
+</dd>
+<dt class="hdlist1">map-role-composite</dt>
+<dd>
+<p>Policies that decide if an admin can map this role as a composite to another role.
+An admin can define roles for a client if he has to manage permissions for that client
+but he will not be able to add composites to those roles unless he has the
+<code>map-role-composite</code> privileges for the role he wants to add as a composite.</p>
+</dd>
+<dt class="hdlist1">map-role-client-scope</dt>
+<dd>
+<p>Policies that decide if an admin can apply this role to the scope of a client.
+Even if the admin can manage the client, he will not have permission to
+create tokens for that client that contain this role unless this privilege
+is granted.</p>
+</dd>
+</dl>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_client"><a class="anchor" href="#_client"></a>Client</h4>
+<div class="paragraph">
+<p>When going to the <code>Permissions</code> tab for a specific client, you will see these
+permission types listed.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">view</dt>
+<dd>
+<p>Policies that decide if an admin can view the client&#8217;s configuration.</p>
+</dd>
+<dt class="hdlist1">manage</dt>
+<dd>
+<p>Policies that decide if an admin can view and manage the client&#8217;s configuration.
+There are some issues with this in that privileges could be leaked unintentionally.
+For example, the admin could define a protocol mapper that hardcoded a role
+even if the admin does not have privileges to map the role to the client&#8217;s scope.
+This is currently the limitation of protocol mappers as they don&#8217;t have a way
+to assign individual permissions to them like roles do.
++
+When granted on a specific client, the administrator can view its assigned client scopes, assign any existing realm client scope to that client, remove assigned scopes, and change their type (default ↔ optional).
+This does not grant permission to edit shared client scope definitions.</p>
+</dd>
+<dt class="hdlist1">configure</dt>
+<dd>
+<p>Reduced set of privileges to manage the client.  It is like the <code>manage</code> scope except
+the admin is not allowed to define protocol mappers, change the client template,
+or the client&#8217;s scope.</p>
+</dd>
+<dt class="hdlist1">map-roles</dt>
+<dd>
+<p>Policies that decide if an admin can map any role defined by the client to a user.
+This is a shortcut, easy-of-use feature to avoid having to define policies
+for each and every role defined by the client.</p>
+</dd>
+<dt class="hdlist1">map-roles-composite</dt>
+<dd>
+<p>Policies that decide if an admin can map any role defined by the client
+as a composite to another role.
+This is a shortcut, easy-of-use feature to avoid having to define policies
+for each and every role defined by the client.</p>
+</dd>
+<dt class="hdlist1">map-roles-client-scope</dt>
+<dd>
+<p>Policies that decide if an admin can map any role defined by the client
+to the scope of another client.
+This is a shortcut, easy-of-use feature to avoid having to define policies
+for each and every role defined by the client.</p>
+</dd>
+</dl>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_users-permissions"><a class="anchor" href="#_users-permissions"></a>Users</h4>
+<div class="paragraph">
+<p>When going to the <code>Permissions</code> tab for all users, you will see these
+permission types listed.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">view</dt>
+<dd>
+<p>Policies that decide if an admin can view all users in the realm.</p>
+</dd>
+<dt class="hdlist1">manage</dt>
+<dd>
+<p>Policies that decide if an admin can manage all users in the realm.  This
+permission grants the admin the privilege to perform user role mappings, but
+it does not specify which roles the admin is allowed to map.  You&#8217;ll need to
+define the privilege for each role you want the admin to be able to map.</p>
+</dd>
+<dt class="hdlist1">map-roles</dt>
+<dd>
+<p>This is a subset of the privileges granted by the <code>manage</code> scope.  In this
+case the admin is only allowed to map roles.  The admin is not allowed to perform
+any other user management operation.  Also, like <code>manage</code>, the roles that the
+admin is allowed to apply must be specified per role or per set of roles if dealing
+with client roles.</p>
+</dd>
+<dt class="hdlist1">manage-group-membership</dt>
+<dd>
+<p>Similar to <code>map-roles</code> except that it pertains to group membership: which
+groups a user can be added or removed from.  These
+policies just grant the admin permission to manage group membership, not which
+groups the admin is allowed to manage membership for.  You&#8217;ll have to
+specify policies for each group&#8217;s <code>manage-members</code> permission.</p>
+</dd>
+<dt class="hdlist1">impersonate</dt>
+<dd>
+<p>Policies that decide if the admin is allowed to impersonate other users.  These
+policies are applied to the administrator&#8217;s attributes and role mappings.</p>
+</dd>
+<dt class="hdlist1">user-impersonated</dt>
+<dd>
+<p>Policies that decide which users can be impersonated.  These policies will be
+applied to the user being impersonated.  For example, you might want to define
+a policy that will forbid anybody from impersonating a user that has admin
+privileges.</p>
+</dd>
+</dl>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_group"><a class="anchor" href="#_group"></a>Group</h4>
+<div class="paragraph">
+<p>When going to the <code>Permissions</code> tab for a specific group, you will see these
+permission types listed.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">view</dt>
+<dd>
+<p>Policies that decide if the admin can view information about the group.</p>
+</dd>
+<dt class="hdlist1">manage</dt>
+<dd>
+<p>Policies that decide if the admin can manage the configuration of the group.</p>
+</dd>
+<dt class="hdlist1">view-members</dt>
+<dd>
+<p>Policies that decide if the admin can view the user details of members of the group.</p>
+</dd>
+<dt class="hdlist1">manage-members</dt>
+<dd>
+<p>Policies that decide if the admin can manage the users that belong to this group.</p>
+</dd>
+<dt class="hdlist1">manage-membership</dt>
+<dd>
+<p>Policies that decide if an admin can change the membership of the group.  Add or
+remove members from the group.</p>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/server-admin/realm-access.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,860 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Service Provider Interfaces (SPI) - Keycloak</title>
+<meta name="twitter:card" content="summary_large">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Service Provider Interfaces (SPI)">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="Implement custom providers for Keycloak SPIs to extend functionality.">
+<meta name="author" content="Keycloak Team">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<meta name="robots" content="noindex">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/nightly/extensions/providers">
+<meta property="og:url" content="https://www.keycloak.org/nightly/extensions/providers">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg"></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article">
+    <div class="row">
+        <div class="col-md-9 col-xl-10 col-sm-12" data-pagefind-body data-pagefind-filter="category:Extensions">
+            <div class="d-flex align-items-center mb-3" data-pagefind-ignore>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides">Guides</a></li>
+                        <li class="breadcrumb-item"><a href="https://www.keycloak.org/nightly/guides#extensions">Extensions</a></li>
+                        <li class="breadcrumb-item active">Service Provider Interfaces (SPI)</li>
+                    </ol>
+                </nav>
+            </div>
+
+        <div class="mb-4 alert alert-warning" role="alert" data-pagefind-ignore>
+                <h4 class="no-top-margin">Nightly release</h4>
+                These guides are for the unstable <a href="https://www.keycloak.org/nightly/">nightly release</a>.
+                For the latest release go <a href="https://www.keycloak.org/guides">here</a>.
+        </div>
+
+            <span data-pagefind-filter="version" hidden>nightly</span>
+            <div class="mb-4">
+                <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
+    <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
+            <option value="https://www.keycloak.org/nightly/extensions/providers" selected="selected">Nightly</option>
+            <option value="https://www.keycloak.org/guides" >26.8.2</option>
+            <option value="https://www.keycloak.org/26.7/guides" >26.7.5</option>
+            <option value="https://www.keycloak.org/26.6/guides" >26.6.4</option>
+    </select>
+                </div>
+
+                <h1 data-pagefind-meta="title">Service Provider Interfaces (SPI)</h1>
+                    <span class="text-muted">Implement custom providers for Keycloak SPIs to extend functionality.</span>
+            </div>
+
+
+
+            <div class="kc-asciidoc" id="guide-body">
+<div class="sect1">
+<h2 id="_service_provider_interfaces_spi"><a class="anchor" href="#_service_provider_interfaces_spi"></a>Service Provider Interfaces (SPI)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak is designed to cover most use-cases without requiring custom code, but we also want it to be customizable.
+To achieve this Keycloak has a number of Service Provider Interfaces (SPI) for which you can implement your own providers.</p>
+</div>
+<div class="sect2">
+<h3 id="implementing-spi"><a class="anchor" href="#implementing-spi"></a>Implementing an SPI</h3>
+<div class="paragraph">
+<p>To implement an SPI you need to implement its ProviderFactory and Provider interfaces. You also need to create a service configuration file.</p>
+</div>
+<div class="paragraph">
+<p>For example, to implement the Theme Selector SPI you need to implement ThemeSelectorProviderFactory and ThemeSelectorProvider and also provide the file
+<code>META-INF/services/org.keycloak.theme.ThemeSelectorProviderFactory</code>.</p>
+</div>
+<div class="paragraph">
+<p>Example ThemeSelectorProviderFactory:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.acme.provider</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">...</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">MyThemeSelectorProviderFactory</span> <span class="kd">implements</span> <span class="nc">ThemeSelectorProviderFactory</span> <span class="o">{</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">ThemeSelectorProvider</span> <span class="nf">create</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="k">new</span> <span class="nf">MyThemeSelectorProvider</span><span class="o">(</span><span class="n">session</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">init</span><span class="o">(</span><span class="nc">Config</span><span class="o">.</span><span class="na">Scope</span> <span class="n">config</span><span class="o">)</span> <span class="o">{</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">postInit</span><span class="o">(</span><span class="nc">KeycloakSessionFactory</span> <span class="n">factory</span><span class="o">)</span> <span class="o">{</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">close</span><span class="o">()</span> <span class="o">{</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getId</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"myThemeSelector"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It is recommended that your provider factory implementation returns unique id by method <code>getId()</code>. However
+there can be some exceptions to this rule as mentioned below in the <a href="#override-builtin-providers">Overriding providers</a> section.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Keycloak creates a single instance of provider factories which makes it possible to store state for multiple requests.
+Provider instances are created by calling create on the factory for each request so these should be light-weight object.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Example ThemeSelectorProvider:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.acme.provider</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">...</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">MyThemeSelectorProvider</span> <span class="kd">implements</span> <span class="nc">ThemeSelectorProvider</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="nf">MyThemeSelectorProvider</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">)</span> <span class="o">{</span>
+    <span class="o">}</span>
+
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getThemeName</span><span class="o">(</span><span class="nc">Theme</span><span class="o">.</span><span class="na">Type</span> <span class="n">type</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"my-theme"</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">close</span><span class="o">()</span> <span class="o">{</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Example service configuration file (<code>META-INF/services/org.keycloak.theme.ThemeSelectorProviderFactory</code>):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>org.acme.provider.MyThemeSelectorProviderFactory</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To configure your provider, see <a href="https://www.keycloak.org/nightly/server/configuration-provider">Configuring providers</a>.</p>
+</div>
+<div class="paragraph">
+<p>For example, to configure a provider you can set options as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] <span class="nt">--spi-theme-selector--my-theme-selector--enabled</span><span class="o">=</span><span class="nb">true</span> <span class="nt">--spi-theme-selector--my-theme-selector--theme</span><span class="o">=</span>my-theme</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then you can retrieve the config in the <code>ProviderFactory</code> init method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kt">void</span> <span class="nf">init</span><span class="o">(</span><span class="nc">Config</span><span class="o">.</span><span class="na">Scope</span> <span class="n">config</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="n">themeName</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"theme"</span><span class="o">);</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Your provider can also look up other providers if needed. For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">class</span> <span class="nc">MyThemeSelectorProvider</span> <span class="kd">implements</span> <span class="nc">ThemeSelectorProvider</span> <span class="o">{</span>
+
+    <span class="kd">private</span> <span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">MyThemeSelectorProvider</span><span class="o">(</span><span class="nc">KeycloakSession</span> <span class="n">session</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">session</span> <span class="o">=</span> <span class="n">session</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getThemeName</span><span class="o">(</span><span class="nc">Theme</span><span class="o">.</span><span class="na">Type</span> <span class="n">type</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">session</span><span class="o">.</span><span class="na">getContext</span><span class="o">().</span><span class="na">getRealm</span><span class="o">().</span><span class="na">getLoginTheme</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The pom.xml file for your SPI requires a <code>dependencyManagement</code> section with an import reference to the Keycloak version that is intended for the SPI. In this example, replace the occurrence of <code>VERSION</code> with 999.0.0-SNAPSHOT, which is the current version of Keycloak.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="xml"><span class="cp">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="nt">&lt;project</span> <span class="na">xmlns=</span><span class="s">"http://maven.apache.org/POM/4.0.0"</span>
+  <span class="na">xmlns:xsi=</span><span class="s">"http://www.w3.org/2001/XMLSchema-instance"</span>
+  <span class="na">xsi:schemaLocation=</span><span class="s">"http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;modelVersion&gt;</span>4.0.0<span class="nt">&lt;/modelVersion&gt;</span>
+
+  <span class="nt">&lt;groupId&gt;</span>org.example<span class="nt">&lt;/groupId&gt;</span>
+  <span class="nt">&lt;artifactId&gt;</span>test-lib<span class="nt">&lt;/artifactId&gt;</span>
+  <span class="nt">&lt;version&gt;</span>1.0-SNAPSHOT<span class="nt">&lt;/version&gt;</span>
+
+  <span class="nt">&lt;dependencyManagement&gt;</span>
+    <span class="nt">&lt;dependencies&gt;</span>
+      <span class="nt">&lt;dependency&gt;</span>
+        <span class="nt">&lt;groupId&gt;</span>org.keycloak<span class="nt">&lt;/groupId&gt;</span>
+        <span class="nt">&lt;artifactId&gt;</span>keycloak-parent<span class="nt">&lt;/artifactId&gt;</span>
+        <span class="nt">&lt;version&gt;</span>VERSION<span class="nt">&lt;/version&gt;</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="nt">&lt;type&gt;</span>pom<span class="nt">&lt;/type&gt;</span>
+        <span class="nt">&lt;scope&gt;</span>import<span class="nt">&lt;/scope&gt;</span>
+      <span class="nt">&lt;/dependency&gt;</span>
+    <span class="nt">&lt;/dependencies&gt;</span>
+  <span class="nt">&lt;/dependencyManagement&gt;</span>
+
+  <span class="nt">&lt;dependencies&gt;</span>
+    <span class="nt">&lt;dependency&gt;</span>
+      <span class="nt">&lt;groupId&gt;</span>org.keycloak<span class="nt">&lt;/groupId&gt;</span>
+      <span class="nt">&lt;artifactId&gt;</span>keycloak-model-jpa<span class="nt">&lt;/artifactId&gt;</span>
+      <span class="nt">&lt;scope&gt;</span>provided<span class="nt">&lt;/scope&gt;</span>
+    <span class="nt">&lt;/dependency&gt;</span>
+  <span class="nt">&lt;/dependencies&gt;</span>
+
+<span class="nt">&lt;/project&gt;</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Replace <code>VERSION</code> with the current version of Keycloak</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="provider-factory-lifecycle"><a class="anchor" href="#provider-factory-lifecycle"></a>Provider factory lifecycle</h4>
+<div class="paragraph">
+<p>When Keycloak starts, it calls <code>init()</code> on every provider factory.
+After all factories are initialized, it calls <code>postInit()</code> on each of them.
+When the server shuts down, it calls <code>close()</code>.</p>
+</div>
+<div class="paragraph">
+<p>The order in which <code>postInit()</code> is called on different factories is not defined.
+If your factory uses another provider in <code>postInit()</code>, declare that provider in <code>dependsOn()</code>.
+Keycloak then calls <code>postInit()</code> on all factories of that provider before it calls <code>postInit()</code> on your factory.
+On shutdown, <code>close()</code> is called on your factory before it is called on the factories it depends on.</p>
+</div>
+<div class="paragraph">
+<p>For example, the JPA <code>EntityManagerFactory</code> is only available after <code>postInit()</code> has run on the JPA connection provider factory.
+A factory that accesses the database in <code>postInit()</code> must therefore depend on <code>JpaConnectionProvider</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="nd">@Override</span>
+<span class="kd">public</span> <span class="kt">void</span> <span class="nf">postInit</span><span class="o">(</span><span class="nc">KeycloakSessionFactory</span> <span class="n">factory</span><span class="o">)</span> <span class="o">{</span>
+    <span class="c1">// uses JpaConnectionProvider, for example to load data from the database</span>
+<span class="o">}</span>
+
+<span class="nd">@Override</span>
+<span class="kd">public</span> <span class="nc">Set</span><span class="o">&lt;</span><span class="nc">Class</span><span class="o">&lt;?</span> <span class="kd">extends</span> <span class="nc">Provider</span><span class="o">&gt;&gt;</span> <span class="nf">dependsOn</span><span class="o">()</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="nc">Set</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="nc">JpaConnectionProvider</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Without this dependency, your <code>postInit()</code> might run before the JPA connection provider is initialized, and the database access fails.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="override-builtin-providers"><a class="anchor" href="#override-builtin-providers"></a>Override built-in providers</h4>
+<div class="paragraph">
+<p>As mentioned above, it is recommended that your <code>ProviderFactory</code> implementations use unique ID. However at the same time, it can be useful to override one of the Keycloak built-in providers.
+The recommended way for this is still ProviderFactory implementation with unique ID and then for instance set the default provider as
+specified in the <a href="https://www.keycloak.org/nightly/server/configuration-provider">Configuring providers</a> guide. On the other hand, this may not be always possible.</p>
+</div>
+<div class="paragraph">
+<p>For instance when you need some customizations to default OpenID Connect protocol behaviour and you want to override
+default Keycloak implementation of <code>OIDCLoginProtocolFactory</code> you need to preserve same providerId. As for example admin console, OIDC protocol well-known endpoint and various other things rely on
+the ID of the protocol factory being <code>openid-connect</code>.</p>
+</div>
+<div class="paragraph">
+<p>For this case, it is highly recommended to implement method <code>order()</code> of your custom implementation and make sure that it has higher order than the built-in implementation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">class</span> <span class="nc">CustomOIDCLoginProtocolFactory</span> <span class="kd">extends</span> <span class="nc">OIDCLoginProtocolFactory</span> <span class="o">{</span>
+
+    <span class="c1">// Some customizations here</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">order</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="mi">1</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In case of multiple implementations with same provider ID, only the one with highest order will be used by Keycloak runtime.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="providers-admin-console"><a class="anchor" href="#providers-admin-console"></a>Show info from your SPI implementation in the Admin Console</h4>
+<div class="paragraph">
+<p>Sometimes it is useful to show additional info about your Provider to a Keycloak administrator. You can show provider build time information (for example, version of
+custom provider currently installed), current configuration of the provider (e.g. url of remote system your provider talks to) or some operational info
+(average time of response from remote system your provider talks to). Keycloak Admin Console provides Server Info page to show this kind of information.</p>
+</div>
+<div class="paragraph">
+<p>To show info from your provider it is enough to implement <code>org.keycloak.provider.ServerInfoAwareProviderFactory</code> interface in your <code>ProviderFactory</code>.</p>
+</div>
+<div class="paragraph">
+<p>Example implementation for <code>MyThemeSelectorProviderFactory</code> from previous example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">package</span> <span class="nn">org.acme.provider</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">...</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">MyThemeSelectorProviderFactory</span> <span class="kd">implements</span> <span class="nc">ThemeSelectorProviderFactory</span><span class="o">,</span> <span class="nc">ServerInfoAwareProviderFactory</span> <span class="o">{</span>
+    <span class="o">...</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">Map</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="nf">getOperationalInfo</span><span class="o">()</span> <span class="o">{</span>
+        <span class="nc">Map</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="n">ret</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">LinkedHashMap</span><span class="o">&lt;&gt;();</span>
+        <span class="n">ret</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="s">"theme-name"</span><span class="o">,</span> <span class="s">"my-theme"</span><span class="o">);</span>
+        <span class="k">return</span> <span class="n">ret</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="use-available-providers"><a class="anchor" href="#use-available-providers"></a>Use available providers</h3>
+<div class="paragraph">
+<p>In your provider implementation, you can use other providers available in Keycloak. The existing providers can be typically retrieved with the
+usage of the <code>KeycloakSession</code>, which is available to your provider as described in the section <a href="#implementing-spi">Implementing an SPI</a>.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak has two provider types:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Single-implementation provider types</strong> - There can be only a single active implementation of the particular provider type in Keycloak runtime.</p>
+<div class="paragraph">
+<p>For example <code>HostnameProvider</code> specifies the hostname to be used by Keycloak and that is shared for the whole Keycloak server.
+Hence there can be only single implementation of this provider active for the Keycloak server. If there are multiple provider implementations available to the server runtime,
+one of them needs to be specified as the default one.</p>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For example such as:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] build <span class="nt">--spi-hostname--provider</span><span class="o">=</span>default</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The value <code>default</code> used as the value of <code>default-provider</code> must match the ID returned by the <code>ProviderFactory.getId()</code> of the particular provider factory implementation.
+In the code, you can obtain the provider such as <code>keycloakSession.getProvider(HostnameProvider.class)</code></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Multiple implementation provider types</strong> - Those are provider types, that allow multiple implementations available and working together
+in the Keycloak runtime.</p>
+<div class="paragraph">
+<p>For example <code>EventListener</code> provider allows to have multiple implementations available and registered, which means
+that particular event can be sent to all the listeners (jboss-logging, sysout etc). In the code, you can obtain a specified instance of the provider
+for example such as <code>session.getProvider(EventListener.class, "jboss-logging")</code> . You need to specify <code>provider_id</code> of the provider as the second argument
+as there can be multiple instances of this provider type as described above.</p>
+</div>
+<div class="paragraph">
+<p>The provider ID must match the ID returned by the <code>ProviderFactory.getId()</code> of the
+particular provider factory implementation. Some provider types can be retrieved with the usage of <code>ComponentModel</code> as the second argument and some (for example <code>Authenticator</code>) even
+need to be retrieved with the usage of <code>KeycloakSessionFactory</code>. It is not recommended to implement your own providers this way as it may be deprecated in the future.</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_registering_provider_implementations"><a class="anchor" href="#_registering_provider_implementations"></a>Registering provider implementations</h3>
+<div class="paragraph">
+<p>Providers are registered with the server by simply copying the JAR file to the <code>providers</code> directory.</p>
+</div>
+<div class="paragraph">
+<p>If your provider needs additional dependencies not already provided by Keycloak copy these to the <code>providers</code> directory.</p>
+</div>
+<div class="paragraph">
+<p>After registering new providers or dependencies Keycloak needs to be re-built with a non-optimized start or the <code>kc.[sh|bat] build</code> command.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Provider JARs are not loaded in isolated classloaders, so do not include resources or classes in your provider JARs that conflict with built-in resources or classes.
+In particular the inclusion of an application.properties file or overriding the commons-lang3 dependency will cause auto-build to fail if the provider JAR is removed.
+If you have included conflicting classes, you may see a split package warning in the start log for the server. Unfortunately not all built-in lib jars are checked by the split package warning logic,
+so you&#8217;ll need to check the lib directory JARs before bundling or including a transitive dependency. Should there be a conflict, that can be resolved by removing or repackaging the offending classes.</p>
+</div>
+<div class="paragraph">
+<p>There is no warning if you have conflicting resource files. You should either ensure that your JAR&#8217;s resource files have path names that contain something unique to that provider,
+or you can check for the existence of <code>some.file</code> in the JAR contents under the <code>"install root"/lib/lib/main</code> directory with something like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">find <span class="nb">.</span> <span class="nt">-type</span> f <span class="nt">-name</span> <span class="s2">"*.jar"</span> <span class="nt">-exec</span> unzip <span class="nt">-l</span> <span class="o">{}</span> <span class="se">\;</span> | <span class="nb">grep </span>some.file</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you find that your server will not start due to a <code>NoSuchFileException</code> error related to a removed provider JAR, then run:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./kc.sh <span class="nt">-Dquarkus</span>.launch.rebuild<span class="o">=</span><span class="nb">true</span> <span class="nt">--help</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This will force Quarkus to rebuild the classloading related index files. From there you should be able to perform a non-optimized start or build without an exception.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_disabling_a_provider"><a class="anchor" href="#_disabling_a_provider"></a>Disabling a provider</h4>
+<div class="paragraph">
+<p>You can disable a provider by setting the enabled attribute for the provider to false.
+For example to disable the Infinispan user cache provider use:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] build <span class="nt">--spi-user-cache--infinispan--enabled</span><span class="o">=</span><span class="nb">false</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="script-providers"><a class="anchor" href="#script-providers"></a>JavaScript providers</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This feature is in preview and is not fully supported. It is disabled by default and can be enabled with <code>--features=scripts</code>. Alternatively, users who explicitly want to enable the full preview feature set can use <code>--features=preview</code>. Backward compatibility is not guaranteed, and future updates may introduce breaking changes.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Keycloak has the ability to execute scripts during runtime in order to allow administrators to customize specific functionalities:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Authenticator</p>
+</li>
+<li>
+<p>JavaScript Policy</p>
+</li>
+<li>
+<p>OpenID Connect Protocol Mapper</p>
+</li>
+<li>
+<p>SAML Protocol Mapper</p>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_authenticator"><a class="anchor" href="#_authenticator"></a>Authenticator</h4>
+<div class="paragraph">
+<p>Authentication scripts must provide at least one of the following functions:
+<code>authenticate(..)</code>, which is called from <code>Authenticator#authenticate(AuthenticationFlowContext)</code>
+<code>action(..)</code>, which is called from <code>Authenticator#action(AuthenticationFlowContext)</code></p>
+</div>
+<div class="paragraph">
+<p>Custom <code>Authenticator</code> should at least provide the <code>authenticate(..)</code> function.
+You can use the <code>javax.script.Bindings</code> script within the code.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>script</code></dt>
+<dd>
+<p>the <code>ScriptModel</code> to access script metadata</p>
+</dd>
+<dt class="hdlist1"><code>realm</code></dt>
+<dd>
+<p>the <code>RealmModel</code></p>
+</dd>
+<dt class="hdlist1"><code>user</code></dt>
+<dd>
+<p>the current <code>UserModel</code>. Note that <code>user</code> is available when your script authenticator is configured in the authentication flow in a way that is triggered after
+another authenticator succeeded in establishing user identity and set the user into the authentication session.</p>
+</dd>
+<dt class="hdlist1"><code>session</code></dt>
+<dd>
+<p>the active <code>KeycloakSession</code></p>
+</dd>
+<dt class="hdlist1"><code>authenticationSession</code></dt>
+<dd>
+<p>the current <code>AuthenticationSessionModel</code></p>
+</dd>
+<dt class="hdlist1"><code>httpRequest</code></dt>
+<dd>
+<p>the current <code>org.jboss.resteasy.spi.HttpRequest</code></p>
+</dd>
+<dt class="hdlist1"><code>LOG</code></dt>
+<dd>
+<p>a <code>org.jboss.logging.Logger</code> scoped to <code>ScriptBasedAuthenticator</code></p>
+</dd>
+</dl>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+You can extract additional context information from the <code>context</code> argument passed to the <code>authenticate(context)</code> <code>action(context)</code> function.
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="javascript"><span class="nx">AuthenticationFlowError</span> <span class="o">=</span> <span class="nx">Java</span><span class="p">.</span><span class="nx">type</span><span class="p">(</span><span class="dl">"</span><span class="s2">org.keycloak.authentication.AuthenticationFlowError</span><span class="dl">"</span><span class="p">);</span>
+
+<span class="kd">function</span> <span class="nx">authenticate</span><span class="p">(</span><span class="nx">context</span><span class="p">)</span> <span class="p">{</span>
+
+  <span class="nx">LOG</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="nx">script</span><span class="p">.</span><span class="nx">name</span> <span class="o">+</span> <span class="dl">"</span><span class="s2"> --&gt; trace auth for: </span><span class="dl">"</span> <span class="o">+</span> <span class="nx">user</span><span class="p">.</span><span class="nx">username</span><span class="p">);</span>
+
+  <span class="k">if</span> <span class="p">(</span>   <span class="nx">user</span><span class="p">.</span><span class="nx">username</span> <span class="o">===</span> <span class="dl">"</span><span class="s2">tester</span><span class="dl">"</span>
+      <span class="o">&amp;&amp;</span> <span class="nx">user</span><span class="p">.</span><span class="nx">getAttribute</span><span class="p">(</span><span class="dl">"</span><span class="s2">someAttribute</span><span class="dl">"</span><span class="p">)</span>
+      <span class="o">&amp;&amp;</span> <span class="nx">user</span><span class="p">.</span><span class="nx">getAttribute</span><span class="p">(</span><span class="dl">"</span><span class="s2">someAttribute</span><span class="dl">"</span><span class="p">).</span><span class="nx">contains</span><span class="p">(</span><span class="dl">"</span><span class="s2">someValue</span><span class="dl">"</span><span class="p">))</span> <span class="p">{</span>
+
+      <span class="nx">context</span><span class="p">.</span><span class="nx">failure</span><span class="p">(</span><span class="nx">AuthenticationFlowError</span><span class="p">.</span><span class="nx">INVALID_USER</span><span class="p">);</span>
+      <span class="k">return</span><span class="p">;</span>
+  <span class="p">}</span>
+
+  <span class="nx">context</span><span class="p">.</span><span class="nx">success</span><span class="p">();</span>
+<span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_where_to_add_script_authenticator"><a class="anchor" href="#_where_to_add_script_authenticator"></a>Where to add script authenticator</h5>
+<div class="paragraph">
+<p>A possible use of script authenticator is to do some checks at the end of the authentication. Note that if you want
+your script authenticator to be always triggered (even for instance during SSO re-authentication with the identity cookie), you may need to add it as REQUIRED at the end
+of the authentication flow and encapsulate the existing authenticators into a separate REQUIRED authentication subflow. This need is because the REQUIRED and ALTERNATIVE executions
+should not be at the same level. For example, the authentication flow configuration should appear as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>- User-authentication-subflow REQUIRED
+-- Cookie ALTERNATIVE
+-- Identity-provider-redirect ALTERNATIVE
+...
+- Your-Script-Authenticator REQUIRED</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_openid_connect_protocol_mapper"><a class="anchor" href="#_openid_connect_protocol_mapper"></a>OpenID Connect Protocol Mapper</h4>
+<div class="paragraph">
+<p>OpenID Connect Protocol Mapper scripts are javascript script that allow you
+to change the content of the ID Token and/or the Access Token.</p>
+</div>
+<div class="paragraph">
+<p>You can use the <code>javax.script.Bindings</code> script within the code.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>user</code></dt>
+<dd>
+<p>the current <code>UserModel</code></p>
+</dd>
+<dt class="hdlist1"><code>realm</code></dt>
+<dd>
+<p>the <code>RealmModel</code></p>
+</dd>
+<dt class="hdlist1"><code>token</code></dt>
+<dd>
+<p>the current <code>IDToken</code>. It is available only if the mapper is configured for the ID token.</p>
+</dd>
+<dt class="hdlist1"><code>tokenResponse</code></dt>
+<dd>
+<p>the current <code>AccessTokenResponse</code>. It is available only if the mapper is configured for the Access token.</p>
+</dd>
+<dt class="hdlist1"><code>userSession</code></dt>
+<dd>
+<p>the active <code>UserSessionModel</code></p>
+</dd>
+<dt class="hdlist1"><code>keycloakSession</code></dt>
+<dd>
+<p>the active <code>KeycloakSession</code></p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>The exports of the script will be used as the value of the token claim.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="javascript"><span class="c1">// prints can be used to log information for debug purpose.</span>
+<span class="nx">print</span><span class="p">(</span><span class="dl">"</span><span class="s2">STARTING CUSTOM MAPPER</span><span class="dl">"</span><span class="p">);</span>
+
+<span class="kd">var</span> <span class="nx">inputRequest</span> <span class="o">=</span> <span class="nx">keycloakSession</span><span class="p">.</span><span class="nx">getContext</span><span class="p">().</span><span class="nx">getHttpRequest</span><span class="p">();</span>
+<span class="kd">var</span> <span class="nx">params</span> <span class="o">=</span> <span class="nx">inputRequest</span><span class="p">.</span><span class="nx">getDecodedFormParameters</span><span class="p">();</span>
+<span class="kd">var</span> <span class="nx">output</span> <span class="o">=</span> <span class="nx">params</span><span class="p">.</span><span class="nx">getFirst</span><span class="p">(</span><span class="dl">"</span><span class="s2">user_input</span><span class="dl">"</span><span class="p">);</span>
+<span class="nx">exports</span> <span class="o">=</span> <span class="nx">output</span><span class="p">;</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The above script allows to retrieve a <code>user_input</code> from the authorization request.
+This will be available to map in the <code>Token Claim Name</code> configured in the mapper.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_create_a_jar_with_the_scripts_to_deploy"><a class="anchor" href="#_create_a_jar_with_the_scripts_to_deploy"></a>Create a JAR with the scripts to deploy</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+JAR files are regular ZIP files with a <code>.jar</code> extension.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In order to make your scripts available to Keycloak you need to deploy them to the server. For that, you should create
+a <code>JAR</code> file with the following structure:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>META-INF/keycloak-scripts.json
+
+my-script-authenticator.js
+my-script-policy.js
+my-script-mapper.js</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>META-INF/keycloak-scripts.json</code> is a file descriptor that provides metadata information about the scripts you want to deploy. It is a JSON file with the following structure:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+    </span><span class="nl">"authenticators"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+            </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Authenticator"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"fileName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-script-authenticator.js"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Authenticator from a JS file"</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+    </span><span class="p">],</span><span class="w">
+    </span><span class="nl">"policies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+            </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Policy"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"fileName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-script-policy.js"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Policy from a JS file"</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+    </span><span class="p">],</span><span class="w">
+    </span><span class="nl">"mappers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+            </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Mapper"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"fileName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-script-mapper.js"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Mapper from a JS file"</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+    </span><span class="p">],</span><span class="w">
+    </span><span class="nl">"saml-mappers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+            </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Mapper"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"fileName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-script-mapper.js"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My Mapper from a JS file"</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This file should reference the different types of script providers that you want to deploy:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>authenticators</code></p>
+<div class="paragraph">
+<p>For OpenID Connect Script Authenticators. You can have one or multiple authenticators in the same JAR file</p>
+</div>
+</li>
+<li>
+<p><code>policies</code></p>
+<div class="paragraph">
+<p>For JavaScript Policies when using Keycloak Authorization Services. You can have one or multiple policies in the same JAR file</p>
+</div>
+</li>
+<li>
+<p><code>mappers</code></p>
+<div class="paragraph">
+<p>For OpenID Connect Script Protocol Mappers. You can have one or multiple mappers in the same JAR file</p>
+</div>
+</li>
+<li>
+<p><code>saml-mappers</code></p>
+<div class="paragraph">
+<p>For SAML Script Protocol Mappers. You can have one or multiple mappers in the same JAR file</p>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For each script file in your <code>JAR</code> file, you need a corresponding entry in <code>META-INF/keycloak-scripts.json</code> that maps your scripts files to a specific provider type. For that you should provide the following properties for each entry:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>name</code></p>
+<div class="paragraph">
+<p>A friendly name that will be used to show the scripts through the Keycloak Administration Console. If not provided, the name
+of the script file will be used instead</p>
+</div>
+</li>
+<li>
+<p><code>description</code></p>
+<div class="paragraph">
+<p>An optional text that better describes the intend of the script file</p>
+</div>
+</li>
+<li>
+<p><code>fileName</code></p>
+<div class="paragraph">
+<p>The name of the script file. This property is <strong>mandatory</strong> and should map to a file within the JAR.</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_deploy_the_script_jar"><a class="anchor" href="#_deploy_the_script_jar"></a>Deploy the script JAR</h4>
+<div class="paragraph">
+<p>Once you have a JAR file with a descriptor and the scripts you want to deploy, you just need to copy the JAR to the Keycloak <code>providers/</code> directory, then run <code>bin/kc.[sh|bat] build</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_available_spis"><a class="anchor" href="#_available_spis"></a>Available SPIs</h3>
+<div class="paragraph">
+<p>If you want to see list of all available SPIs at runtime, you can check <code>Provider Info</code> page in Admin Console as described in <a href="#providers-admin-console">Admin Console</a> section.</p>
+</div>
+</div>
+</div>
+</div>            </div>
+        </div>
+
+        <div class="col-md-3 mt-4 col-xl-2 col-sm-12 bg-light">
+            <div class="sticky-top px-2 py-3">
+                <div class="mt-2 mb-2 fw-bold">On this page</div>
+                <div id="js-toc"></div>
+                <div class="mt-4">
+                    <a href="https://github.com/keycloak/keycloak/tree/main/docs/guides/extensions/providers.adoc" target="_blank"><i class="fa fa-edit"></i> Edit this guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.keycloak.org/resources/js/guide.js" defer></script>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+<script src="https://www.keycloak.org/resources/tocbot/dist/tocbot.min.js" defer></script>
+</body>
+</html>
