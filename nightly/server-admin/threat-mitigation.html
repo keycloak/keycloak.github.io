@@ -1484,6 +1484,85 @@ and update the authentication session record in the owner node which involves a 
 <p>Currently, Keycloak has no known SQL injection vulnerabilities.</p>
 </div>
 </div>
+</div>
+<div class="sect1">
+<h2 id="_threat_request_data_storage"><a class="anchor" href="#_threat_request_data_storage"></a>Limiting the data stored by requests</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Some endpoints store data on the server for a limited time for each request they receive. An attacker can send many requests to these endpoints to consume memory or storage. Endpoints that can be called without authentication are of the greatest concern.</p>
+</div>
+<div class="paragraph">
+<p>Keycloak does not provide rate limiting. It limits only the size of the data stored for each single HTTP request, through the request parameter limits of the <code>login-protocol</code> provider. Limiting the number of requests, and therefore the number of stored entries, is out of scope for Keycloak. To limit the number of requests, use a web application firewall (WAF), a reverse proxy, or a load balancer in front of Keycloak, and apply rate limits to the following paths, whether or not they require authentication. In the paths, <code>{realm}</code> is the realm name.</p>
+</div>
+<div class="sect2">
+<h3 id="_endpoints_that_can_be_called_without_user_authentication"><a class="anchor" href="#_endpoints_that_can_be_called_without_user_authentication"></a>Endpoints that can be called without user authentication</h3>
+<div class="paragraph">
+<p>The following endpoints do not require an authenticated user. The PAR and device authorization endpoints require client authentication, but a public client is identified only by its <code>client_id</code>, so for public clients they are effectively unauthenticated. The CIBA endpoint requires a confidential client, so a caller needs valid client credentials, but it does not require an authenticated user.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 37.5%;">
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Path</th>
+<th class="tableblock halign-left valign-top">Stored data</th>
+<th class="tableblock halign-left valign-top">Lifetime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>POST /realms/{realm}/protocol/openid-connect/ext/par/request</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pushed authorization request parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>parRequestUriLifespan</code> plus the authentication session lifespan</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>POST /realms/{realm}/protocol/openid-connect/auth/device</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Device code and user code entries, including the request parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oauth2DeviceCodeLifespan</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>POST /realms/{realm}/protocol/openid-connect/ext/ciba/auth</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authentication request entries, including the request parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Expiration time of the realm CIBA policy, plus the polling interval and 10 seconds</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GET and POST /realms/{realm}/protocol/openid-connect/auth</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authentication session that holds the request parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authentication session lifespan</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The size of the data for each request is limited for the PAR, device authorization, CIBA and authorization endpoints by the request parameter limits described in the following list. For the number of requests, use the rate limits described earlier.</p>
+</div>
+<div class="paragraph">
+<p>The following settings reduce the amount of data that can be stored by these endpoints:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>add-req-params-max-number</code></dt>
+<dd>
+<p>The maximum number of additional, non-standard request parameters that are stored for a request. This option applies to the authorization, PAR, and device authorization endpoints. The CIBA endpoint uses a fixed limit of 5 additional parameters. The default is 5. If your clients do not use custom parameters, set this option to <code>0</code>. Use the <code>add-req-params-max-size</code> option to limit the size of each additional parameter. For standard parameters, use the <code>req-params-default-max-size</code> option or the <code>req-params-max-size--&lt;parameter&gt;</code> option. For more details, see the <code>login-protocol</code> provider configuration in the <a href="https://www.keycloak.org/server/all-provider-config#_openid_connect">All provider configuration guide</a>.</p>
+</dd>
+<dt class="hdlist1"><code>add-req-params-max-overall-size</code></dt>
+<dd>
+<p>The maximum combined size of the names and values of the parameters that are stored for a request. The PAR endpoint applies this limit to all the parameters that it stores. The authorization and device authorization endpoints apply it to the additional parameters only. This limit is disabled by default (<code>Integer.MAX_VALUE</code>), so without it the size of a stored request is limited only by the limits of the individual parameters. Set it to a value that fits your largest legitimate request. It does not apply to the CIBA endpoint. This option limits the size of a single entry, not the number of entries.</p>
+</dd>
+<dt class="hdlist1"><code>parRequestUriLifespan</code></dt>
+<dd>
+<p>The lifetime in seconds of the <code>request_uri</code> returned by the PAR endpoint. Unconsumed requests remain in the single-use object store for this lifespan plus the realm&#8217;s authentication session lifespan. The default request URI lifespan is 60 seconds. A shorter request URI lifespan reduces only the first part of the storage lifetime. You can change this value per realm in the <strong>Lifetime of the Request URI for Pushed Authorization Request</strong> setting of the realm <strong>Tokens</strong> tab in the Admin Console.</p>
+</dd>
+<dt class="hdlist1"><code>oauth2DeviceCodeLifespan</code></dt>
+<dd>
+<p>The lifetime in seconds of the device code and user code issued by the device authorization endpoint. Stored entries are removed after this time. The default is 600 seconds. A shorter lifespan reduces the number of entries stored at the same time. You can change this value per realm in the <strong>OAuth 2.0 Device Code Lifespan</strong> setting of the realm <strong>Tokens</strong> tab in the Admin Console.</p>
+</dd>
+</dl>
+</div>
+</div>
+</div>
 </div>            </div>
         </div>
 
