@@ -855,7 +855,9 @@ Galera Cluster is not a supported database configuration for Keycloak. The guida
 </div>
 <div class="paragraph">
 <p>Galera Cluster uses certification-based replication.
-The <code>transaction_isolation</code> setting configured by Keycloak has no practical effect on Galera, as Galera internally operates under its own Snapshot Isolation model regardless of the configured isolation level.</p>
+Keycloak sets the transaction isolation level to <code>READ COMMITTED</code>, as described in <a href="#mysql-mariadb-transaction-isolation-level">Transaction isolation level</a>.
+Do not override it with <code>REPEATABLE READ</code> on Galera.
+Under write-heavy load, <code>REPEATABLE READ</code> causes gap locks on some tables, which lead to deadlocks and certification failures.</p>
 </div>
 <div class="paragraph">
 <p>On a multi-writer Galera setup, concurrent write transactions on different nodes that modify the same row can trigger certification failures.
@@ -863,7 +865,21 @@ Keycloak does not retry these operations, which causes the affected request to f
 In <code>stateless</code> mode, authentication sessions and login failure data are written directly to the database, increasing the likelihood of such conflicts under concurrent logins.</p>
 </div>
 <div class="paragraph">
-<p>To avoid certification failures, route all Keycloak write traffic to a single Galera node, using the remaining nodes as read replicas or failover targets.</p>
+<p>To avoid certification failures, send all Keycloak write traffic to a single Galera node.
+Keycloak does not mark its transactions as read-only, so it is not possible to route reads and writes to different nodes at the connection level.
+Instead, use the sequential failover mode of the MariaDB JDBC driver, which always connects to the first node in the list and moves to the next node only when a node fails:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] start <span class="nt">--db</span><span class="o">=</span>mariadb <span class="nt">--db-url</span><span class="o">=</span>jdbc:mariadb:sequential://db1,db2,db3/keycloak</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With sequential failover, an existing connection to a failed node is moved to the next node in the list.
+There is no fail-back: a connection stays on the failover node until it is recycled due to <code>db-pool-max-lifetime</code>.
+New connections are opened to the first node again, so after a failover the setup is a multi-writer setup until all connections are recycled.
+To shorten this period, set a short <code>db-pool-max-lifetime</code>, for example <code>5m</code>.
+For details, see the <a href="https://mariadb.com/docs/connectors/mariadb-connector-j/failover-and-high-availability-with-mariadb-connector-j#failover-and-load-balancing-modes">MariaDB Connector/J documentation</a>.</p>
 </div>
 <div class="paragraph">
 <p>Galera replication is asynchronous by default.

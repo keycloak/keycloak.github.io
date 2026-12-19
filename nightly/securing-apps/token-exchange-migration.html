@@ -112,6 +112,10 @@ This guide describes how to migrate applications that used V1 in earlier version
 The V1 examples and configuration descriptions are historical references for applications upgrading from earlier versions.
 V2 is the officially supported token exchange implementation aligned with <a href="https://datatracker.ietf.org/doc/html/rfc8693">RFC 8693</a>.</p>
 </div>
+<div class="paragraph">
+<p>Before upgrading, remove <code>token-exchange</code> and <code>token-exchange:v1</code> from your server feature configuration, including any list of disabled features.
+Also remove any individual setting for this feature, such as <code>--feature-token-exchange=enabled</code>.</p>
+</div>
 <div id="_migration-paths" class="paragraph">
 <p>The migration path depends on the legacy token exchange scenario:</p>
 </div>
@@ -127,7 +131,8 @@ V2 is the officially supported token exchange implementation aligned with <a hre
 <p><strong>External-internal exchange</strong>: Follow <a href="#_migration-external-internal">Migrating external-internal Token Exchange V1</a> below.</p>
 </li>
 <li>
-<p><strong>Subject impersonation</strong>: V2 does not support the <code>requested_subject</code> parameter. For a separate flow based on user consent, see the preview delegation feature in <a href="https://www.keycloak.org/nightly/securing-apps/token-exchange#_token-exchange-delegation">Configuring and using token exchange</a>
+<p><strong>Subject impersonation</strong> with <code>requested_subject</code>, including direct naked impersonation, is unavailable in V2.
+For a separate flow based on user consent, see the preview delegation feature in <a href="https://www.keycloak.org/nightly/securing-apps/token-exchange#_token-exchange-delegation">Configuring and using token exchange</a>
 .</p>
 </li>
 </ul>
@@ -138,32 +143,101 @@ V2 is the officially supported token exchange implementation aligned with <a hre
 </div>
 </div>
 <div class="sect1">
+<h2 id="_migration-overview"><a class="anchor" href="#_migration-overview"></a>Comparing Token Exchange V1 and V2</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Capability</th>
+<th class="tableblock halign-left valign-top">Legacy Token Exchange V1</th>
+<th class="tableblock halign-left valign-top">Standard Token Exchange V2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exchange within a realm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Removed in Keycloak 27</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported as defined in RFC 8693</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Requester client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Public clients could only downscope their own tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Confidential clients only</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>subject_token_type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional for a realm access token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required, access token only</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>requested_token_type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Refresh token (default), access token, or SAML 2.0 assertion</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Access token (default), ID token, or refresh token if enabled for the requester</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scope</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Based on the target client&#8217;s scopes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Requests optional scopes of the requester client</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>audience</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Selected a single target client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Filters the available audiences and accepts multiple values</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine-grained admin permissions V1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The requester must be an audience of the subject token unless it exchanges its own token. Client policies can impose additional restrictions.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Consent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Target clients requiring consent were unsupported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The user must have already granted any required consent</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Revocation chain</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unavailable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported for refresh tokens only</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sender-constrained tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token binding was lost during exchange</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The original client must provide a DPoP proof or the matching mTLS certificate</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delegation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unsupported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Available as a preview</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>requested_subject</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Could switch users</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unsupported</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Internal-external exchange</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Could retrieve an external token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use <a href="#_migration-internal-external">Identity Brokering API V2</a> instead</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">External-internal exchange</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Could exchange an external token for a realm token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See <a href="#_migration-external-internal">JWT Authorization Grant and other migration options</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_migration-internal-internal"><a class="anchor" href="#_migration-internal-internal"></a>Migrating internal-internal Token Exchange V1 to V2</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>This chapter covers exchanges where the subject token and the exchanged token are issued by the same realm.</p>
-</div>
-<div class="sect2">
-<h3 id="_migration-overview"><a class="anchor" href="#_migration-overview"></a>Migration Overview</h3>
-<div class="paragraph">
-<p>Token Exchange V2 is a more secure and standards-compliant implementation than V1. The migration involves several key changes:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><strong>Requester clients must be confidential</strong> - V2 does not support public clients sending token exchange requests</p>
-</li>
-<li>
-<p><strong>Scope and audience behavior differs</strong> - How these parameters are interpreted has changed significantly</p>
-</li>
-<li>
-<p><strong>Authorization model changed</strong> - V2 checks the subject token audience and supports optional client policies instead of fine-grained admin permissions</p>
-</li>
-<li>
-<p><strong>Request parameters changed</strong> - V2 requires an explicit <code>subject_token_type</code> and defaults to returning an access token without a refresh token</p>
-</li>
-</ul>
-</div>
 </div>
 <div class="sect2">
 <h3 id="_before-you-start"><a class="anchor" href="#_before-you-start"></a>Before You Start</h3>
@@ -342,8 +416,7 @@ V2 is the officially supported token exchange implementation aligned with <a hre
 <div class="sect3">
 <h4 id="_audience_parameter_behavior"><a class="anchor" href="#_audience_parameter_behavior"></a>Audience Parameter Behavior</h4>
 <div class="paragraph">
-<p>V2 supports the <code>audience</code> parameter with different semantics from V1. For the comparison of standard and legacy token exchange, see <a href="https://www.keycloak.org/nightly/securing-apps/token-exchange#_standard-token-exchange-comparison">Configuring and using token exchange</a>
-.</p>
+<p>V2 supports the <code>audience</code> parameter with different semantics from V1.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -382,23 +455,7 @@ V2 is the officially supported token exchange implementation aligned with <a hre
 </tbody>
 </table>
 <div class="paragraph">
-<p><strong>V1 behavior</strong> (from official comparison):</p>
-</div>
-<div class="paragraph">
-<p>According to the official documentation:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>"Support for <strong>single audience value</strong>"†</p>
-</li>
-<li>
-<p>"<strong>Token effectively issued to the client requested by the audience parameter</strong> and using the scopes of that client"</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>In practice:</p>
+<p><strong>V1 behavior</strong></p>
 </div>
 <div class="ulist">
 <ul>
@@ -414,23 +471,7 @@ V2 is the officially supported token exchange implementation aligned with <a hre
 </ul>
 </div>
 <div class="paragraph">
-<p><strong>V2 behavior</strong> (from official comparison):</p>
-</div>
-<div class="paragraph">
-<p>According to the official documentation:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>"Support for <strong>more values as per the specification</strong>"</p>
-</li>
-<li>
-<p>"It can be <strong>used to narrow down the available audiences</strong> and keep only the requested audiences"</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>In practice:</p>
+<p><strong>V2 behavior</strong></p>
 </div>
 <div class="ulist">
 <ul>
@@ -525,6 +566,10 @@ Fine-grained admin permissions version 2 (FGAP:v2) does not support token exchan
 </div>
 <div class="sect3">
 <h4 id="_request_parameters"><a class="anchor" href="#_request_parameters"></a>Request Parameters</h4>
+<div class="paragraph">
+<p>V2 cannot issue SAML 2.0 assertions.
+If the application requested <code>urn:ietf:params:oauth:token-type:saml2</code>, plan a separate SAML login flow before upgrading.</p>
+</div>
 <div class="paragraph">
 <p>V1 permitted omitting <code>subject_token_type</code> for a realm access token. V2 requires <code>subject_token_type=urn:ietf:params:oauth:token-type:access_token</code>. Include this parameter explicitly so that the request can be handled by V2.</p>
 </div>
@@ -1051,7 +1096,7 @@ A refresh token allows the requester to obtain tokens beyond the subject token e
 <p><strong>Problem</strong>: Token exchange fails with error indicating client is public</p>
 </div>
 <div class="paragraph">
-<p><strong>Cause</strong>: According to official documentation: "It is not supported for public clients to send the token exchange requests."</p>
+<p><strong>Cause</strong>: V2 requires a confidential requester client.</p>
 </div>
 <div class="paragraph">
 <p><strong>Solution</strong>:</p>

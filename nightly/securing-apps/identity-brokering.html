@@ -334,44 +334,41 @@ like above, it is recommended to properly test it and enable logging for client 
 </div>
 </div>
 <div class="sect2">
-<h3 id="client-initiated-account-linking"><a class="anchor" href="#client-initiated-account-linking"></a>Client initiated account linking</h3>
+<h3 id="client-initiated-account-linking"><a class="anchor" href="#client-initiated-account-linking"></a>Client-initiated account linking</h3>
 <div class="paragraph">
-<p>Some applications want to integrate with social providers like Facebook, but do not want to provide an option to login via
-these social providers.  Keycloak offers a browser-based API that applications can use to link an existing
-user account to a specific external IDP.  This is called client-initiated account linking. Account linking can only be initiated by OIDC applications.</p>
+<p>An OpenID Connect (OIDC) application can ask a user to link their existing Keycloak account to an external identity provider.
+For example, the application might need access to an external provider&#8217;s API even if the user signed in with a password.</p>
 </div>
 <div class="paragraph">
-<p>The way it works is that the application forwards the user&#8217;s browser to a URL on the Keycloak server requesting
-that it wants to link the user&#8217;s account to a specific external provider (i.e. Facebook).  The server
-initiates a login with the external provider.  The browser logs in at the external provider and is redirected
-back to the server.  The server establishes the link and redirects back to the application with a confirmation.</p>
-</div>
-<div class="paragraph">
-<p>There are some preconditions that must be met by the client application before it can initiate this protocol:</p>
+<p>Before requesting a link, make sure that the following conditions are met:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>The desired identity provider must be configured and enabled for the user&#8217;s realm in the admin console.</p>
+<p>The identity provider is configured and enabled in the user&#8217;s realm.</p>
 </li>
 <li>
-<p>The user must have an <code>account.manage-account</code> or <code>account.manage-account-links</code> role mapping.</p>
+<p>The user has the <code>manage-account</code> or <code>manage-account-links</code> role of the <code>account</code> client.</p>
 </li>
 <li>
-<p>The application must be granted the scope for those roles within its access token</p>
+<p>The application has the corresponding role in its scope.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>The protocol is realized by the <a href="https://www.keycloak.org/nightly/server-admin/managing-users#con-aia">Application initiated actions (AIA)</a>
-. If you want the user, who is authenticated in your client application, to link
-to the identity provider, attach the parameter <code>kc_action</code> with the value <code>idp_link:&lt;identity-provider-alias&gt;</code> to the OIDC authentication URL and redirect the user to this URL. For example,
-to request linking to the identity provider with the alias <code>my-oidc-provider</code>, attach the parameter such as:</p>
+<p>To start the <a href="https://www.keycloak.org/nightly/server-admin/managing-users#con-aia">application-initiated action (AIA)</a>
+, add <code>kc_action=idp_link:&lt;identity-provider-alias&gt;</code> to your application&#8217;s OIDC authorization request.
+For example, for an identity provider with the alias <code>my-oidc-provider</code>, add the following parameter:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code>kc_action=idp_link:my-oidc-provider</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Redirect the user&#8217;s browser to the resulting authorization URL.
+Keycloak asks the user to confirm the link and then redirects them to the identity provider to authenticate.
+After successful linking, Keycloak redirects the user back to your application with <code>kc_action_status=success</code>.</p>
 </div>
 <div class="sect3">
 <h4 id="refreshing-external-tokens"><a class="anchor" href="#refreshing-external-tokens"></a>Refreshing external tokens</h4>
@@ -387,127 +384,6 @@ Check that the action completed successfully before requesting the token, and ha
 </div>
 <div class="paragraph">
 <p>This browser-based authorization flow is separate from the provider refresh-token grant used by <a href="#identity-brokering-api-v2-refresh">automatic token refresh</a>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="legacy-client-initiated-account-linking"><a class="anchor" href="#legacy-client-initiated-account-linking"></a>Legacy client initiated account linking</h4>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
-</td>
-<td class="content">
-The legacy client initiated account linking is disabled by default and is using a custom protocol that is not based on AIA. If you use this protocol, consider migrating
-your client application to the AIA based protocol described above because legacy client initiated account linking might be removed in the future Keycloak versions.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>In addition to the preconditions above, the legacy client initiated account linking has another precondition:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>The user account must already be logged in as an existing user via the OIDC protocol</p>
-</li>
-<li>
-<p>The application must have access to its access token as it needs information within it to generate the redirect URL.</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>To initiate the login, the application must fabricate a URL and redirect the user&#8217;s browser to this URL.  The URL looks like this:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code>/realms/{realm-name}/broker/{provider}/link?client_id={id}&amp;redirect_uri={uri}&amp;nonce={nonce}&amp;hash={hash}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Here&#8217;s a description of each path and query param:</p>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">provider</dt>
-<dd>
-<p>This is the provider alias of the external IDP that you defined in the <code>Identity Provider</code> section of the admin console.</p>
-</dd>
-<dt class="hdlist1">client_id</dt>
-<dd>
-<p>This is the OIDC client id of your application.  When you registered the application as a client in the admin console,
-you had to specify this client id.</p>
-</dd>
-<dt class="hdlist1">redirect_uri</dt>
-<dd>
-<p>This is the application callback URL you want to redirect to after the account link is established.  It must be a valid
-client redirect URI pattern.  In other words, it must match one of the valid URL patterns you defined when you registered
-the client in the admin console.</p>
-</dd>
-<dt class="hdlist1">nonce</dt>
-<dd>
-<p>This is a random string that your application must generate</p>
-</dd>
-<dt class="hdlist1">hash</dt>
-<dd>
-<p>This is a Base64 URL encoded hash.  This hash is generated by Base64 URL encoding a SHA_256 hash of <code>nonce</code> + <code>token.getSessionState()</code> + <code>token.getIssuedFor()</code> + <code>provider</code>.
-The token variable are obtained from the OIDC access token.  Basically you are hashing the random nonce, the user session id, the client id, and the identity
-provider alias you want to access.</p>
-</dd>
-</dl>
-</div>
-<div class="paragraph">
-<p>Here&#8217;s an example of Java Servlet code that generates the URL to establish the account link.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="nc">KeycloakSecurityContext</span> <span class="n">session</span> <span class="o">=</span> <span class="o">(</span><span class="nc">KeycloakSecurityContext</span><span class="o">)</span> <span class="n">httpServletRequest</span><span class="o">.</span><span class="na">getAttribute</span><span class="o">(</span><span class="nc">KeycloakSecurityContext</span><span class="o">.</span><span class="na">class</span><span class="o">.</span><span class="na">getName</span><span class="o">());</span>
-<span class="nc">AccessToken</span> <span class="n">token</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="na">getToken</span><span class="o">();</span>
-<span class="nc">String</span> <span class="n">clientId</span> <span class="o">=</span> <span class="n">token</span><span class="o">.</span><span class="na">getIssuedFor</span><span class="o">();</span>
-<span class="nc">String</span> <span class="n">nonce</span> <span class="o">=</span> <span class="no">UUID</span><span class="o">.</span><span class="na">randomUUID</span><span class="o">().</span><span class="na">toString</span><span class="o">();</span>
-<span class="nc">MessageDigest</span> <span class="n">md</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
-<span class="k">try</span> <span class="o">{</span>
-  <span class="n">md</span> <span class="o">=</span> <span class="nc">MessageDigest</span><span class="o">.</span><span class="na">getInstance</span><span class="o">(</span><span class="s">"SHA-256"</span><span class="o">);</span>
-<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">NoSuchAlgorithmException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
-  <span class="k">throw</span> <span class="k">new</span> <span class="nf">RuntimeException</span><span class="o">(</span><span class="n">e</span><span class="o">);</span>
-<span class="o">}</span>
-<span class="nc">String</span> <span class="n">input</span> <span class="o">=</span> <span class="n">nonce</span> <span class="o">+</span> <span class="n">token</span><span class="o">.</span><span class="na">getSessionState</span><span class="o">()</span> <span class="o">+</span> <span class="n">clientId</span> <span class="o">+</span> <span class="n">provider</span><span class="o">;</span>
-<span class="kt">byte</span><span class="o">[]</span> <span class="n">check</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="na">digest</span><span class="o">(</span><span class="n">input</span><span class="o">.</span><span class="na">getBytes</span><span class="o">(</span><span class="nc">StandardCharsets</span><span class="o">.</span><span class="na">UTF_8</span><span class="o">));</span>
-<span class="nc">String</span> <span class="n">hash</span> <span class="o">=</span> <span class="nc">Base64Url</span><span class="o">.</span><span class="na">encode</span><span class="o">(</span><span class="n">check</span><span class="o">);</span>
-<span class="n">request</span><span class="o">.</span><span class="na">getSession</span><span class="o">().</span><span class="na">setAttribute</span><span class="o">(</span><span class="s">"hash"</span><span class="o">,</span> <span class="n">hash</span><span class="o">);</span>
-<span class="nc">String</span> <span class="n">redirectUri</span> <span class="o">=</span> <span class="o">...;</span>
-<span class="nc">String</span> <span class="n">accountLinkUrl</span> <span class="o">=</span> <span class="nc">KeycloakUriBuilder</span><span class="o">.</span><span class="na">fromUri</span><span class="o">(</span><span class="n">authServerRootUrl</span><span class="o">)</span>
-                <span class="o">.</span><span class="na">path</span><span class="o">(</span><span class="s">"/realms/{realm-name}/broker/{provider}/link"</span><span class="o">)</span>
-                <span class="o">.</span><span class="na">queryParam</span><span class="o">(</span><span class="s">"nonce"</span><span class="o">,</span> <span class="n">nonce</span><span class="o">)</span>
-                <span class="o">.</span><span class="na">queryParam</span><span class="o">(</span><span class="s">"hash"</span><span class="o">,</span> <span class="n">hash</span><span class="o">)</span>
-                <span class="o">.</span><span class="na">queryParam</span><span class="o">(</span><span class="s">"client_id"</span><span class="o">,</span> <span class="n">clientId</span><span class="o">)</span>
-                <span class="o">.</span><span class="na">queryParam</span><span class="o">(</span><span class="s">"redirect_uri"</span><span class="o">,</span> <span class="n">redirectUri</span><span class="o">).</span><span class="na">build</span><span class="o">(</span><span class="n">realm</span><span class="o">,</span> <span class="n">provider</span><span class="o">).</span><span class="na">toString</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Why is this hash included?  We do this so that the auth server is guaranteed to know that the client application initiated the request and no other rogue app
-just randomly asked for a user account to be linked to a specific provider.  The auth server will first check to see if the user is logged in by checking the SSO
-cookie set at login.  It will then try to regenerate the hash based on the current login and match it up to the hash sent by the application.</p>
-</div>
-<div class="paragraph">
-<p>After the account has been linked, the auth server will redirect back to the <code>redirect_uri</code>.  If there is a problem servicing the link request,
-the auth server may or may not redirect back to the <code>redirect_uri</code>.  The browser may just end up at an error page instead of being redirected back
-to the application.  If there is an error condition and the auth server deems it safe enough to redirect back to the client app, an additional
-<code>error</code> query parameter will be appended to the <code>redirect_uri</code>.</p>
-</div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
-</td>
-<td class="content">
-   While this API guarantees that the application initiated the request, it does not completely prevent CSRF attacks for this operation.  The application
-   is still responsible for guarding against CSRF attacks target at itself.
-</td>
-</tr>
-</table>
 </div>
 </div>
 </div>
