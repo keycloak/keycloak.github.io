@@ -85,7 +85,7 @@ gtag('config', 'G-0J2P9316N6');
                 <div data-nosnippet data-pagefind-ignore class="me-3 float-end">
     <select  data-nosnippet aria-label="Version" onchange="location = this.options[this.selectedIndex].value;" class="form-select">
             <option value="https://www.keycloak.org/nightly/server/db" >Nightly</option>
-            <option value="https://www.keycloak.org/server/db" selected="selected">26.8.3</option>
+            <option value="https://www.keycloak.org/server/db" selected="selected">26.8.4</option>
             <option value="https://www.keycloak.org/26.7/server/db" >26.7.5</option>
             <option value="https://www.keycloak.org/26.6/server/db" >26.6.4</option>
     </select>
@@ -785,6 +785,12 @@ The default <code>REPEATABLE READ</code> isolation level acquires gap locks on u
 <code>READ COMMITTED</code> is the default isolation level used by PostgreSQL, Oracle, and Microsoft SQL Server.</p>
 </div>
 <div class="paragraph">
+<p>Without the <code>stateless</code> feature, Keycloak does not change the isolation level, and this configuration is not covered by Keycloak tests.
+If you see deadlocks on MySQL or MariaDB, the <code>REPEATABLE READ</code> default might be a cause, and setting the transaction isolation level to <code>READ COMMITTED</code> might help.
+Set it either in the database server configuration or by adding <code>transactionIsolation=READ-COMMITTED</code> to the JDBC URL when using the MariaDB driver.
+Do this only after verifying the <code>binlog_format</code> requirement described below.</p>
+</div>
+<div class="paragraph">
 <p>This requires that binary logging is not configured with <code>binlog_format = STATEMENT</code>.
 MySQL 8.0 and later default to <code>binlog_format = ROW</code>, and MariaDB 10.6 and later defaults to <code>binlog_format = MIXED</code>, both of which are compatible.</p>
 </div>
@@ -824,7 +830,10 @@ Galera Cluster is not a supported database configuration for Keycloak. The guida
 </div>
 <div class="paragraph">
 <p>Galera Cluster uses certification-based replication.
-The <code>transaction_isolation</code> setting configured by Keycloak has no practical effect on Galera, as Galera internally operates under its own Snapshot Isolation model regardless of the configured isolation level.</p>
+Unless the <code>stateless</code> feature is enabled, Keycloak does not change the default transaction isolation level.
+Under write-heavy load, the default <code>REPEATABLE READ</code> causes gap locks on some tables, which lead to deadlocks and certification failures.
+Set the transaction isolation level to <code>READ COMMITTED</code> to avoid this, either in the database configuration or by adding <code>transactionIsolation=READ-COMMITTED</code> to the JDBC URL when using the MariaDB driver.
+With the <code>stateless</code> feature enabled, Keycloak sets this automatically, as described in <a href="#mysql-mariadb-transaction-isolation-level-in-stateless-mode">Transaction isolation level in stateless mode</a>.</p>
 </div>
 <div class="paragraph">
 <p>On a multi-writer Galera setup, concurrent write transactions on different nodes that modify the same row can trigger certification failures.
@@ -832,7 +841,21 @@ Keycloak does not retry these operations, which causes the affected request to f
 In <code>stateless</code> mode, authentication sessions and login failure data are written directly to the database, increasing the likelihood of such conflicts under concurrent logins.</p>
 </div>
 <div class="paragraph">
-<p>To avoid certification failures, route all Keycloak write traffic to a single Galera node, using the remaining nodes as read replicas or failover targets.</p>
+<p>To avoid certification failures, send all Keycloak write traffic to a single Galera node.
+Keycloak does not mark its transactions as read-only, so it is not possible to route reads and writes to different nodes at the connection level.
+Instead, use the sequential failover mode of the MariaDB JDBC driver, which always connects to the first node in the list and moves to the next node only when a node fails:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] start <span class="nt">--db</span><span class="o">=</span>mariadb <span class="nt">--db-url</span><span class="o">=</span>jdbc:mariadb:sequential://db1,db2,db3/keycloak?transactionIsolation<span class="o">=</span>READ-COMMITTED</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With sequential failover, an existing connection to a failed node is moved to the next node in the list.
+There is no fail-back: a connection stays on the failover node until it is recycled due to <code>db-pool-max-lifetime</code>.
+New connections are opened to the first node again, so after a failover the setup is a multi-writer setup until all connections are recycled.
+To shorten this period, set a short <code>db-pool-max-lifetime</code>, for example <code>5m</code>.
+For details, see the <a href="https://mariadb.com/docs/connectors/mariadb-connector-j/failover-and-high-availability-with-mariadb-connector-j#failover-and-load-balancing-modes">MariaDB Connector/J documentation</a>.</p>
 </div>
 <div class="paragraph">
 <p>Galera replication is asynchronous by default.
