@@ -1,0 +1,992 @@
+
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0J2P9316N6"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-0J2P9316N6');
+</script>
+<meta charset="utf-8"/>
+<title>Keycloak as the Authorization Server for Multi-hop Delegation Chains in Agentic AI - Keycloak</title>
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://www.keycloak.org/preview/blog/2026/12/keycloak-multi-hop-delegation.png">
+<meta name="twitter:site" content="@keycloak">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Keycloak">
+<meta property="og:title" content="Keycloak as the Authorization Server for Multi-hop Delegation Chains in Agentic AI">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" property="og:description" content="When an AI agent asks another agent, which calls a tool in another organization, every step needs its own access token. This post explains why, shows how Keycloak issues a token for each hop, and which of the features are supported today.">
+<meta name="author" content="Takashi Norimatsu">
+<meta name="keywords" content="sso,idm,openid connect,saml,kerberos,ldap">
+<link href="https://www.keycloak.org/resources/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+<link href="https://www.keycloak.org/resources/css/keycloak.css" rel="stylesheet">
+<link rel="canonical" href="https://www.keycloak.org/2026/12/keycloak-as-authorization-server-for-multi-hop-delegation">
+<meta property="og:url" content="https://www.keycloak.org/2026/12/keycloak-as-authorization-server-for-multi-hop-delegation">
+<link rel="icon" type="image/x-icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/vnd.microsoft.icon" href="https://www.keycloak.org/resources/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="https://www.keycloak.org/resources/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Keycloak's Blog" href="https://www.keycloak.org/rss.xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org/","@type":"BlogPosting","@id":"https://www.keycloak.org/2026/12/keycloak-as-authorization-server-for-multi-hop-delegation","headline":"Keycloak as the Authorization Server for Multi-hop Delegation Chains in Agentic AI","name":"Keycloak as the Authorization Server for Multi-hop Delegation Chains in Agentic AI","datePublished":"2026-12-22T08:00:00Z","inLanguage":"en","abstract":"When an AI agent asks another agent, which calls a tool in another organization, every step needs its own access token. This post explains why, shows how Keycloak issues a token for each hop, and which of the features are supported today.","url":"https://www.keycloak.org/2026/12/keycloak-as-authorization-server-for-multi-hop-delegation","image":"https://www.keycloak.org/preview/blog/2026/12/keycloak-multi-hop-delegation.png","publisher":{"@type":"Organization","@id":"https://keycloak.org","name":"Keycloak"},"author":[{"@type":"Person","name":"Takashi Norimatsu"}]}
+</script></head>
+<body>
+
+
+<header class="navbar navbar-expand-md bg-light shadow-sm">
+<nav class="container-xxl flex-wrap flex-md-no-wrap navbar-light" data-nosnippet>
+    <a class="navbar-brand me-3 me-md-4 me-lg-5" href="https://www.keycloak.org/">
+        <img style="aspect-ratio: 730/151" class="img-fluid" src="https://www.keycloak.org/resources/images/logo.svg" width="240" alt="Keycloak"/>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav nav-underline mx-auto flex-row flex-wrap bd-navbar-nav pt-2 py-md-0 gap-md-3">
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/guides">Guides</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/documentation">Docs</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/downloads">Downloads</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/community">Community</a>
+        </li>
+        <li class="nav-item col-6 col-md-auto">
+          <a class="nav-link " href="https://www.keycloak.org/blog">Blog</a>
+        </li>
+      </ul>
+      <a class="d-none d-lg-block" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+    <div class="d-block d-lg-none text-center vw-100">
+        <a class="nav-link d-inline p-0" href="https://github.com/keycloak/keycloak"><img src="https://www.keycloak.org/resources/images/stars-large.svg" style="height: 25px; aspect-ratio: 136/20" alt="GitHub stars"/></a>
+    </div>
+</nav>
+</header>
+
+
+<div class="container mt-5 kc-article kc-asciidoc">
+    <h1>Keycloak as the Authorization Server for Multi-hop Delegation Chains in Agentic AI</h1>
+    <p class="blog-date text-muted">December 22 2026 by Takashi Norimatsu</p>
+
+
+
+<div class="paragraph">
+<p>AI agents rarely work alone.
+When you give an agent a task, it hands parts of the work to other agents, and those agents call tools, for example through an MCP server.
+The tools may even be run by another organization.</p>
+</div>
+<div class="paragraph">
+<p>However long the chain gets, every action must stay traceable to two parties: the user who started the task, and the agent that performs the action.
+The tool at the end of the chain has to know whose data it may access, and which agent is asking for it.
+Only then can it apply the right permissions, and only then can an audit log answer the question: which agent did this, and on whose behalf?
+Traceability is the basis for accountability: together with the user&#8217;s consent and the permissions an administrator granted, it shows not only who acted, but that the action was allowed.</p>
+</div>
+<div class="paragraph">
+<p>This post answers three questions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>How can every action in such a chain stay traceable to the user and to the agent that performs it?</p>
+</li>
+<li>
+<p>How can Keycloak provide this, from the first agent to a tool in another organization?</p>
+</li>
+<li>
+<p>Which of the features you need can you use today, and which are still preview or experimental?</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The short answer: Keycloak can be the OAuth 2.0 authorization server for the whole chain, using only open standards.
+Every token it issues names the user, the agent that acts and the recipient, so each action stays traceable to both the user and the agent.
+The basics are fully supported.
+Some building blocks, such as letting agents join without an administrator registering them, are preview or experimental features in Keycloak 26.8.</p>
+</div>
+<div class="paragraph">
+<p>The first part of this post explains the ideas and helps you decide whether Keycloak fits your needs.
+The second part walks through an example deployment hop by hop.
+The last part lists the Keycloak configuration behind the example.</p>
+</div>
+<div class="sect1">
+<h2 id="_tracing_actions_to_users_and_agents"><a class="anchor" href="#_tracing_actions_to_users_and_agents"></a>Tracing actions to users and agents</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With OAuth 2.0, the access token is what a recipient sees with every request.
+To trace an action, the token itself must name the parties involved.
+Each token in the chain answers three questions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>On behalf of whom?</strong> The user who started the task, for example Alice.</p>
+</li>
+<li>
+<p><strong>Who is acting?</strong> The agent that currently does the work.</p>
+</li>
+<li>
+<p><strong>For which recipient?</strong> The one agent or tool that may accept the token.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A token can answer these questions correctly for one hop only.
+Think of a hotel key card.
+It opens one room for a limited time, and it does not open the other rooms or the safe at the front desk.
+If you lose it, the damage is limited.</p>
+</div>
+<div class="paragraph">
+<p>If an agent simply forwarded the token it received, the next component could use it to call anything else that accepts the token, posing as the agent before it.
+The trace would then point to the wrong agent.
+This is why the MCP Authorization specification explicitly forbids such <strong>token passthrough</strong>.
+Instead, each agent asks the authorization server for a new token for the next hop, which again names the user, the acting agent and the recipient.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_is_keycloak_a_good_fit"><a class="anchor" href="#_is_keycloak_a_good_fit"></a>Is Keycloak a good fit?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak is an open source identity and access management server.
+In an agent chain, it is the OAuth 2.0 authorization server: it signs users in, asks for their consent and issues the token for each hop.</p>
+</div>
+<div class="paragraph">
+<p>The following table lists what a multi-hop agent chain typically needs, which Keycloak feature covers it, and how mature that feature is in Keycloak 26.8.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 42.8571%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">What you need</th>
+<th class="tableblock halign-left valign-top">Keycloak feature</th>
+<th class="tableblock halign-left valign-top">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Let an agent act for a signed-in user, with the user&#8217;s consent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization code flow with PKCE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Give each hop its own token for exactly one recipient</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standard token exchange (RFC 8693)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Protect agent-to-agent (A2A) calls</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standard OAuth 2.0, no A2A-specific feature needed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Record which task was delegated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parameterized scopes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Preview</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show in the token which agent acts for the user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token exchange delegation (<code>act</code> and <code>may_act</code> claims)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Preview</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Call a tool in another organization</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JWT Authorization Grant (RFC 7523) and identity chaining</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Let new agents join without an administrator registering them</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OAuth Client ID Metadata Document (CIMD)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Experimental</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bind a token to exactly one MCP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource indicators (RFC 8707)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Experimental</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Preview and experimental features must be enabled explicitly, and they may change in later releases.
+We publish them early to get your feedback.</p>
+</div>
+<div class="sect2">
+<h3 id="_do_you_need_all_of_this"><a class="anchor" href="#_do_you_need_all_of_this"></a>Do you need all of this?</h3>
+<div class="paragraph">
+<p>Probably not on day one.
+If your agent calls a single API on behalf of a user, the authorization code flow with PKCE is enough.
+If that API calls further services in your own organization, add standard token exchange.
+If a tool lives in another organization, add identity chaining with the JWT Authorization Grant.
+All of these are fully supported.</p>
+</div>
+<div class="paragraph">
+<p>Add the other building blocks when you need them:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>delegation claims, when a recipient must know which agent acts for the user,</p>
+</li>
+<li>
+<p>parameterized scopes, when a recipient must know which task was delegated,</p>
+</li>
+<li>
+<p>CIMD, when agents you do not know in advance should be able to join, and</p>
+</li>
+<li>
+<p>resource indicators, when a token must be bound to exactly one MCP server.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_what_about_a2a"><a class="anchor" href="#_what_about_a2a"></a>What about A2A?</h3>
+<div class="paragraph">
+<p>The Agent2Agent (A2A) protocol does not define its own security mechanism.
+An agent lists the standard schemes it accepts in the <code>securitySchemes</code> of its <strong>Agent Card</strong>, and OAuth 2.0 is one of them.
+A2A does not say how tokens are issued, which scopes or claims to use, or how a token reaches the next hop.</p>
+</div>
+<div class="paragraph">
+<p>Any standards-compliant OAuth 2.0 authorization server can therefore protect A2A calls, and Keycloak is one.
+Everything A2A-specific lives in the Agent Cards and in how each agent validates its tokens.
+On the Keycloak side, it is plain OAuth 2.0 configuration.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_terms_used_in_this_post"><a class="anchor" href="#_terms_used_in_this_post"></a>Terms used in this post</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Term</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A program, often driven by a large language model, that performs tasks for a user.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A2A</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Agent2Agent protocol, which agents use to hand tasks to each other.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Model Context Protocol, which agents use to call tools on an MCP server.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Access token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A short-lived credential that a client sends with each request.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The server that issues access tokens, in this post Keycloak.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A service that accepts access tokens, for example an agent or an MCP server.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Audience (<code>aud</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The claim in a token that names its intended recipient.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token exchange</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Trading a token you received for a new token for the next hop.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Trust domain</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The systems that trust the same authorization server, typically one organization.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_example"><a class="anchor" href="#_the_example"></a>The example</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The rest of this post walks through an example deployment on Keycloak 26.8.
+You can run the example yourself with the <a href="https://github.com/keycloak/keycloak-playground/tree/main/agent-delegation-playground">agent delegation playground</a>.
+Docker is the only prerequisite.</p>
+</div>
+<div class="paragraph">
+<p>The example implements this chain:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>end user → Client Agent →(A2A)→ Server Agent / MCP client →(MCP)→ MCP Server</pre>
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The end user, <strong>alice</strong>, gives a task to the <strong>Client Agent</strong>: "summarize my quarterly report".</p>
+</li>
+<li>
+<p>The Client Agent delegates the task over <strong>A2A</strong> to the <strong>Server Agent</strong>.</p>
+</li>
+<li>
+<p>The Server Agent, which is also an <strong>MCP client</strong>, calls the tool <code>get_quarterly_report</code> on an <strong>MCP server</strong>.
+The MCP server is either in the same trust domain (MCP Server A) or in another trust domain (MCP Server B).</p>
+</li>
+<li>
+<p>Optionally, the Server Agent delegates part of the work, analyzing the report, over A2A to a third agent, the <strong>Analyst Agent</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/blog/multi-hop-delegation/entities.svg" alt="Entities of the scenario: in trust domain A, Keycloak A, the Client Agent, the Server Agent, the Analyst Agent and MCP Server A; in trust domain B, Keycloak B and MCP Server B. A2A calls connect the agents, MCP calls go from the Server Agent to the MCP servers, and token requests go to Keycloak A and Keycloak B. Keycloak B trusts Keycloak A as an Identity Provider." width="800">
+</div>
+</div>
+<div class="paragraph">
+<p>There are two trust domains, each with its own Keycloak:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Entity</th>
+<th class="tableblock halign-left valign-top">OAuth 2.0 role</th>
+<th class="tableblock halign-left valign-top">Protocol role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">End user (alice)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource owner; has an account in both domains</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Confidential client of Keycloak A, registered by <strong>CIMD</strong>: its <code>client_id</code> is <code><a href="http://localhost:10002/client-metadata.json" class="bare">http://localhost:10002/client-metadata.json</a></code>, and it authenticates with <code>private_key_jwt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A2A client</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource server (audience <code>server-agent</code>) <strong>and</strong> confidential client <code>server-agent</code> that performs token exchanges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A2A server and MCP client</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP Server A</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource server of Keycloak A (audience <code><a href="http://localhost:10003/mcp" class="bare">http://localhost:10003/mcp</a></code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP server</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Analyst Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource server of Keycloak A (audience <code>analyst-agent</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A2A server</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak A (realm <code>a2a</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization server and security token service of trust domain A</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak B (realm <code>reports</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Authorization server of trust domain B; trusts Keycloak A as an Identity Provider</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP Server B</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource server of Keycloak B (audience <code><a href="http://localhost:10005/mcp" class="bare">http://localhost:10005/mcp</a></code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP server</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>All URLs in this post are from a local example deployment.
+Keycloak A runs on port 18080, Keycloak B on port 18081, and the agents and MCP servers on ports 10001–10003, 10005 and 10006.
+In production, every component would of course use HTTPS.</p>
+</div>
+<div class="paragraph">
+<p>The sequence below shows all the hops.
+Step numbers in the following sections refer to this diagram.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="https://www.keycloak.org/resources/images/blog/multi-hop-delegation/sequence.svg" alt="Sequence diagram of the chain: hop 1 from the Client Agent to the Server Agent with authorization code flow and PKCE; hop 2 from the Server Agent to MCP Server A with token exchange; the alternative hop 2 to MCP Server B in trust domain B with identity chaining; and hop 3 from the Server Agent to the Analyst Agent with token exchange.">
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hop_1_client_agent_server_agent_a2a"><a class="anchor" href="#_hop_1_client_agent_server_agent_a2a"></a>Hop 1: Client Agent → Server Agent (A2A)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>In short:</strong> Alice signs in and consents, and the Client Agent receives a token that only the Server Agent accepts, for one specific task.</p>
+</div>
+<div class="paragraph">
+<p>The Client Agent first reads the Server Agent&#8217;s Agent Card (steps 2–3).
+The card&#8217;s security part points to Keycloak A and lists the scopes the Server Agent requires:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="nl">"securitySchemes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nl">"keycloak"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"oauth2SecurityScheme"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"oauth2MetadataUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:18080/realms/a2a/.well-known/oauth-authorization-server"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"flows"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"authorizationCode"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"authorizationUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:18080/realms/a2a/protocol/openid-connect/auth"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"tokenUrl"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:18080/realms/a2a/protocol/openid-connect/token"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"pkceRequired"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="err">,</span><span class="w">
+</span><span class="nl">"securityRequirements"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+  </span><span class="p">{</span><span class="w"> </span><span class="nl">"schemes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"keycloak"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"list"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"a2a-delegate"</span><span class="p">,</span><span class="w"> </span><span class="s2">"a2a-task:process-task"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="p">]</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The Client Agent then runs the authorization code flow with PKCE (steps 4–8).</p>
+</div>
+<div class="sect2">
+<h3 id="_the_client_agent_is_a_cimd_client"><a class="anchor" href="#_the_client_agent_is_a_cimd_client"></a>The Client Agent is a CIMD client</h3>
+<div class="paragraph">
+<p>The Client Agent is not registered in Keycloak A.
+Its <code>client_id</code> is a URL, <code><a href="http://localhost:10002/client-metadata.json" class="bare">http://localhost:10002/client-metadata.json</a></code>, and the Client Agent serves its own metadata at that URL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"client_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:10002/client-metadata.json"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"client_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Client Agent"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"redirect_uris"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"http://localhost:10002/callback"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"grant_types"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"authorization_code"</span><span class="p">,</span><span class="w"> </span><span class="s2">"refresh_token"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"response_types"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"code"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"token_endpoint_auth_method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"private_key_jwt"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"openid profile a2a-delegate a2a-task delegation:client"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"jwks"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"keys"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"kty"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RSA"</span><span class="p">,</span><span class="w"> </span><span class="nl">"use"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sig"</span><span class="p">,</span><span class="w"> </span><span class="nl">"alg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RS256"</span><span class="p">,</span><span class="w"> </span><span class="nl">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When Keycloak A receives the authorization request, it fetches and checks the document, then registers the client (step 5).
+A client policy with the <code>client-id-metadata-document</code> executor controls which hosts are trusted and which properties are required.
+At the token endpoint, the Client Agent authenticates with a client assertion signed by the key from its document (step 7).</p>
+</div>
+<div class="paragraph">
+<p>The latest MCP authorization specification recommends this registration model, and it suits agents well: a new agent can take part without an administrator creating a client for it first.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_the_token_says_what_task_is_delegated"><a class="anchor" href="#_the_token_says_what_task_is_delegated"></a>The token says what task is delegated</h3>
+<div class="paragraph">
+<p><code>a2a-task</code> is a <strong>parameterized client scope</strong>.
+The client requests <code>a2a-task:process-task</code>, the consent screen shows "a2a-task: process-task", and a mapper puts the value in the <code>a2a_task</code> claim.
+The resulting hop-1 token (step 8) records the delegation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"iss"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:18080/realms/a2a"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"sub"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;alice&gt;"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"azp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:10002/client-metadata.json"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"aud"</span><span class="p">:</span><span class="w"> </span><span class="s2">"server-agent"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"openid a2a-task:process-task a2a-delegate profile"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"a2a_task"</span><span class="p">:</span><span class="w"> </span><span class="s2">"process-task"</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The Server Agent accepts the A2A <code>SendMessage</code> (step 9) only if <code>aud</code> is <code>server-agent</code>, the scope <code>a2a-delegate</code> is present and <code>a2a_task</code> matches its own skill.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hop_2_server_agent_mcp_server_a_mcp"><a class="anchor" href="#_hop_2_server_agent_mcp_server_a_mcp"></a>Hop 2: Server Agent → MCP Server A (MCP)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>In short:</strong> the Server Agent trades the token it received for a new token that only the MCP server accepts.</p>
+</div>
+<div class="paragraph">
+<p>The Server Agent must not forward the hop-1 token to the MCP server, so it gets a new one.</p>
+</div>
+<div class="paragraph">
+<p>It first discovers the MCP server&#8217;s authorization server as the MCP specification requires (step 10).
+An unauthenticated request returns <code>401</code> with a <code>resource_metadata</code> URL.
+The RFC 9728 protected resource metadata lists the <code>authorization_servers</code>, and the Server Agent then reads Keycloak&#8217;s RFC 8414 metadata.</p>
+</div>
+<div class="paragraph">
+<p>It then performs a <strong>standard token exchange</strong> at Keycloak A (step 11), authenticated as <code>server-agent</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>POST /realms/a2a/protocol/openid-connect/token
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+subject_token=&lt;hop-1 token&gt;
+subject_token_type=urn:ietf:params:oauth:token-type:access_token
+requested_token_type=urn:ietf:params:oauth:token-type:access_token
+audience=http://localhost:10003/mcp
+resource=http://localhost:10003/mcp
+scope=mcp-tools</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Keycloak checks that <code>server-agent</code> is in the subject token&#8217;s audience, that the client may exchange tokens, and that the requested audience is reachable through its scopes.
+The MCP token (step 12) is issued for the MCP server only:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"sub"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;alice&gt;"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"azp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"server-agent"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"aud"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:10003/mcp"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mcp-tools profile"</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The MCP server checks that <code>aud</code> is its canonical URL and serves the tool call (steps 13–14).
+If the Server Agent sent the hop-1 token instead, the MCP server would reject it, because its audience is <code>server-agent</code>.</p>
+</div>
+<div class="sect2">
+<h3 id="_making_the_actor_visible_token_exchange_delegation"><a class="anchor" href="#_making_the_actor_visible_token_exchange_delegation"></a>Making the actor visible: Token Exchange Delegation</h3>
+<div class="paragraph">
+<p>With standard token exchange, the MCP token only shows the acting client in <code>azp</code>.
+With the preview feature <strong>token exchange delegation</strong>, the chain is explicit in the tokens:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The Client Agent also requests the parameterized scope <code>delegation:client:server-agent</code>.
+Alice explicitly consents to "allow server-agent to act on your behalf", and the hop-1 token carries <code>may_act</code> with the <code>client_id</code> <code>server-agent</code> and the <code>sub</code> of its service account.</p>
+</li>
+<li>
+<p>An administrator grants <code>server-agent</code> the <code>delegate</code> permission with fine-grained admin permissions (FGAP v2).</p>
+</li>
+<li>
+<p>The Server Agent sends its own service account token as <code>actor_token</code>, and the resulting MCP token carries the RFC 8693 <code>act</code> claim with the same <code>client_id</code> and <code>sub</code>.
+The MCP server can now require that the call was delegated to a specific actor.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hop_2_across_trust_domains_identity_chaining"><a class="anchor" href="#_hop_2_across_trust_domains_identity_chaining"></a>Hop 2 across trust domains: Identity Chaining</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>In short:</strong> to reach a tool in another organization, the Server Agent gets a token from its own Keycloak that the other organization&#8217;s Keycloak trusts, and trades it there for a local token.
+Alice does not have to sign in again.</p>
+</div>
+<div class="paragraph">
+<p>Now suppose the MCP server belongs to another organization: MCP Server B, protected by Keycloak B, which has its own user accounts.
+A token from Keycloak A is useless there.
+<strong>OAuth Identity and Authorization Chaining Across Domains</strong> solves this by combining two grants:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Discovery</strong> (step 15).
+The protected resource metadata of MCP Server B names Keycloak B.
+Because this is not the Server Agent&#8217;s home authorization server, and Keycloak B is on its allow-list, it starts identity chaining.</p>
+</li>
+<li>
+<p><strong>Token exchange at Keycloak A</strong> (steps 16–17).
+The same request as above, but with <code>audience=http://localhost:18081/realms/reports</code> (Keycloak B&#8217;s issuer) and <code>scope=access-domain-b</code>.
+Keycloak A returns a short-lived JWT whose only audience is Keycloak B: the <strong>JWT authorization grant</strong>.</p>
+</li>
+<li>
+<p><strong>JWT Authorization Grant at Keycloak B</strong> (steps 18–19), authenticated as Keycloak B&#8217;s client <code>server-agent</code>:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>POST /realms/reports/protocol/openid-connect/token
+grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
+assertion=&lt;JWT authorization grant&gt;
+scope=mcp-tools
+resource=http://localhost:10005/mcp</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Keycloak B verifies the assertion with the keys of its Identity Provider <code>a2a</code>, which points to Keycloak A.
+It checks <code>iss</code>, the single <code>aud</code>, the expiry and that the <code>jti</code> is used only once.
+It then maps alice@A to alice@B through the pre-linked federated identity.</p>
+</div>
+</li>
+<li>
+<p><strong>Resource indicator.</strong>
+Because <code>resource-indicators</code> is enabled on Keycloak B, the issued token&#8217;s <code>aud</code> is exactly <code><a href="http://localhost:10005/mcp" class="bare">http://localhost:10005/mcp</a></code>.
+A <code>resource</code> that is not registered for the client is rejected with <code>invalid_grant</code>.</p>
+</li>
+<li>
+<p><strong>MCP call</strong> (step 20) with the Keycloak B token, which has <code>iss</code> = Keycloak B, <code>sub</code> = alice@B and <code>azp</code> = <code>server-agent</code>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The user is not involved at all.
+Administrators set up the trust in advance: Keycloak B trusts Keycloak A as an Identity Provider with the JWT Authorization Grant enabled, <code>server-agent</code> at Keycloak B may use that Identity Provider, and alice&#8217;s accounts are linked.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Identity chaining is not the only way to cross a domain boundary.
+With <strong>MCP URL-mode elicitation</strong>, MCP Server A itself calls a third-party API in trust domain B.
+It does so as a CIMD client of Keycloak B, with a <code>resource</code> indicator for that API, after the user has authorized it once in the browser.
+With the <strong>Identity Assertion JWT Authorization Grant (ID-JAG)</strong>, Keycloak B accepts a typed assertion bound to a specific client, resource and scope (experimental <code>identity-assertion-jwt</code>).
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hop_3_server_agent_analyst_agent_a2a"><a class="anchor" href="#_hop_3_server_agent_analyst_agent_a2a"></a>Hop 3: Server Agent → Analyst Agent (A2A)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>In short:</strong> the Server Agent hands part of the task to a third agent, again with a new token that names exactly that agent and that task.</p>
+</div>
+<div class="paragraph">
+<p>A chain does not have to stop at two hops.
+The Server Agent can delegate the analysis of the report to the Analyst Agent.
+It reads the Analyst Agent&#8217;s Agent Card and exchanges the <strong>hop-1 token</strong> at Keycloak A again (steps 21–22), this time with <code>audience=analyst-agent</code> and <code>scope=a2a-delegate-analyst a2a-task:analyze-report</code>.
+It then calls the Analyst Agent over A2A (steps 23–24).</p>
+</div>
+<div class="paragraph">
+<p>Each hop&#8217;s token now states who delegates what task to whom, on behalf of whom:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Question</th>
+<th class="tableblock halign-left valign-top">Hop 1: Client Agent → Server Agent</th>
+<th class="tableblock halign-left valign-top">Hop 3: Server Agent → Analyst Agent</th>
+<th class="tableblock halign-left valign-top">Claim</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">On behalf of whom</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">alice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">alice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sub</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Who delegates</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>server-agent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>azp</code> (with delegation: <code>act</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What task</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>process-task</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>analyze-report</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>a2a_task</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">To whom</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>server-agent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>analyst-agent</code> (only)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>aud</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Issued by</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak A (authorization code + PKCE)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keycloak A (token exchange)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>iss</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The Analyst Agent accepts only tokens whose <code>aud</code> is itself, whose <code>azp</code> is an allowed delegator and whose <code>a2a_task</code> is <code>analyze-report</code>.
+A token that delegates a different task is rejected.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_standards_behind_the_chain"><a class="anchor" href="#_the_standards_behind_the_chain"></a>The standards behind the chain</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For reference, these are the specifications the example combines.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Specification</th>
+<th class="tableblock halign-left valign-top">Role in the chain</th>
+<th class="tableblock halign-left valign-top">Keycloak support</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://a2a-protocol.org/">Agent2Agent (A2A) protocol</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Agent-to-agent calls (Client Agent → Server Agent, Server Agent → Analyst Agent)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not a Keycloak feature; Keycloak serves as a standard OAuth 2.0 authorization server</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://modelcontextprotocol.io/specification/latest/basic/authorization">Model Context Protocol (MCP) Authorization</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Agent-to-tool calls (Server Agent → MCP server), discovery through RFC 9728 protected resource metadata</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standard OAuth 2.1 / RFC 8414 metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://datatracker.ietf.org/doc/html/rfc8693">OAuth 2.0 Token Exchange (RFC 8693)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Each agent gets a new token for the next hop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standard token exchange: supported. Token exchange delegation (<code>act</code> / <code>may_act</code>): preview (<code>token-exchange-delegation</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://datatracker.ietf.org/doc/html/rfc7523">JWT Authorization Grant (RFC 7523)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Trust domain B accepts a token issued in trust domain A</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Supported in Keycloak 26.8; introduced as a preview in Keycloak 26.5 (see <a href="https://www.keycloak.org/2026/01/jwt-authorization-grant">this post</a>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/">OAuth Client ID Metadata Document (CIMD)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Clients are identified by the URL of a metadata document, with no prior registration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Experimental (<code>cimd</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://datatracker.ietf.org/doc/html/rfc8707">Resource Indicators (RFC 8707)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Binds a token to exactly one resource server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Experimental (<code>resource-indicators</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/">OAuth Identity and Authorization Chaining Across Domains</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Carries the user&#8217;s identity from trust domain A to trust domain B</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token exchange + JWT Authorization Grant</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The chain also uses Keycloak&#8217;s parameterized scopes (preview, <code>parameterized-scopes</code>) to record <strong>which task</strong> is delegated.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuring_keycloak"><a class="anchor" href="#_configuring_keycloak"></a>Configuring Keycloak</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section summarizes the configuration behind the example.
+Start both servers with the features it needs:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="c"># Keycloak A</span>
+bin/kc.sh start <span class="nt">--features</span><span class="o">=</span>token-exchange-delegation,parameterized-scopes,cimd,resource-indicators
+
+<span class="c"># Keycloak B</span>
+bin/kc.sh start <span class="nt">--features</span><span class="o">=</span>cimd,resource-indicators</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>token-exchange-delegation</code> is needed only for the <code>act</code> / <code>may_act</code> claims, and <code>cimd</code> on Keycloak B only if CIMD clients use it.
+The JWT Authorization Grant needs no feature flag in Keycloak 26.8.</p>
+</div>
+<div class="sect2">
+<h3 id="_keycloak_a_realm_a2a"><a class="anchor" href="#_keycloak_a_realm_a2a"></a>Keycloak A (realm <code>a2a</code>)</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Object</th>
+<th class="tableblock halign-left valign-top">Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client policy for CIMD</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Condition <code>client-id-uri</code> (scheme and trusted hosts of the client_id URLs) and executor <code>client-id-metadata-document</code> (trusted domains, required properties such as <code>client_name</code> and <code>redirect_uris</code>, confidential clients only, empty resource indicator allow list).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client <code>server-agent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Confidential.
+Attribute <code>standard.token.exchange.enabled=true</code>.
+Optional client scopes <code>mcp-tools</code>, <code>access-domain-b</code>, <code>a2a-task</code> and <code>a2a-delegate-analyst</code>.
+With delegation: service account enabled.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Audience clients</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><a href="http://localhost:10003/mcp" class="bare">http://localhost:10003/mcp</a></code> (MCP Server A), <code>analyst-agent</code> and <code><a href="http://localhost:18081/realms/reports" class="bare">http://localhost:18081/realms/reports</a></code> (Keycloak B&#8217;s issuer).
+They have no flows; they exist so that they can be token audiences.
+MCP Server A&#8217;s client has the attribute <code>resource_url=http://localhost:10003/mcp</code>, so that it can be requested as an RFC 8707 resource.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client scopes with an audience mapper</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>a2a-delegate</code> → <code>server-agent</code>, <code>mcp-tools</code> → <code><a href="http://localhost:10003/mcp" class="bare">http://localhost:10003/mcp</a></code>, <code>a2a-delegate-analyst</code> → <code>analyst-agent</code>, <code>access-domain-b</code> → Keycloak B&#8217;s issuer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parameterized client scope <code>a2a-task</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>is.parameterized.scope=true</code>, type <code>custom</code> with a regular expression such as <code>^[a-z][a-z0-9-]{1,63}$</code>, not repeatable.
+A <strong>Parameterized Scope Parameter</strong> mapper writes the value to the claim <code>a2a_task</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delegation (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fine-grained admin permissions enabled for the realm (<code>adminPermissionsEnabled</code>).
+An FGAP v2 permission with scope <code>delegate</code> on users, whose policy names <code>server-agent</code> as the allowed actor.
+The built-in parameterized client scope <code>delegation:client</code> (type <code>client-delegation</code>) writes the <code>may_act</code> claim.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_keycloak_b_realm_reports"><a class="anchor" href="#_keycloak_b_realm_reports"></a>Keycloak B (realm <code>reports</code>)</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Object</th>
+<th class="tableblock halign-left valign-top">Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Identity Provider <code>a2a</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenID Connect provider pointing to Keycloak A (<code>issuer</code> and JWKS URL).
+<strong>JWT Authorization Grant</strong> enabled, assertion reuse disallowed, maximum assertion expiration 300 seconds.
+Not link-only, because Keycloak rejects a JWT authorization grant from a link-only provider; <strong>Hide on login page</strong> keeps it off the login screen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client <code>server-agent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Confidential.
+Attributes <code>oauth2.jwt.authorization.grant.enabled=true</code> and <code>oauth2.jwt.authorization.grant.idp=a2a</code>.
+Optional client scope <code>mcp-tools</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Audience client <code><a href="http://localhost:10005/mcp" class="bare">http://localhost:10005/mcp</a></code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No flows.
+Attribute <code>resource_url=http://localhost:10005/mcp</code>, so that it can be requested as an RFC 8707 resource.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Users</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">alice@B is linked to alice@A through a federated identity of the Identity Provider <code>a2a</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_things_to_know"><a class="anchor" href="#_things_to_know"></a>Things to know</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Keycloak 26.8 behaves as follows in this setup:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><code>resource</code> is ignored in token exchange.</strong>
+Send <code>audience</code> as well; the audience comes from <code>audience</code> and the audience mappers.</p>
+</li>
+<li>
+<p><strong>A CIMD client cannot use token-endpoint-only grants.</strong>
+Keycloak registers a CIMD client on an authorization request.
+Token exchange, <code>jwt-bearer</code> or <code>client_credentials</code> requests from an unknown CIMD <code>client_id</code> fail with <code>invalid_client</code>.
+A back-end agent such as the Server Agent is therefore a pre-registered client.</p>
+</li>
+<li>
+<p><strong><code>act</code> does not cross the domain boundary.</strong>
+Keycloak B builds its token from its own client and scope configuration, so the <code>act</code> claim of the JWT authorization grant is not carried over.</p>
+</li>
+<li>
+<p><strong>A token with <code>may_act</code> needs an <code>actor_token</code>.</strong>
+With delegation enabled, Keycloak rejects a token exchange of such a token without an <code>actor_token</code> (<code>invalid_request</code>).</p>
+</li>
+<li>
+<p><strong>Do not send <code>resource</code> in hop 1.</strong>
+The hop-1 token must keep <code>server-agent</code> as its audience so that the Server Agent can exchange it.
+With <code>resource-indicators</code> enabled, the CIMD client policy accepts only a <code>resource</code> from its allow list, which is empty in this setup.
+Keycloak refuses the request and shows an error page (the <code>invalid_target</code> error); the client gets no code.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_conclusion"><a class="anchor" href="#_conclusion"></a>Conclusion</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A multi-hop agent chain needs no special protocol.
+It needs an authorization server that issues a narrow token for every hop: on behalf of the user, for one task, for one recipient.</p>
+</div>
+<div class="paragraph">
+<p>With Keycloak, you can start today with fully supported features: the authorization code flow with PKCE for the first hop, standard token exchange for every further hop, and the JWT Authorization Grant to reach another organization.
+When you need more, delegation claims, task scopes, CIMD and resource indicators are available as preview or experimental features.
+Because A2A uses standard OAuth 2.0, the same Keycloak also protects agent-to-agent calls.</p>
+</div>
+<div class="paragraph">
+<p>Try it yourself with the <a href="https://github.com/keycloak/keycloak-playground/tree/main/agent-delegation-playground">agent delegation playground</a>.
+Tell us about your use cases in the <a href="https://github.com/keycloak/keycloak/discussions">Keycloak GitHub discussions</a>.
+Your feedback helps us decide which preview and experimental features to finish first.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>References</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://www.keycloak.org/securing-apps/token-exchange">Keycloak: Configuring and using token exchange</a></p>
+</li>
+<li>
+<p><a href="https://www.keycloak.org/securing-apps/jwt-authorization-grant">Keycloak: JWT Authorization Grant</a></p>
+</li>
+<li>
+<p><a href="https://www.keycloak.org/2026/01/jwt-authorization-grant">JWT Authorization Grant and Identity Chaining in Keycloak 26.5</a></p>
+</li>
+<li>
+<p><a href="https://a2a-protocol.org/">Agent2Agent (A2A) protocol</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/latest/basic/authorization">MCP Authorization</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div></div>
+
+
+<div class="container mt-5" data-nosnippet>
+    <footer class="py-3 my-4 border-top">
+        <p class="text-center text-muted">Keycloak is a Cloud Native Computing Foundation incubation project</p>
+        <div class="text-center">
+            <img style="aspect-ratio: 300/48" alt="Cloud Native Computing Foundation" src="https://www.keycloak.org/resources/images/cncf_logo.png" loading="lazy"/>
+        </div>
+        <p class="mt-4 text-center small text-muted">&copy; Keycloak Authors 2026. &copy; 2026 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage page</a>.</p>
+    </footer>
+</div>
+
+<script src="https://www.keycloak.org/resources/bootstrap/dist/js/bootstrap.min.js" defer></script>
+
+</body>
+</html>
