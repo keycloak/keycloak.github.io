@@ -491,6 +491,91 @@ Job Pods being unschedulable. In this situation you may override the Job schedul
 </div>
 </div>
 </div>
+<div class="sect3">
+<h4 id="_server_pods_on_an_unavailable_node"><a class="anchor" href="#_server_pods_on_an_unavailable_node"></a>Server Pods on an unavailable node</h4>
+<div class="paragraph">
+<p>The Operator runs the Keycloak server Pods in a StatefulSet.
+When a node stops responding but its Node object stays in the cluster, Kubernetes marks the server Pods on that node for deletion about five minutes after it marks the node as unreachable, which is the default toleration period.
+These Pods then stay in the <code>Terminating</code> state, and the StatefulSet does not create replacement Pods on other nodes.
+This behavior comes from Kubernetes, not from the Operator.
+A Deployment replaces such Pods on other nodes, but a StatefulSet does not.
+A StatefulSet runs at most one Pod with a given name, so it waits until the old Pod is removed, as described in <a href="https://kubernetes.io/docs/tasks/run-application/force-delete-stateful-set-pod/">Force Delete StatefulSet Pods</a>.</p>
+</div>
+<div class="paragraph">
+<p>Setting a shorter <code>tolerationSeconds</code> for the <code>node.kubernetes.io/unreachable</code> and <code>node.kubernetes.io/not-ready</code> taints in <code>spec.scheduling.tolerations</code> does not change this.
+The Pods are marked for deletion sooner, but they still stay in the <code>Terminating</code> state.</p>
+</div>
+<div class="paragraph">
+<p>While a server Pod is stuck in this state:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>If you run more than one instance, the server Pods on the other nodes keep serving requests.</p>
+</li>
+<li>
+<p>The stuck Pod stays listed in the endpoints of the Keycloak Service, marked as not ready.</p>
+</li>
+<li>
+<p>A rolling update of the StatefulSet does not progress until the stuck Pod is removed.</p>
+</li>
+<li>
+<p>An image change with the default <code>RecreateOnImageChange</code> update strategy does not progress either.
+The Operator scales the StatefulSet down to zero, and the StatefulSet removes the server Pods from the highest ordinal, the number at the end of the Pod name, down until it reaches the stuck Pod.
+Server Pods with a lower ordinal than the stuck Pod keep running, and the ones with a higher ordinal are stopped.
+If the stuck Pod has ordinal 0, no server Pod is running until the stuck Pod is removed.
+After the stuck Pod is removed, the update continues as a normal recreate update.</p>
+</li>
+<li>
+<p>The Keycloak CR status reports that it is waiting for more replicas, but it does not name the stuck Pod.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For more on update strategies, see <a href="https://www.keycloak.org/nightly/operator/rolling-updates">Avoiding downtime with rolling updates</a>.</p>
+</div>
+<div class="paragraph">
+<p>To recover, use one of the following options:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Bring the node back.
+When the node reports to the cluster again, the stuck Pod is removed and the StatefulSet creates a new one.</p>
+</li>
+<li>
+<p>If the node will not come back, delete its Node object, for example <code>kubectl delete node &lt;node-name&gt;</code>.
+The stuck Pod is then removed and the StatefulSet creates a new one on another node.</p>
+</li>
+<li>
+<p>If the node is shut down, add the <code>node.kubernetes.io/out-of-service</code> taint with the <code>NoExecute</code> effect to the node, for example <code>kubectl taint nodes &lt;node-name&gt; node.kubernetes.io/out-of-service=nodeshutdown:NoExecute</code>.
+Kubernetes then removes the Pods on that node, and the StatefulSet creates new ones on other nodes.
+Remove the taint after the node is back, for example <code>kubectl taint nodes &lt;node-name&gt; node.kubernetes.io/out-of-service=nodeshutdown:NoExecute-</code>.
+This feature is stable since Kubernetes 1.28.
+For details, see <a href="https://kubernetes.io/docs/concepts/cluster-administration/node-shutdown/#non-graceful-node-shutdown">Non-graceful node shutdown handling</a>.</p>
+</li>
+<li>
+<p>Force delete the stuck Pod, for example <code>kubectl delete pod &lt;pod-name&gt; --grace-period=0 --force</code>.
+The StatefulSet then creates a new Pod on another node.
+The Kubernetes documentation recommends bringing the node back or deleting the Node object over a force delete.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+Delete the Node object, add the <code>out-of-service</code> taint, or force delete the Pod only when the node is really shut down or permanently gone, not restarting.
+If the node is only cut off from the network, the old Keycloak Pod may still be running, and two server Pods with the same name can run at the same time.
+In that case, fix the network problem or wait until the node reports to the cluster again, as the Kubernetes documentation recommends.
+</td>
+</tr>
+</table>
+</div>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_management_interface"><a class="anchor" href="#_management_interface"></a>Management Interface</h3>

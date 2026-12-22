@@ -580,6 +580,55 @@ Therefore, only add domains whose owners and DNS records you trust to <strong>Tr
 </div>
 </div>
 <div class="sect4">
+<h5 id="_requiring_pkce_for_clients_registered_by_client_id_metadata_documents"><a class="anchor" href="#_requiring_pkce_for_clients_registered_by_client_id_metadata_documents"></a>Requiring PKCE for clients registered by Client ID Metadata Documents</h5>
+<div class="paragraph">
+<p>The <code>client-id-uri</code> condition only matches two events: <code>PRE_AUTHORIZATION_REQUEST</code> and <code>AUTHORIZATION_REQUEST_REDIRECT_URI</code>. Executors in the CIMD client profile (for example <code>cimd-profile</code>) that act on other events, such as <code>pkce-enforcer</code>, therefore never run, and authorization requests without PKCE are accepted.</p>
+</div>
+<div class="paragraph">
+<p>To require PKCE with the <code>S256</code> method, add <code>pkce-enforcer</code> to a separate policy that matches the registration of the client:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Navigate to <strong>Realm Settings</strong> &#8594; <strong>Client Policies</strong> &#8594; <strong>Profiles</strong> tab.</p>
+</li>
+<li>
+<p>Click <strong>Create client profile</strong>, give the profile a name such as <code>pkce-profile</code> and click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Add executor</strong>, select <code>pkce-enforcer</code>, set <strong>Auto-configure</strong> to <code>ON</code> and click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Navigate to the <strong>Policies</strong> tab and click <strong>Create client policy</strong>.</p>
+</li>
+<li>
+<p>Give the policy a name such as <code>pkce-policy</code> and click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Under <strong>Conditions</strong>, click <strong>Add condition</strong>, select <code>client-updater-context</code>, set <strong>Update Client Context</strong> to <code>ByAnonymous</code> and click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Under <strong>Associated client profiles</strong>, add the <code>pkce-profile</code> profile and click <strong>Save</strong>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>When Keycloak creates a client from a Client ID Metadata Document, it does so without an access token, so this policy matches and sets the client&#8217;s PKCE method to <code>S256</code>. Authorization requests from that client without a <code>code_challenge</code> parameter, or with the <code>plain</code> method, are then rejected. The policy also applies to clients registered through anonymous Dynamic Client Registration. If the realm already allows anonymous Dynamic Client Registration, the policy forces <code>S256</code> on newly registered DCR clients too, so DCR clients that do not use PKCE start failing authorization requests.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Existing CIMD clients are configured the next time their metadata is re-fetched with <code>200 OK</code> after the cache expires. Until then, including <code>304 Not Modified</code> refreshes, turn on <strong>Require PKCE</strong> in the <strong>Capability config</strong> section of the <strong>Settings</strong> tab of each existing CIMD client, and check that <strong>PKCE Method</strong> is <code>S256</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect4">
 <h5 id="_client_id_url_validation"><a class="anchor" href="#_client_id_url_validation"></a>Client ID URL validation</h5>
 <div class="paragraph">
 <p>In accordance with the <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-01">OAuth Client ID Metadata Document</a> specification, Keycloak validates the <code>client_id</code> URL and rejects the authorization request if it does not meet the following requirements:</p>
