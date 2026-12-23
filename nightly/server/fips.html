@@ -119,6 +119,7 @@ gtag('config', 'G-0J2P9316N6');
 Keycloak FIPS 140-2 integration is tested with OpenJDK 25, however the underlying BouncyCastle
 FIPS library is not officially validated with OpenJDK 25. Hence for FIPS 140-2 compliance, it is still recommended to use
 Keycloak on OpenJDK 21.
+For FIPS 140-2 compliance in a container, build a custom image with OpenJDK 21 as described in <a href="#fips-container">Keycloak server in FIPS mode in containers</a>.
 </td>
 </tr>
 </table>
@@ -409,7 +410,7 @@ that it is not already available in your FIPS security providers:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code>fips.provider.7=SunJGSS</code></pre>
+<pre class="rouge highlight"><code>fips.provider.8=SunJGSS</code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -419,15 +420,15 @@ that it is not already available in your FIPS security providers:</p>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-It is recommended to look at <code>JAVA_HOME/conf/security/java.security</code> and check all configured providers here and make sure that the number matches. In other words, <code>fips.provider.7</code>
-assumes that there are already 6 providers configured with prefix like <code>fips.provider.N</code> in this file.
+It is recommended to look at <code>JAVA_HOME/conf/security/java.security</code> and check all configured providers here and make sure that the number matches. In other words, <code>fips.provider.8</code>
+assumes that there are already 7 providers configured with prefix like <code>fips.provider.N</code> in this file.
 </td>
 </tr>
 </table>
 </div>
 <div class="paragraph">
 <p>If you prefer not to edit your <code>java.security</code> file inside java itself, you can create a custom java security file (for example named <code>kc.java.security</code>) and add only the single
-property above for adding XMLDSig provider into that file. Then start your Keycloak server with this property file attached:</p>
+property above for adding SunJGSS provider into that file. Then start your Keycloak server with this property file attached:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -475,7 +476,7 @@ export KC_OPTS="-Djava.security.properties=/tmp/kcadm.java.security"</code></pre
 </div>
 </div>
 <div class="sect1">
-<h2 id="_keycloak_server_in_fips_mode_in_containers"><a class="anchor" href="#_keycloak_server_in_fips_mode_in_containers"></a>Keycloak server in FIPS mode in containers</h2>
+<h2 id="fips-container"><a class="anchor" href="#fips-container"></a>Keycloak server in FIPS mode in containers</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>When you want Keycloak in FIPS mode to be executed inside a container, your "host" must be using FIPS mode as well. The container
@@ -489,6 +490,10 @@ However, make sure that the Keycloak container also uses BCFIPS jars (instead of
 </div>
 <div class="paragraph">
 <p>Regarding this, it is best to build your own container image as described in the <a href="https://www.keycloak.org/nightly/server/containers">Running Keycloak in a container</a> and tweak it to use BCFIPS etc.</p>
+</div>
+<div class="paragraph">
+<p>For FIPS 140-2 compliance, OpenJDK 21 is recommended, but the Keycloak container image uses OpenJDK 25.
+Build your own image with OpenJDK 21 instead.</p>
 </div>
 <div class="paragraph">
 <p>For example in the current directory, you can create sub-directory <code>files</code> and add:</p>
@@ -512,7 +517,28 @@ However, make sure that the Keycloak container also uses BCFIPS jars (instead of
 <div class="listingblock">
 <div class="title">Containerfile:</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="dockerfile"><span class="k">FROM</span><span class="w"> </span><span class="s">quay.io/keycloak/keycloak:latest</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="s">builder</span>
+<pre class="rouge highlight"><code data-lang="dockerfile"><span class="k">FROM</span><span class="w"> </span><span class="s">registry.access.redhat.com/ubi10</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">ubi-micro-build</span>
+<span class="k">RUN </span><span class="nb">mkdir</span> <span class="nt">-p</span> /mnt/rootfs
+<span class="c"># glibc-langpack-en provides the locale that LANG selects</span>
+<span class="c"># findutils provides the xargs command that kc.sh uses</span>
+<span class="c"># Leave out packages that Keycloak does not need</span>
+<span class="k">RUN </span>dnf <span class="nb">install</span> <span class="nt">--installroot</span> /mnt/rootfs java-21-openjdk-headless glibc-langpack-en findutils coreutils-single <span class="nt">--releasever</span> 10 <span class="nt">--setopt</span> <span class="nv">install_weak_deps</span><span class="o">=</span><span class="nb">false</span> <span class="nt">--nodocs</span> <span class="nt">-y</span> <span class="o">&amp;&amp;</span> <span class="se">\
+</span>    rpm <span class="nt">--root</span> /mnt/rootfs <span class="nt">-e</span> <span class="nt">--nodeps</span> alsa-lib cups-libs gawk p11-kit <span class="o">&amp;&amp;</span> <span class="se">\
+</span>    dnf <span class="nt">--installroot</span> /mnt/rootfs autoremove <span class="nt">--releasever</span> 10 <span class="nt">-y</span> <span class="o">&amp;&amp;</span> <span class="se">\
+</span>    dnf <span class="nt">--installroot</span> /mnt/rootfs clean all
+
+<span class="c"># Recreate the Keycloak container image with OpenJDK 21</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">registry.access.redhat.com/ubi10-micro</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">keycloak-openjdk-21</span>
+<span class="k">ENV</span><span class="s"> LANG=en_US.UTF-8</span>
+<span class="k">ENV</span><span class="s"> KC_RUN_IN_CONTAINER=true</span>
+<span class="k">COPY</span><span class="s"> --from=ubi-micro-build /mnt/rootfs /</span>
+<span class="k">COPY</span><span class="s"> --from=quay.io/keycloak/keycloak:latest --chown=1000:0 /opt/keycloak /opt/keycloak</span>
+<span class="k">RUN </span><span class="nb">echo</span> <span class="s2">"keycloak:x:0:root"</span> <span class="o">&gt;&gt;</span> /etc/group <span class="o">&amp;&amp;</span> <span class="se">\
+</span>    <span class="nb">echo</span> <span class="s2">"keycloak:x:1000:0:keycloak user:/opt/keycloak:/sbin/nologin"</span> <span class="o">&gt;&gt;</span> /etc/passwd
+<span class="k">USER</span><span class="s"> 1000</span>
+<span class="k">EXPOSE</span><span class="s"> 8080 8443 9000</span>
+
+<span class="k">FROM</span><span class="w"> </span><span class="s">keycloak-openjdk-21</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">builder</span>
 
 <span class="k">ADD</span><span class="s"> files /tmp/files/</span>
 
@@ -523,7 +549,7 @@ However, make sure that the Keycloak container also uses BCFIPS jars (instead of
 
 <span class="k">RUN </span>/opt/keycloak/bin/kc.sh build <span class="nt">--features</span><span class="o">=</span>fips <span class="nt">--fips-mode</span><span class="o">=</span>strict
 
-<span class="k">FROM</span><span class="s"> quay.io/keycloak/keycloak:latest</span>
+<span class="k">FROM</span><span class="s"> keycloak-openjdk-21</span>
 <span class="k">COPY</span><span class="s"> --from=builder /opt/keycloak/ /opt/keycloak/</span>
 
 <span class="k">ENTRYPOINT</span><span class="s"> ["/opt/keycloak/bin/kc.sh"]</span></code></pre>
