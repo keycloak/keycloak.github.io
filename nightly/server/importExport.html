@@ -189,6 +189,49 @@ if you do not use <code>--optimized</code> keep in mind that an <code>import</co
 <div class="paragraph">
 <p>To export a realm, you can use the <code>export</code> command. Your Keycloak server instance must not be started when invoking this command.</p>
 </div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Realms exported with the <code>export</code> command are not masked and contain secrets in clear text.
+Treat the exported files as sensitive and restrict access to them.
+Before you store the files in source control, copy them to other systems, or embed them in other resources, remove the secrets or replace them with placeholders or vault expressions as described in <a href="#_using_environment_variables_within_the_realm_configuration_files">Using Environment Variables within the Realm Configuration Files</a>.
+The secrets include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the <code>secret</code>, the <code>registrationAccessToken</code>, the <code>client.secret.rotated</code> attribute, and any attribute whose name ends in <code>private.key</code> for each client</p>
+</li>
+<li>
+<p>the <code>config.clientSecret</code> for each identity provider</p>
+</li>
+<li>
+<p>secret options in the configuration of components, such as the <code>bindCredential</code> of an LDAP user federation provider or the <code>privateKey</code> of a key provider</p>
+</li>
+<li>
+<p>the <code>password</code> and the <code>authTokenClientSecret</code> of the <code>smtpServer</code></p>
+</li>
+<li>
+<p>secret values in the <code>authenticatorConfig</code> entries</p>
+</li>
+<li>
+<p>the <code>credentials</code> of each user, when users are exported</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This list is not exhaustive.
+Review the exported files for any other value that you consider sensitive.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="bash">bin/kc.[sh|bat] <span class="nb">export</span> <span class="nt">--help</span></code></pre>
@@ -360,6 +403,18 @@ There are currently no restrictions on what environment variables may be referen
 </td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>The value of the environment variable is inserted into the file as-is, before the JSON is parsed.
+If the value contains characters such as <code>"</code>, <code>\</code> or line breaks, it must be the JSON-escaped string content, without the surrounding quotes.
+The inserted value is itself scanned for placeholders, so a <code>$</code> followed by <code>{</code> in the value must be written as the JSON escape <code>\u0024</code>, which the JSON parser turns back into <code>$</code>.</p>
+</div>
+<div class="paragraph">
+<p>For some secrets, you can use a vault expression instead of a placeholder.
+A vault expression such as <code>${vault.&lt;secretname&gt;}</code> is not resolved during the import.
+It is stored as is and resolved by the server when the secret is used, so the secret is not exposed to the import as an environment variable.
+Vault expressions are supported for the client <code>secret</code>, the <code>config.clientSecret</code> of OpenID Connect identity providers, the <code>bindCredential</code> of LDAP user federation providers, and the <code>smtpServer</code> <code>password</code>.
+See <a href="https://www.keycloak.org/nightly/server/vault">Using a vault</a> for how to configure a vault.</p>
 </div>
 </div>
 </div>
