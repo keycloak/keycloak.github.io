@@ -2909,7 +2909,41 @@ Mixing different scope formats (for example, <code>organization</code> with <cod
 </table>
 </div>
 <div class="paragraph">
+<p>When organizations are disabled for the realm, explicitly requesting an organization scope fails with <code>invalid_scope</code>.</p>
+</div>
+<div class="paragraph">
 <p>For details on including organization groups in tokens, see <a href="#_managing_groups_">Managing groups</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="_refreshing_tokens"><a class="anchor" href="#_refreshing_tokens"></a>Refreshing tokens</h3>
+<div class="paragraph">
+<p>The <code>organization:*</code> scope is evaluated against the user&#8217;s current memberships when tokens are issued or refreshed.
+New memberships are included, and removed or disabled memberships are omitted without failing the refresh.
+The refresh token does not store a list of organization IDs for this wildcard scope.</p>
+</div>
+<div class="paragraph">
+<p>For explicit <code>organization:&lt;alias&gt;</code> grants, refresh tokens retain the granted organization IDs.
+The client can narrow the access token&#8217;s scope to an originally granted organization; a later refresh can restore the original scope.
+Requests for organizations outside an explicit grant fail with <code>invalid_scope</code>.</p>
+</div>
+<div class="paragraph">
+<p>Refreshing an explicit grant fails with <code>invalid_grant</code> if a granted organization has been deleted or disabled, or the user is no longer a member.
+Refreshing a token containing an organization scope or grant, including the <code>organization:*</code> scope, fails with <code>invalid_grant</code> while organizations are disabled for the realm.
+Re-enable organizations before refreshing these tokens.
+This behavior also applies to offline refresh tokens.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_userinfo_and_access_token_introspection"><a class="anchor" href="#_userinfo_and_access_token_introspection"></a>UserInfo and access-token introspection</h3>
+<div class="paragraph">
+<p>These endpoints use the access token&#8217;s organization scope and do not read the refresh token.
+When <code>organization:*</code> is included in the access token&#8217;s scope, these endpoints return the user&#8217;s current organization memberships.
+For explicit grants, configure the <code>Organization Membership</code> mapper to include its claim in the access token, enable <strong>Multivalued</strong>, and enable <strong>Add organization id</strong> to bind the returned organizations to their IDs.
+For lightweight access tokens, use <strong>Add to lightweight access token</strong> to include the claim.
+Without this configuration, the endpoints may resolve organizations by their current aliases and memberships.
+With this configuration, a missing organization claim is treated as an empty explicit grant, and an organization entry without an ID is rejected.
+Access tokens issued before enabling this configuration may need to be replaced.</p>
+</div>
 </div>
 </div>
 </div>            </div>
